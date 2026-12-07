@@ -1,5 +1,5 @@
 {
   "version": "4.3.0",
-  "build": "2026.12.07",
+  "build": "2026.12.07-icon2",
   "notes": "Supabase Auth, owner admin controls, secure cloud state, and media storage"
 }

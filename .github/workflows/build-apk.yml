@@ -36,6 +36,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
 
       - name: Prepare Android WebView project
         shell: bash
@@ -136,11 +139,6 @@ jobs:
               }
           }
           EOF
-
-      - name: Accept Android SDK licenses and install platform
-        run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
       - name: Build debug APK
         run: gradle -p app-src assembleDebug --no-daemon

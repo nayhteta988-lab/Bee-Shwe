@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>မြန်မာ့ပျား - Google Live Data Platform</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #1b4d3e;
+      --primary-light: #2c7a61;
+      --accent: #2e7d32;
+      --gold: #b45309;
+      --gold-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Pyidaungsu, "Myanmar Text", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+    }
+
+    .pill.superadmin, .pill.owner {
+      background: #f59e0b;
+      color: #111827;
+    }
+
+    .pill.online {
+      background: #10b981;
+      color: #06281e;
+    }
+
+    .pill.offline {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .search-strip {
+      background: #fff;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 52px;
+      z-index: 95;
+    }
+
+    .search-box-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 9px 36px 9px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      background: #e5e7eb;
+      color: #374151;
+      border: none;
+      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear-btn.visible {
+      display: inline-flex;
+    }
+
+    #globalSearchResults {
+      margin-top: 8px;
+      display: none;
+    }
+
+    #globalSearchResults.active {
+      display: block;
+    }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      padding-bottom: 84px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .ticker-bar {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .ticker-tag {
+      background: #f59e0b;
+      color: #111827;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ticker-viewport {
+      overflow: hidden;
+      white-space: nowrap;
+      flex: 1;
+      position: relative;
+    }
+
+    .ticker-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      animation: marqueeRightToLeft 15s linear infinite;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #78350f;
+    }
+
+    .ticker-bar:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeRightToLeft {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-200%); }
+    }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .like-btn {
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      color: #374151;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .like-btn.liked {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #dc2626;
+    }
+
+    .fb-comment-box {
+      margin-top: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .fb-comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .fb-comment-item {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+    }
+
+    .fb-comment-author {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.76rem;
+    }
+
+    .fb-comment-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .fb-comment-input {
+      flex: 1;
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .fb-comment-input:focus {
+      border-color: var(--primary);
+    }
+
+    .security-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .update-pill {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .update-pill.show {
+      display: flex;
+    }
+
+    .banner-card {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(27, 77, 62, 0.2);
+    }
+
+    .banner-card h2 {
+      margin: 4px 0 6px;
+      font-size: 1.24rem;
+    }
+
+    .banner-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      opacity: 0.94;
+      line-height: 1.45;
+    }
+
+    .section-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      margin: 14px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .service-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .service-card:active {
+      transform: scale(0.98);
+      background: #f9fafb;
+    }
+
+    .card-icon {
+      font-size: 1.55rem;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .card-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .card-box {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--primary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    .btn-gold {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #111827;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .price-item {
+      background: var(--card);
+      padding: 13px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .price-val {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #e6f4ea;
+      color: var(--primary);
+    }
+
+    .badge-gold {
+      background: var(--gold-bg);
+      color: var(--gold);
+    }
+
+    .badge-red {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .feed-item {
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .feed-item img, .feed-item video {
+      width: 100%;
+      max-height: 230px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .feed-body {
+      padding: 12px 14px;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .sql-box {
+      background: #111827;
+      color: #e5e7eb;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.45;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    a.source-link {
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .switch-row:last-child {
+      border-bottom: none;
+    }
+
+    .switch-input {
+      width: 44px;
+      height: 24px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 0;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+      border-top: 1px solid var(--border);
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.68rem;
+      gap: 2px;
+      cursor: pointer;
+      flex: 1;
+      padding: 2px 0;
+    }
+
+    .nav-item .icon {
+      font-size: 1.15rem;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-item.active .icon {
+      background: #e6f4ea;
+      padding: 2px 12px;
+      border-radius: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <span>မြန်မာ့ပျား</span>
+      <span id="headerRoleBadge" class="pill owner">OWNER ADMIN</span>
+      <span id="dbStatusBadge" class="pill offline">LOCAL</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="switchTab('notifications')">🔔 <span id="notifBadgeCount">0</span></button>
+    </div>
+  </header>
+
+  <div class="search-strip">
+    <div class="search-box-wrap">
+      <input
+        type="text"
+        id="globalSearchInput"
+        class="search-input"
+        placeholder="ရှာရန် - ဥပမာ 'ဈေးနှုန်း'၊ နှမ်း၊ ဇီး၊ Varroa..."
+        oninput="handleGlobalSearch(this.value)"
+      />
+      <button id="searchClearBtn" class="search-clear-btn" onclick="clearGlobalSearch()" title="ရှင်းရန်">✕</button>
+    </div>
+    <div id="globalSearchResults"></div>
+  </div>
+
+  <main>
+    <!-- 1. HOME -->
+    <div id="page-home" class="page active">
+      <div id="announcementBox" class="ticker-bar" style="display: none;" onclick="openAnnouncementModal()" title="အပြည့်အစုံ ဖတ်ရန် နှိပ်ပါ">
+        <span class="ticker-tag">📢 ကြေညာချက်</span>
+        <div class="ticker-viewport">
+          <span id="announcementText" class="ticker-track"></span>
+        </div>
+      </div>
+
+      <div class="section-title">အဓိက ဝန်ဆောင်မှုများ (၆ ပိုင်း)</div>
+      <div class="grid-2">
+        <div class="service-card" onclick="switchTab('farming')">
+          <div class="card-icon">🐝</div>
+          <div class="card-title">၁။ ပျားမွေးမြူရေး</div>
+          <div class="card-desc">Google Data မှ မွေးမြူနည်း၊ Varroa/ရောဂါကာကွယ်နည်း</div>
+        </div>
+
+        <div class="service-card" onclick="switchTab('market')">
+          <div class="card-icon">📈</div>
+          <div class="card-title">၂။ ပျားရည်ဈေး</div>
+          <div class="card-desc">ဈေးနှုန်းတင်ခြင်း၊ အများမှအနည်း စီ၍ကြည့်ရှုခြင်း</div>
+        </div>
+
+        <div class="service-card" onclick="switchTab('video')">
+          <div class="card-icon">▶️</div>
+          <div class="card-title">၃။ ဗီဒီယို</div>
+          <div class="card-desc">ပျားမွေးမြူရေးဗီဒီယို၊ ကိုယ်တိုင်တင်ခြင်းနှင့် ကြည့်ရှုခြင်း</div>
+        </div>
+
+        <div class="service-card" onclick="switchTab('market')">
+          <div class="card-icon">🏪</div>
+          <div class="card-title">၄။ ဈေးကွက်</div>
+          <div class="card-desc">ပျားရည်ရောင်းချခြင်း၊ ဝယ်/ရောင်း ချိတ်ဆက်ခြင်း</div>
+        </div>
+
+        <div class="service-card" onclick="switchTab('farming')">
+          <div class="card-icon">🌸</div>
+          <div class="card-title">၅။ ပန်းပြက္ခဒိန်</div>
+          <div class="card-desc">မြန်မာ့ပန်းပွင့်ရာသီ (ဇီး၊ နှမ်း၊ နေကြာ၊ တောပန်းများ)</div>
+        </div>
+
+        <div class="service-card" onclick="switchTab('community')">
+          <div class="card-icon">👥</div>
+          <div class="card-title">၆။ အသိုင်းအဝိုင်း</div>
+          <div class="card-desc">ဆက်သွယ်ခြင်း၊ အတွေ့အကြုံမျှဝေခြင်း၊ မေးခွန်း/အဖြေ</div>
+        </div>
+      </div>
+
+      <div class="section-title">Setting နှင့် စီမံခန့်ခွဲမှု</div>
+      <div class="grid-2">
+        <div class="service-card" onclick="switchTab('notifications')">
+          <div class="card-icon">🔔</div>
+          <div class="card-title">၇။ Notification</div>
+          <div class="card-desc">ဈေးနှုန်း၊ ဈေးကွက်နှင့် စနစ်အသိပေးချက်များ</div>
+        </div>
+
+        <div class="service-card" onclick="openAccountModal()">
+          <div class="card-icon">🔐</div>
+          <div class="card-title">၈။ Login / Register</div>
+          <div class="card-desc">ဖုန်းနံပါတ် + Password ဖြင့် အကောင့်ပြောင်းရန်</div>
+        </div>
+
+        <div class="service-card" onclick="switchTab('admin')">
+          <div class="card-icon">👑</div>
+          <div class="card-title">၉။ Admin Control Panel</div>
+          <div class="card-desc">Users၊ Account ပိတ်/ဖွင့်၊ Google Data နှင့် Cloud</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. BEE FARMING + CALENDAR COMBINED -->
+    <div id="page-farming" class="page">
+      <div class="section-title">
+        <span>🐝 ပျားမွေးမြူရေး အသိပညာ</span>
+        <button class="btn btn-outline btn-sm" onclick="restoreGoogleBeeData()">🌐 Google Data ပြန်ဖြည့်</button>
+      </div>
+      <div class="chip-row" id="farmingFilterChips">
+        <button class="chip-btn active" onclick="setFarmingFilter('ALL', this)">အားလုံး</button>
+        <button class="chip-btn" onclick="setFarmingFilter('ပျားမွေးမြူနည်းများ', this)">မွေးမြူနည်းများ</button>
+        <button class="chip-btn" onclick="setFarmingFilter('ပျားအုံစီမံခန့်ခွဲမှု', this)">ပျားအုံစီမံခန့်ခွဲမှု</button>
+        <button class="chip-btn" onclick="setFarmingFilter('ပျားရောဂါနှင့် ကာကွယ်နည်း', this)">ရောဂါကာကွယ်နည်း</button>
+        <button class="chip-btn" onclick="setFarmingFilter('ပျားမွေးမြူရေး အသိပညာ', this)">အသိပညာ</button>
+      </div>
+
+      <div class="card-box">
+        <strong>ဗဟုသုတ / လမ်းညွှန် အသစ်ထည့်ရန်</strong>
+        <div class="form-group" style="margin-top: 8px;">
+          <select id="farmingCategory" class="form-select">
+            <option value="ပျားမွေးမြူနည်းများ">ပျားမွေးမြူနည်းများ</option>
+            <option value="ပျားအုံစီမံခန့်ခွဲမှု">ပျားအုံစီမံခန့်ခွဲမှု</option>
+            <option value="ပျားရောဂါနှင့် ကာကွယ်နည်း">ပျားရောဂါနှင့် ကာကွယ်နည်း</option>
+            <option value="ပျားမွေးမြူရေး အသိပညာ">ပျားမွေးမြူရေး အသိပညာ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <input type="text" id="farmingTitle" class="form-input" placeholder="ခေါင်းစဉ်" />
+        </div>
+        <div class="form-group">
+          <textarea id="farmingBody" rows="3" class="form-textarea" placeholder="အသေးစိတ် ရှင်းလင်းချက် ရေးပါ..."></textarea>
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="addFarmingGuide()">📚 လမ်းညွှန် ထည့်မယ်</button>
+      </div>
+
+      <div id="farmingListContainer"></div>
+
+      <hr style="border: none; border-top: 1.5px dashed #cbd5e1; margin: 18px 0;" />
+
+      <div class="section-title">
+        <span>🌸 ပန်းပြက္ခဒိန် (ရာသီအလိုက် ပန်းပွင့်ချိန်)</span>
+        <span class="badge">မွေးမြူရေးနှင့် တွဲဖက်</span>
+      </div>
+      <div class="card-box">
+        <strong>လအလိုက် ပန်းပွင့်ရာသီ ထည့်ရန်</strong>
+        <div class="grid-2" style="gap: 8px; margin-top: 8px; margin-bottom: 8px;">
+          <select id="calMonth" class="form-select">
+            <option value="ဇန်နဝါရီ">ဇန်နဝါရီ</option>
+            <option value="ဖေဖော်ဝါရီ">ဖေဖော်ဝါရီ</option>
+            <option value="မတ်">မတ်</option>
+            <option value="ဧပြီ">ဧပြီ</option>
+            <option value="မေ">မေ</option>
+            <option value="ဇွန်">ဇွန်</option>
+            <option value="ဇူလိုင်">ဇူလိုင်</option>
+            <option value="သြဂုတ်">သြဂုတ်</option>
+            <option value="စက်တင်ဘာ">စက်တင်ဘာ</option>
+            <option value="အောက်တိုဘာ">အောက်တိုဘာ</option>
+            <option value="နိုဝင်ဘာ">နိုဝင်ဘာ</option>
+            <option value="ဒီဇင်ဘာ">ဒီဇင်ဘာ</option>
+          </select>
+          <input type="text" id="calFlower" class="form-input" placeholder="ပန်းအမျိုးအစား" />
+        </div>
+        <div class="grid-2" style="gap: 8px; margin-bottom: 10px;">
+          <input type="text" id="calArea" class="form-input" placeholder="ဒေသ" />
+          <input type="text" id="calSeason" class="form-input" placeholder="ပျားရည်ထွက်ရာသီ မှတ်ချက်" />
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="addCalendarItem()">📅 ပြက္ခဒိန်ထဲ ထည့်မယ်</button>
+      </div>
+      <div id="calendarListContainer"></div>
+    </div>
+
+    <!-- 3. VIDEO -->
+    <div id="page-video" class="page">
+      <div class="section-title">▶️ ပျားမွေးမြူရေး ဗီဒီယိုများ</div>
+      <div class="card-box">
+        <strong>ဗီဒီယို / မီဒီယာ တင်ရန်</strong>
+        <div class="form-group" style="margin-top: 8px;">
+          <input type="text" id="postTitle" class="form-input" placeholder="ဗီဒီယို ခေါင်းစဉ် ရေးပါ..." />
+        </div>
+        <div class="form-group">
+          <input type="text" id="postTopic" class="form-input" placeholder="အကြောင်းအရာ" />
+        </div>
+        <div class="btn-grid">
+          <button class="btn btn-primary" onclick="triggerUpload('video', 'gallery')">🎬 Gallery ဗီဒီယို</button>
+          <button class="btn btn-outline" onclick="triggerUpload('video', 'camera')">🎥 ဗီဒီယိုရိုက်</button>
+          <button class="btn btn-primary" onclick="triggerUpload('image', 'gallery')">🖼️ Gallery ဓာတ်ပုံ</button>
+          <button class="btn btn-outline" onclick="triggerUpload('image', 'camera')">📷 ဓာတ်ပုံရိုက်</button>
+        </div>
+        <input type="file" id="fileInput" style="display: none;" onchange="handleFileSelect(event)" />
+      </div>
+      <div id="mediaFeed"></div>
+    </div>
+
+    <!-- 4. MARKET + PRICE COMBINED -->
+    <div id="page-market" class="page">
+      <div class="section-title">
+        <span>📈 ပျားရည်ဈေးနှုန်းများ</span>
+        <span class="badge badge-gold" id="priceSortBadge">အများ → အနည်း အစဉ်လိုက်</span>
+      </div>
+      <div class="card-box">
+        <strong>ပျားရည်ဈေးနှုန်း အသစ်တင်ရန်</strong>
+        <div class="form-group" style="margin-top: 8px;">
+          <input type="text" id="priceRegion" class="form-input" placeholder="ဒေသ (ဥပမာ - စစ်ကိုင်း)" />
+        </div>
+        <div class="grid-2" style="gap: 8px; margin-bottom: 8px;">
+          <input type="text" id="priceType" class="form-input" placeholder="ပျားအမျိုးအစား" />
+          <input type="text" id="priceAmount" class="form-input" placeholder="ဈေးနှုန်း (ဥပမာ - ၁၈၀၀၀)" />
+        </div>
+        <div class="form-group">
+          <input type="text" id="priceChange" class="form-input" placeholder="ဈေးနှုန်းပြောင်းလဲမှု" />
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="addPriceItem()">➕ ဈေးနှုန်း တင်မယ်</button>
+      </div>
+      <div id="priceListContainer"></div>
+
+      <hr style="border: none; border-top: 1.5px dashed #cbd5e1; margin: 18px 0;" />
+
+      <div class="section-title">
+        <span>🏪 ပျားရည်နှင့် ထုတ်ကုန် ဈေးကွက်</span>
+        <span class="badge">ဈေးကွက်နှင့် တွဲဖက်</span>
+      </div>
+      <div class="card-box">
+        <strong>ပျားရည် / ထုတ်ကုန် ရောင်းချရန် စာရင်းတင်ရန်</strong>
+        <div class="form-group" style="margin-top: 8px;">
+          <input type="text" id="marketTitle" class="form-input" placeholder="ထုတ်ကုန်အမည်" />
+        </div>
+        <div class="grid-2" style="gap: 8px; margin-bottom: 8px;">
+          <input type="text" id="marketPrice" class="form-input" placeholder="ဈေးနှုန်း" />
+          <input type="text" id="marketPhone" class="form-input" placeholder="ဆက်သွယ်ရန် ဖုန်းနံပါတ်" />
+        </div>
+        <div class="grid-2" style="gap: 8px; margin-bottom: 8px;">
+          <input type="text" id="marketSeller" class="form-input" placeholder="ရောင်းချသူအမည် / ဒေသ" />
+          <input type="text" id="marketStock" class="form-input" placeholder="ရရှိနိုင်သော ပမာဏ" />
+        </div>
+        <div class="form-group">
+          <input type="text" id="marketNote" class="form-input" placeholder="အသေးစိတ် မှတ်ချက်" />
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="addMarketItem()">🛒 ဈေးကွက်ထဲ တင်မယ်</button>
+      </div>
+      <div id="marketListContainer"></div>
+    </div>
+
+    <!-- 6. COMMUNITY -->
+    <div id="page-community" class="page">
+      <div class="section-title">👥 ပျားမွေးမြူသူများ အသိုင်းအဝိုင်း</div>
+      <div class="card-box">
+        <strong>အတွေ့အကြုံမျှဝေရန် / မေးခွန်းမေးရန်</strong>
+        <div class="form-group" style="margin-top: 8px;">
+          <select id="commType" class="form-select">
+            <option value="အတွေ့အကြုံမျှဝေခြင်း">အတွေ့အကြုံမျှဝေခြင်း</option>
+            <option value="မေးခွန်းနှင့် အဖြေ">မေးခွန်းနှင့် အဖြေ</option>
+            <option value="ဆွေးနွေးချက်">ဆွေးနွေးချက်</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <textarea id="commText" rows="3" class="form-textarea" placeholder="မေးခွန်း သို့မဟုတ် အတွေ့အကြုံ ရေးပါ..."></textarea>
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="addCommunityPost()">💬 ပို့စ်တင်မယ်</button>
+      </div>
+      <div id="communityListContainer"></div>
+    </div>
+
+    <!-- 7. SETTINGS -->
+    <div id="page-settings" class="page">
+      <div class="section-title">
+        <span>⚙️ Setting</span>
+        <button class="btn btn-outline btn-sm" onclick="switchTab('admin')">👑 Admin သို့ ပြန်သွားရန်</button>
+      </div>
+
+      <div class="card-box">
+        <div class="row-between" style="margin-bottom: 8px;">
+          <strong>👤 အကောင့် Setting</strong>
+          <span id="profileRoleBadge" class="badge badge-gold">Owner Admin</span>
+        </div>
+        <div style="font-weight: 700; font-size: 1rem;" id="profileDisplayName">Owner Admin</div>
+        <div class="muted" id="profilePhoneDisplay">ဖုန်းနံပါတ်: -</div>
+        <div class="muted" id="profileStatusDisplay">အကောင့်အခြေအနေ: Active</div>
+
+        <div class="btn-grid" style="margin-top: 10px;">
+          <button class="btn btn-primary" onclick="openAccountModal('login')">🔑 Login / Register</button>
+          <button class="btn btn-outline" onclick="logoutAccount()">🚪 Logout</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">အမည်</label>
+          <input type="text" id="profileNameInput" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ဖုန်းနံပါတ်</label>
+          <input type="text" id="profilePhoneInput" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ဒေသ / မွေးမြူရေးအမျိုးအစား</label>
+          <input type="text" id="profileRegionInput" class="form-input" />
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="saveProfileInfo()">💾 အကောင့် Profile သိမ်းမယ်</button>
+      </div>
+
+      <div class="card-box">
+        <strong>🔔 အသိပေးချက် (Notification) ခလုတ်များ</strong>
+        <div class="switch-row">
+          <div>
+            <div style="font-weight: 700; font-size: 0.9rem;">ပျားရည်ဈေးနှုန်း အသိပေးချက်</div>
+            <div class="muted">ဈေးနှုန်းအသစ်တင်တိုင်း Notification ပြရန်</div>
+          </div>
+          <input type="checkbox" id="notifPriceToggle" class="switch-input" onchange="updateSettingsToggles()" />
+        </div>
+        <div class="switch-row">
+          <div>
+            <div style="font-weight: 700; font-size: 0.9rem;">ဈေးကွက်နှင့် ဗီဒီယို အသိပေးချက်</div>
+            <div class="muted">ထုတ်ကုန်နှင့် မီဒီယာအသစ်များ အသိပေးရန်</div>
+          </div>
+          <input type="checkbox" id="notifMarketToggle" class="switch-input" onchange="updateSettingsToggles()" />
+        </div>
+        <div class="switch-row">
+          <div>
+            <div style="font-weight: 700; font-size: 0.9rem;">အသိုင်းအဝိုင်းနှင့် စနစ် အသိပေးချက်</div>
+            <div class="muted">ပို့စ်အသစ်နှင့် ကြေညာချက်များ အသိပေးရန်</div>
+          </div>
+          <input type="checkbox" id="notifCommunityToggle" class="switch-input" onchange="updateSettingsToggles()" />
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="row-between">
+          <div>
+            <strong>🌐 Google Search ပျားဒေတာ</strong>
+            <div class="muted">ပျားမွေးမြူရေးလမ်းညွှန်နှင့် ပန်းပြက္ခဒိန် ဒေတာပြန်ဖြည့်ရန်</div>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="restoreGoogleBeeData()">ပြန်ဖြည့်မယ်</button>
+        </div>
+      </div>
+
+    </div>
+
+    </div>
+
+    <!-- 8. NOTIFICATIONS -->
+    <div id="page-notifications" class="page">
+      <div class="section-title">
+        <span>🔔 အသိပေးချက်များ</span>
+        <button class="btn btn-outline btn-sm" onclick="clearNotifications()">ရှင်းလင်းမယ်</button>
+      </div>
+      <div id="notificationListContainer"></div>
+    </div>
+
+    <!-- 10. ADMIN CONTROL PANEL -->
+    <div id="page-admin" class="page">
+      <div id="otaUpdateBanner" class="update-pill">
+        <div>
+          <strong>🔄 App Update အသစ် ရရှိပါပြီ</strong>
+          <div class="muted" id="otaUpdateDesc">App ကို မဖျက်ဘဲ Update ပြုလုပ်နိုင်ပါသည်။</div>
+        </div>
+        <button class="btn btn-gold btn-sm" onclick="applyAppUpdate()">⚡ Update လုပ်မယ်</button>
+      </div>
+
+      <div id="adminLockedBox" class="card-box" style="display: none;">
+        <div class="security-banner">
+          <strong>🔒 Super Admin / Owner သီးသန့် အပိုင်း</strong><br/>
+          ဤ Control Panel ကို Super Admin (Owner) တစ်ဦးတည်းသာ အသုံးပြုခွင့် ရှိပါသည်။ အခြား အကောင့်များမှ ဝင်ရောက်ခွင့် မရှိပါ။
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="openAccountModal('login')">🔐 Super Admin ဖုန်း + Password ဖြင့် ဝင်ရန်</button>
+      </div>
+
+      <div id="adminUnlockedContent">
+      <div class="card-box">
+        <div class="row-between">
+          <div>
+            <strong>⚙️ Setting မျက်နှာပြင်သို့ သွားရန်</strong>
+            <div class="muted">အကောင့် Setting၊ Notification ခလုတ်များနှင့် အထွေထွေ Setting များကို ဤနေရာမှ ဖွင့်နိုင်သည်။</div>
+          </div>
+          <button class="btn btn-primary" onclick="switchTab('settings')">⚙️ Setting ဖွင့်မယ်</button>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statUsers">0</div>
+          <div class="stat-lbl">အကောင့်များ</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statGuides">0</div>
+          <div class="stat-lbl">လမ်းညွှန်များ</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statCalendar">0</div>
+          <div class="stat-lbl">ပြက္ခဒိန်ရာသီ</div>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <strong>👥 အသုံးပြုသူ စာရင်း (Account ပိတ်ခြင်း / ပြန်ဖွင့်ခြင်း)</strong>
+        <div id="adminUsersContainer" style="margin-top: 8px;"></div>
+      </div>
+
+      <div class="card-box">
+        <strong>📢 အရေးကြီး ကြေညာချက် တင်ရန်</strong>
+        <div class="form-group" style="margin-top: 8px;">
+          <input type="text" id="adminAnnouncementInput" class="form-input" placeholder="ကြေညာချက် စာသား ရေးပါ..." />
+        </div>
+        <div class="btn-grid" style="margin-bottom: 0;">
+          <button class="btn btn-gold" onclick="saveAnnouncement()">တင်မယ်</button>
+          <button class="btn btn-outline" onclick="clearAnnouncement()">ဖျက်မယ်</button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <strong>☁️ Supabase Cloud ချိတ်ဆက်မှု</strong>
+        <div class="form-group" style="margin-top: 8px;">
+          <label class="form-label">Supabase Project URL</label>
+          <input type="text" id="sbUrlInput" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Supabase Anon / Publishable Key</label>
+          <input type="password" id="sbKeyInput" class="form-input" />
+        </div>
+        <div class="btn-grid">
+          <button class="btn btn-primary" onclick="saveAndConnectSupabase()">🔌 ချိတ်ဆက်ပြီး Sync</button>
+          <button class="btn btn-outline" onclick="disconnectSupabase()">Local ပြောင်းမယ်</button>
+        </div>
+        <div class="btn-grid" style="margin-bottom: 0;">
+          <button class="btn btn-outline" onclick="pullFromSupabase()">⬇️ Cloud မှ ဆွဲယူ</button>
+          <button class="btn btn-gold" onclick="pushAllToSupabase()">⬆️ Cloud သို့ တင်</button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="row-between">
+          <strong>🗄️ Supabase Table SQL</strong>
+          <button class="btn btn-outline btn-sm" onclick="copySql()">📋 Copy SQL</button>
+        </div>
+        <div id="sqlCodeBlock" class="sql-box" style="margin-top: 8px;">create table if not exists public.app_state (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+
+alter table public.app_state enable row level security;
+
+drop policy if exists "allow_all_app_state" on public.app_state;
+create policy "allow_all_app_state"
+  on public.app_state
+  for all
+  using (true)
+  with check (true);</div>
+      </div>
+
+      <div class="card-box">
+        <strong>💾 Backup & Reset</strong>
+        <div class="btn-grid" style="margin-top: 8px; margin-bottom: 0;">
+          <button class="btn btn-outline" onclick="exportAllData()">⬇️ JSON Backup</button>
+          <button class="btn btn-danger" onclick="resetAllAppData()">🗑️ Reset All</button>
+        </div>
+      </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <span class="icon">🏠</span>
+      <span>ပင်မ</span>
+    </div>
+    <div class="nav-item" data-tab="farming" onclick="switchTab('farming')">
+      <span class="icon">🐝</span>
+      <span>မွေးမြူရေး</span>
+    </div>
+    <div class="nav-item" data-tab="market" onclick="switchTab('market')">
+      <span class="icon">🏪</span>
+      <span>ဈေးကွက်</span>
+    </div>
+    <div class="nav-item" data-tab="admin" onclick="switchTab('admin')">
+      <span class="icon">👑</span>
+      <span>Admin</span>
+    </div>
+  </nav>
+
+  <!-- Announcement Full Detail Modal -->
+  <div id="announcementModal" class="modal-backdrop" onclick="if(event.target===this)closeAnnouncementModal()">
+    <div class="modal-box">
+      <div class="row-between" style="margin-bottom: 10px;">
+        <h3 style="margin: 0;">📢 အရေးကြီး ကြေညာချက်</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeAnnouncementModal()">✕</button>
+      </div>
+      <p id="announcementFullText" style="margin: 0; font-size: 0.95rem; line-height: 1.6; color: var(--text);"></p>
+      <div style="margin-top: 14px; text-align: right;">
+        <button class="btn btn-primary btn-sm" onclick="closeAnnouncementModal()">ပိတ်မယ်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Modal -->
+  <div id="accountModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="row-between" style="margin-bottom: 10px;">
+        <h3 style="margin: 0;">🔐 အကောင့်စနစ် (ဖုန်း + Password)</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeAccountModal()">✕</button>
+      </div>
+
+      <div class="btn-grid">
+        <button id="tabBtnLogin" class="btn btn-primary btn-sm" onclick="setAuthMode('login')">Login ဝင်ရန်</button>
+        <button id="tabBtnRegister" class="btn btn-outline btn-sm" onclick="setAuthMode('register')">Register အသစ်ဖွင့်ရန်</button>
+      </div>
+
+      <div id="registerNameGroup" class="form-group" style="display: none;">
+        <label class="form-label">အမည်</label>
+        <input type="text" id="authNameInput" class="form-input" placeholder="သင့်အမည်" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">ဖုန်းနံပါတ်</label>
+        <input type="text" id="authPhoneInput" class="form-input" placeholder="09xxxxxxxxx" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="authPasswordInput" class="form-input" placeholder="Password ထည့်ပါ" />
+      </div>
+
+      <button class="btn btn-primary" style="width: 100%;" onclick="submitAuth()">အတည်ပြုမယ်</button>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = "myanmar_bee_platform_v4_search_setting_state";
+    const SB_CFG_KEY = "myanmar_bee_supabase_cfg_v1";
+
+    const googleBeeGuides = [
+      {
+        id: 101,
+        category: "ပျားမွေးမြူနည်းများ",
+        title: "ပျားအုံ စစ်ဆေးခြင်းနှင့် ကိုယ်ပိုင်လုံခြုံရေး အခြေခံနည်းများ",
+        body: "ပျားအုံ စစ်ဆေးရာတွင် မျက်နှာကာ (Veil)၊ လက်အိတ်နှင့် ရေဓာတ်ပြည့်ဝမှုကို ဦးစားပေးပါ။ Smoker ကို အလွန်အကျွံ မသုံးဘဲ ပျားအမူအကျင့် ထိန်းညှိရန်သာ အနည်းငယ်သုံးပြီး ကိရိယာများကို သန့်ရှင်းစွာ ထားရှိပါ။",
+        sourceLabel: "Honey Bee Health Coalition (BMP)",
+        sourceUrl: "https://honeybeehealthcoalition.org/wp-content/uploads/2019/01/HBHC_Hive_BMPs_v1.0_reduced.pdf"
+      },
+      {
+        id: 102,
+        category: "ပျားအုံစီမံခန့်ခွဲမှု",
+        title: "ပျားအုံ ကျန်းမာရေးနှင့် ပျားဘုရင်မ/ပျားအုံအင်အား ထိန်းသိမ်းခြင်း",
+        body: "အားကောင်းသန်စွမ်းသော ပျားအုပ်စုများကို ထိန်းသိမ်းထားပါ။ ပုံမှန် ကျန်းမာရေး စစ်ဆေးမှုများ ပြုလုပ်ပြီး ရောဂါဖြစ်နိုင်ခြေရှိသော ဖယောင်းပြားဟောင်းများကို လဲလှယ်ခြင်းဖြင့် ပျားအုပ်စုကို ကျန်းမာစေပါ။",
+        sourceLabel: "My Beekeeping Kit - IPM Guide",
+        sourceUrl: "https://mybeekeepingkit.co.uk/diseases/disease_downloads/diseases_varroa_ipm.pdf"
+      },
+      {
+        id: 103,
+        category: "ပျားရောဂါနှင့် ကာကွယ်နည်း",
+        title: "Varroa Mite စစ်ဆေးခြင်း၊ ဖယောင်းပိုး (Wax Moth) နှင့် ကြမ်းပိုး/ပုရွက်ဆိတ် ကာကွယ်နည်း",
+        body: "Alcohol Wash သို့မဟုတ် Sugar Roll နည်းဖြင့် Varroa Mite နှုန်းကို စစ်ဆေးပြီး Integrated Pest Management (IPM) စနစ်ဖြင့် ထိန်းချုပ်ပါ။ Wax Moth အတွက် ပျားအုံအားကောင်းစေခြင်း၊ ဝင်ပေါက်ကျဉ်းခြင်းနှင့် အောက်ခြေပြား သန့်ရှင်းခြင်းတို့ကို ဆောင်ရွက်ပါ။",
+        sourceLabel: "National Bee Board / Meyer Bees",
+        sourceUrl: "https://meyerbees.com/protecting-your-hive-a-guide-to-varroa-mite-testing-and-treatment/"
+      },
+      {
+        id: 104,
+        category: "ပျားမွေးမြူရေး အသိပညာ",
+        title: "မြန်မာနိုင်ငံ ပျားမွေးမြူရေးနှင့် ပျားရည်အမျိုးအစား အခြေခံ",
+        body: "မြန်မာနိုင်ငံတွင် ဇီးပျားရည်၊ သစ်တော/ပန်းမျိုးစုံပျားရည်၊ နှမ်းပျားရည်၊ နေကြာပျားရည်နှင့် ရာဘာပျားရည်တို့ အဓိက ထွက်ရှိပြီး စစ်ကိုင်း၊ မန္တလေး၊ မကွေးနှင့် ရှမ်းပြည်နယ်တို့တွင် ရာသီအလိုက် ရွှေ့ပြောင်းမွေးမြူကြသည်။",
+        sourceLabel: "Review of Beekeeping Status in Myanmar",
+        sourceUrl: "https://www.researchgate.net/publication/375453741_A_Review_of_Current_Beekeeping_Status_in_Myanmar"
+      }
+    ];
+
+    const googleFlowerCalendar = [
+      {
+        id: 201,
+        month: "စက်တင်ဘာ – အောက်တိုဘာ",
+        flower: "ဇီးပန်း (Jujube)",
+        area: "မန္တလေး၊ စစ်ကိုင်း၊ မကွေး",
+        season: "ရာသီအစ ပျားရည်ထွက်ရာသီ",
+        sourceUrl: "https://www.researchgate.net/publication/375453741_A_Review_of_Current_Beekeeping_Status_in_Myanmar"
+      },
+      {
+        id: 202,
+        month: "နိုဝင်ဘာ – ဒီဇင်ဘာ",
+        flower: "နှမ်း၊ နေကြာ၊ နှံစားပြောင်း/ပန်းမျိုးစုံ",
+        area: "စစ်ကိုင်း၊ မကွေး၊ မန္တလေး၊ ရှမ်းပြည်နယ်",
+        season: "အဓိက ပျားရည်ထွက်ကောင်းရာသီ",
+        sourceUrl: "https://www.researchgate.net/publication/375453741_A_Review_of_Current_Beekeeping_Status_in_Myanmar"
+      },
+      {
+        id: 203,
+        month: "ဇန်နဝါရီ – မတ်",
+        flower: "နေကြာ၊ လက်ပံ၊ တောပန်းများ",
+        area: "ဒေသအလိုက် ရွှေ့ပြောင်းမွေးမြူရေးဒေသများ",
+        season: "ဆောင်းနှောင်းနှင့် နွေဦး ပျားရည်ရာသီ",
+        sourceUrl: "https://www.researchgate.net/publication/375453741_A_Review_of_Current_Beekeeping_Status_in_Myanmar"
+      },
+      {
+        id: 204,
+        month: "ဧပြီ – ဇူလိုင်",
+        flower: "နှမ်းပန်း (Sesame)",
+        area: "စစ်ကိုင်း၊ မန္တလေး၊ မကွေး",
+        season: "ရောဂါကာကွယ်ခြင်းနှင့် ပျားအုပ်စုအသစ် တည်ဆောက်ချိန်",
+        sourceUrl: "https://www.researchgate.net/publication/375453741_A_Review_of_Current_Beekeeping_Status_in_Myanmar"
+      }
+    ];
+
+    const defaultData = {
+      role: "owner",
+      currentUser: {
+        id: "owner_1",
+        name: "Owner Admin",
+        phone: "09000000000",
+        region: "မြန်မာနိုင်ငံ",
+        role: "owner",
+        active: true
+      },
+      users: [
+        { id: "owner_1", name: "Owner Admin", phone: "09000000000", password: "admin", region: "မြန်မာနိုင်ငံ", role: "owner", active: true },
+        { id: "user_2", name: "ကိုအောင် (ပျားမွေးမြူသူ)", phone: "09400000001", password: "1234", region: "စစ်ကိုင်း", role: "member", active: true }
+      ],
+      settings: {
+        notifPrice: true,
+        notifMarket: true,
+        notifCommunity: true,
+        sortPriceDesc: true
+      },
+      announcement: "Google Search မှ ရယူထားသော ပျားမွေးမြူရေး လမ်းညွှန်များနှင့် မြန်မာ့ပန်းပြက္ခဒိန် အချက်အလက်များ ထည့်သွင်းထားပါသည်။",
+      farmingGuides: structuredClone(googleBeeGuides),
+      prices: [
+        { id: 1, region: "စစ်ကိုင်း", type: "နှမ်းပျားရည်", price: "၁၅,၀၀၀ ကျပ် / ပိဿာ", change: "တည်ငြိမ်" },
+        { id: 2, region: "ရှမ်းပြည်နယ်", type: "နေကြာပျားရည်", price: "၁၈,၀၀၀ ကျပ် / ပိဿာ", change: "+၅၀၀ ကျပ်" },
+        { id: 3, region: "မကွေး", type: "ဇီးပျားရည်", price: "၁၆,၅၀၀ ကျပ် / ပိဿာ", change: "တည်ငြိမ်" },
+        { id: 4, region: "မန္တလေး", type: "သစ်တောပန်းမျိုးစုံပျားရည်", price: "၁၄,၀၀၀ ကျပ် / ပိဿာ", change: "တည်ငြိမ်" }
+      ],
+      media: [],
+      market: [
+        {
+          id: 1,
+          title: "နှမ်းပျားရည်စစ်စစ် ရောင်းရန်ရှိသည်",
+          price: "၁၆,၀၀၀ ကျပ် / ပိဿာ",
+          phone: "09-123456789",
+          seller: "မုံရွာ ပျားထွက်ကုန်",
+          stock: "၄၅ ပိဿာ",
+          note: "အရည်အသွေး စစ်မှန်သော ပျားရည်စစ်စစ် ဖြစ်သည်။"
+        }
+      ],
+      calendar: structuredClone(googleFlowerCalendar),
+      community: [
+        {
+          id: 1,
+          type: "အတွေ့အကြုံမျှဝေခြင်း",
+          author: "Owner Admin 👑",
+          text: "Google မှ ရယူထားသော Varroa စစ်ဆေးနည်းနှင့် ရာသီအလိုက် ပန်းပြက္ခဒိန်များကို ကြည့်ရှုပြီး အတွေ့အကြုံများ မျှဝေပေးကြပါ။",
+          time: "ယနေ့",
+          likes: 0,
+          likedByMe: false,
+          comments: []
+        }
+      ],
+      notifications: [
+        { id: 1, title: "Google Live Data ထည့်သွင်းခြင်း", body: "ပျားမွေးမြူရေး လမ်းညွှန် (၄) ခုနှင့် ပန်းပြက္ခဒိန် (၄) ခု ထည့်သွင်းပြီးပါပြီ။", time: "ယနေ့" }
+      ]
+    };
+
+    const initialSbConfig = {
+      url: "https://ehqrcbyqvignoijowiet.supabase.co",
+      key: "Sb_publishable_CXbtbCDn-rWTMhFd7_zn4w_e9qlMLLr"
+    };
+
+    let state = loadState();
+    let sbConfig = loadSbConfig();
+    let sbClient = null;
+    let currentFileType = "video";
+    let farmingFilter = "ALL";
+    let authMode = "login";
+    let searchQueryText = "";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return structuredClone(defaultData);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultData),
+          ...parsed,
+          settings: { ...structuredClone(defaultData.settings), ...(parsed.settings || {}) }
+        };
+      } catch (e) {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function loadSbConfig() {
+      try {
+        const raw = localStorage.getItem(SB_CFG_KEY);
+        if (raw) return JSON.parse(raw);
+        localStorage.setItem(SB_CFG_KEY, JSON.stringify(initialSbConfig));
+        return initialSbConfig;
+      } catch (e) {
+        return initialSbConfig;
+      }
+    }
+
+    function initSupabaseClient() {
+      if (sbConfig.url && sbConfig.key && window.supabase) {
+        sbClient = window.supabase.createClient(sbConfig.url, sbConfig.key);
+        return true;
+      }
+      sbClient = null;
+      return false;
+    }
+
+    function normalizeDigits(str) {
+      const myMap = { "၀": "0", "၁": "1", "၂": "2", "၃": "3", "၄": "4", "၅": "5", "၆": "6", "၇": "7", "၈": "8", "၉": "9" };
+      return String(str || "").replace(/[၀-၉]/g, ch => myMap[ch]);
+    }
+
+    function extractNumericPrice(priceText) {
+      const norm = normalizeDigits(priceText).replace(/,/g, "");
+      const match = norm.match(/\d+(\.\d+)?/);
+      return match ? parseFloat(match[0]) : 0;
+    }
+
+    function getSortedPrices(list = state.prices) {
+      const arr = [...list];
+      const desc = state.settings?.sortPriceDesc !== false;
+      arr.sort((a, b) => {
+        const diff = extractNumericPrice(b.price) - extractNumericPrice(a.price);
+        return desc ? diff : -diff;
+      });
+      return arr;
+    }
+
+    function handleGlobalSearch(val) {
+      searchQueryText = String(val || "").trim();
+      const clearBtn = document.getElementById("searchClearBtn");
+      const container = document.getElementById("globalSearchResults");
+
+      if (!searchQueryText) {
+        clearBtn.classList.remove("visible");
+        container.classList.remove("active");
+        container.innerHTML = "";
+        return;
+      }
+
+      clearBtn.classList.add("visible");
+      container.classList.add("active");
+
+      const qLower = searchQueryText.toLowerCase();
+      const isPriceKeyword = qLower.includes("ဈေးနှုန်း") || qLower.includes("ဈေး") || qLower.includes("price");
+
+      if (isPriceKeyword) {
+        const sortedPrices = getSortedPrices(state.prices);
+        const matchingOtherPrices = sortedPrices.filter(p =>
+          !isPriceKeyword && (`${p.region} ${p.type} ${p.price} ${p.change}`.toLowerCase().includes(qLower))
+        );
+        const listToShow = matchingOtherPrices.length ? matchingOtherPrices : sortedPrices;
+
+        container.innerHTML = `
+          <div class="card-box" style="margin-bottom: 0; border-color: var(--primary);">
+            <div class="row-between" style="margin-bottom: 8px;">
+              <strong style="color: var(--primary);">📈 ပျားရည်ဈေးနှုန်းများ (အများမှ အနည်း စီထားသည်)</strong>
+              <span class="badge badge-gold">${listToShow.length} ခု</span>
+            </div>
+            ${listToShow.map((p, idx) => `
+              <div class="price-item" style="margin-bottom: 6px;">
+                <div>
+                  <div style="font-weight: 700;">#${idx + 1} ${escapeHtml(p.region)} — ${escapeHtml(p.type)}</div>
+                  <div class="price-val">${escapeHtml(p.price)}</div>
+                  <span class="badge badge-gold">${escapeHtml(p.change || "တည်ငြိမ်")}</span>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="clearGlobalSearch(); switchTab('market');">ကြည့်ရန်</button>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      const matchedPrices = getSortedPrices(state.prices).filter(p =>
+        `${p.region} ${p.type} ${p.price} ${p.change}`.toLowerCase().includes(qLower)
+      );
+      const matchedGuides = state.farmingGuides.filter(g =>
+        `${g.category} ${g.title} ${g.body}`.toLowerCase().includes(qLower)
+      );
+      const matchedCalendar = state.calendar.filter(c =>
+        `${c.month} ${c.flower} ${c.area} ${c.season}`.toLowerCase().includes(qLower)
+      );
+      const matchedMarket = state.market.filter(m =>
+        `${m.title} ${m.price} ${m.seller} ${m.note}`.toLowerCase().includes(qLower)
+      );
+
+      const totalCount = matchedPrices.length + matchedGuides.length + matchedCalendar.length + matchedMarket.length;
+
+      if (!totalCount) {
+        container.innerHTML = `
+          <div class="card-box" style="margin-bottom: 0;">
+            <div class="muted">"${escapeHtml(searchQueryText)}" နှင့် ကိုက်ညီသော အချက်အလက် မတွေ့ပါ။</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="card-box" style="margin-bottom: 0; border-color: var(--primary);">
+          <div class="row-between" style="margin-bottom: 8px;">
+            <strong>🔍 ရှာဖွေမှု ရလဒ် (${totalCount} ခု)</strong>
+            <button class="btn btn-outline btn-sm" onclick="clearGlobalSearch()">ပိတ်ရန်</button>
+          </div>
+          ${matchedPrices.map(p => `
+            <div class="price-item" style="margin-bottom: 6px;" onclick="clearGlobalSearch(); switchTab('market');">
+              <div>
+                <div style="font-weight: 700;">📈 ${escapeHtml(p.region)} — ${escapeHtml(p.type)}</div>
+                <div class="price-val">${escapeHtml(p.price)}</div>
+              </div>
+              <span class="badge">ဈေးနှုန်း</span>
+            </div>
+          `).join("")}
+          ${matchedGuides.map(g => `
+            <div class="card-box" style="margin-bottom: 6px; padding: 10px;" onclick="clearGlobalSearch(); switchTab('farming');">
+              <span class="badge">${escapeHtml(g.category)}</span>
+              <div style="font-weight: 700; margin-top: 4px;">${escapeHtml(g.title)}</div>
+              <div class="muted">${escapeHtml(g.body)}</div>
+            </div>
+          `).join("")}
+          ${matchedCalendar.map(c => `
+            <div class="card-box" style="margin-bottom: 6px; padding: 10px;" onclick="clearGlobalSearch(); switchTab('farming');">
+              <span class="badge">${escapeHtml(c.month)}</span>
+              <strong style="margin-left: 4px;">${escapeHtml(c.flower)}</strong>
+              <div class="muted">📍 ${escapeHtml(c.area)} • ${escapeHtml(c.season)}</div>
+            </div>
+          `).join("")}
+          ${matchedMarket.map(m => `
+            <div class="card-box" style="margin-bottom: 6px; padding: 10px;" onclick="clearGlobalSearch(); switchTab('market');">
+              <div style="font-weight: 700;">🛒 ${escapeHtml(m.title)}</div>
+              <div class="price-val">${escapeHtml(m.price)}</div>
+              <div class="muted">${escapeHtml(m.seller)} • ${escapeHtml(m.phone)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function clearGlobalSearch() {
+      searchQueryText = "";
+      const input = document.getElementById("globalSearchInput");
+      if (input) input.value = "";
+      document.getElementById("searchClearBtn")?.classList.remove("visible");
+      const res = document.getElementById("globalSearchResults");
+      if (res) {
+        res.classList.remove("active");
+        res.innerHTML = "";
+      }
+    }
+
+    function restoreGoogleBeeData() {
+      const existingGuideIds = new Set(state.farmingGuides.map(x => x.id));
+      googleBeeGuides.forEach(g => {
+        if (!existingGuideIds.has(g.id)) state.farmingGuides.unshift(structuredClone(g));
+      });
+      const existingCalIds = new Set(state.calendar.map(x => x.id));
+      googleFlowerCalendar.forEach(c => {
+        if (!existingCalIds.has(c.id)) state.calendar.unshift(structuredClone(c));
+      });
+      pushNotif("Google ပျားဒေတာ ပြန်လည်ထည့်သွင်းခြင်း", "Google Search မှ ပျားမွေးမြူရေးနှင့် ပန်းပြက္ခဒိန် ဒေတာများ ထည့်သွင်းပြီးပါပြီ။");
+      saveState();
+      alert("Google မှ ရယူထားသော ပျားဒေတာများ ထည့်သွင်းပြီးပါပြီ။");
+    }
+
+    function pushNotif(title, body, category = "community") {
+      if (category === "price" && state.settings?.notifPrice === false) return;
+      if (category === "market" && state.settings?.notifMarket === false) return;
+      if (category === "community" && state.settings?.notifCommunity === false) return;
+
+      state.notifications.unshift({
+        id: Date.now() + Math.random(),
+        title,
+        body,
+        time: new Date().toLocaleDateString("my-MM")
+      });
+      if (state.notifications.length > 30) state.notifications.pop();
+    }
+
+    function updateSettingsToggles() {
+      state.settings = {
+        notifPrice: document.getElementById("notifPriceToggle").checked,
+        notifMarket: document.getElementById("notifMarketToggle").checked,
+        notifCommunity: document.getElementById("notifCommunityToggle").checked,
+        sortPriceDesc: document.getElementById("sortPriceDescToggle") ? document.getElementById("sortPriceDescToggle").checked : true
+      };
+      saveState();
+      if (searchQueryText) handleGlobalSearch(searchQueryText);
+    }
+
+    async function saveAndConnectSupabase() {
+      if (!isOwner()) return alert("Owner Admin သာ Supabase ချိတ်ဆက်နိုင်ပါသည်။");
+      const url = document.getElementById("sbUrlInput").value.trim();
+      const key = document.getElementById("sbKeyInput").value.trim();
+      if (!url || !key) return alert("URL နဲ့ Key ထည့်ပါ။");
+      sbConfig = { url, key };
+      localStorage.setItem(SB_CFG_KEY, JSON.stringify(sbConfig));
+      if (!initSupabaseClient()) return alert("Supabase SDK မတက်သေးပါ။");
+      await pullFromSupabase(true);
+      updateDbBadge(true);
+    }
+
+    function disconnectSupabase() {
+      if (!isOwner()) return;
+      sbConfig = {};
+      sbClient = null;
+      localStorage.removeItem(SB_CFG_KEY);
+      document.getElementById("sbUrlInput").value = "";
+      document.getElementById("sbKeyInput").value = "";
+      updateDbBadge(false);
+      alert("Local Mode သို့ ပြောင်းလိုက်ပါပြီ။");
+    }
+
+    async function pushAllToSupabase(silent = false) {
+      if (!sbClient) {
+        if (!silent) alert("Supabase အရင် ချိတ်ဆက်ပါ။");
+        return;
+      }
+      const payload = {
+        ...state,
+        media: (state.media || []).filter(m => !m.src || m.src.length < 300000)
+      };
+      const { error } = await sbClient
+        .from("app_state")
+        .upsert({ id: "main_app_state", data: payload, updated_at: new Date().toISOString() });
+      if (error) {
+        if (!silent) alert("Supabase တင်ရာတွင် အမှားရှိပါသည်: " + error.message);
+      } else {
+        if (!silent) alert("Supabase Cloud သို့ သိမ်းဆည်းပြီးပါပြီ။");
+      }
+    }
+
+    async function pullFromSupabase(pushIfEmpty = false) {
+      if (!sbClient) return alert("Supabase အရင် ချိတ်ဆက်ပါ။");
+      const { data, error } = await sbClient
+        .from("app_state")
+        .select("data")
+        .eq("id", "main_app_state")
+        .maybeSingle();
+      if (error) return alert("Supabase ဆွဲယူရာတွင် အမှားရှိပါသည်: " + error.message);
+      if (data && data.data) {
+        state = { ...structuredClone(defaultData), ...data.data };
+        localStorage.setItem(DB_KEY, JSON.stringify(state));
+        renderAll();
+        alert("Supabase Cloud မှ Data များ ဆွဲယူပြီးပါပြီ။");
+      } else if (pushIfEmpty) {
+        await pushAllToSupabase(true);
+        alert("Supabase ချိတ်ဆက်မှု အောင်မြင်ပါသည်။");
+      }
+    }
+
+    function updateDbBadge(connected) {
+      const badge = document.getElementById("dbStatusBadge");
+      if (connected || sbClient) {
+        badge.textContent = "SUPABASE";
+        badge.className = "pill online";
+      } else {
+        badge.textContent = "LOCAL";
+        badge.className = "pill offline";
+      }
+    }
+
+    async function saveState() {
+      enforceSecurityState();
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(state));
+      } catch (e) {
+        alert("ဖုန်း Storage ပြည့်သွားပါသည်။");
+      }
+      renderAll();
+      if (sbClient) await pushAllToSupabase(true);
+    }
+
+    const APP_VERSION = "4.2.0";
+    const APP_BUILD = "2026.12.07";
+
+    function hashPasswordSimple(pw) {
+      const s = String(pw || "");
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "h_" + (h >>> 0).toString(16);
+    }
+
+    function isSuperAdminUser(userObj = state.currentUser) {
+      if (!userObj || userObj.active === false) return false;
+      const r = String(userObj.role || "").toLowerCase();
+      return r === "owner" || r === "superadmin";
+    }
+
+    function enforceSecurityState() {
+      if (!Array.isArray(state.users) || !state.users.length) {
+        state.users = structuredClone(defaultData.users);
+      }
+      state.users.forEach(u => {
+        if (!u.pwHash && u.password) {
+          u.pwHash = hashPasswordSimple(u.password);
+        }
+        // Never allow non-owner accounts to elevate to owner/superadmin
+        if (u.id !== "owner_1" && u.phone !== "09000000000") {
+          const r = String(u.role || "").toLowerCase();
+          if (r === "owner" || r === "superadmin") {
+            u.role = "member";
+          }
+        } else {
+          u.role = "owner";
+        }
+      });
+
+      const cu = state.currentUser;
+      if (!cu || cu.active === false) {
+        state.currentUser = { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true };
+        state.role = "member";
+        return;
+      }
+
+      const matched = state.users.find(u => u.id === cu.id || (cu.phone && cu.phone !== "-" && u.phone === cu.phone));
+      if (matched && matched.active === false) {
+        state.currentUser = { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true };
+        state.role = "member";
+        return;
+      }
+
+      if (cu.id === "owner_1" || cu.phone === "09000000000") {
+        state.currentUser.role = "owner";
+        state.role = "owner";
+      } else {
+        state.currentUser.role = "member";
+        state.role = "member";
+      }
+    }
+
+    async function checkForAppUpdate(manual = false) {
+      try {
+        const res = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) {
+          if (manual) alert(`လက်ရှိ App Version: v${APP_VERSION} (${APP_BUILD}) ဖြစ်ပါသည်။`);
+          return;
+        }
+        const info = await res.json();
+        const banner = document.getElementById("otaUpdateBanner");
+        const desc = document.getElementById("otaUpdateDesc");
+        if (info && info.version && info.version !== APP_VERSION) {
+          state.pendingUpdate = info;
+          if (banner) banner.classList.add("show");
+          if (desc) desc.textContent = `v${info.version} (${info.notes || "Update အသစ် ရှိပါသည်"}) — Data မပျက်ဘဲ Update ပြုလုပ်နိုင်သည်။`;
+          if (manual) alert(`Update အသစ် v${info.version} ရရှိပါပြီ။ "Update လုပ်မယ်" ကို နှိပ်ပါ။`);
+        } else if (manual) {
+          alert(`သင့် App သည် နောက်ဆုံးဗားရှင်း v${APP_VERSION} ဖြစ်ပါသည်။`);
+        }
+      } catch (e) {
+        if (manual) alert(`လက်ရှိ App Version: v${APP_VERSION} (${APP_BUILD})`);
+      }
+    }
+
+    async function applyAppUpdate() {
+      try {
+        // Preserve local user/app data before refreshing app shell
+        localStorage.setItem(DB_KEY, JSON.stringify(state));
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update()));
+        }
+        window.location.reload(true);
+      } catch (e) {
+        window.location.reload();
+      }
+    }
+
+    function isOwner() {
+      return isSuperAdminUser(state.currentUser);
+    }
+
+    function canManage() {
+      return isSuperAdminUser(state.currentUser);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("page-" + tabId)?.classList.add("active");
+      document.querySelector(`.nav-item[data-tab="${tabId}"]`)?.classList.add("active");
+      renderAll();
+    }
+
+    function openAnnouncementModal() {
+      document.getElementById("announcementFullText").textContent = state.announcement || "";
+      document.getElementById("announcementModal").classList.add("open");
+    }
+
+    function closeAnnouncementModal() {
+      document.getElementById("announcementModal").classList.remove("open");
+    }
+
+    function openAccountModal(mode = "login") {
+      setAuthMode(mode);
+      document.getElementById("accountModal").classList.add("open");
+    }
+
+    function closeAccountModal() {
+      document.getElementById("accountModal").classList.remove("open");
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("registerNameGroup").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("tabBtnLogin").className = mode === "login" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+      document.getElementById("tabBtnRegister").className = mode === "register" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+    }
+
+    function submitAuth() {
+      const name = document.getElementById("authNameInput").value.trim();
+      const phone = document.getElementById("authPhoneInput").value.trim();
+      const password = document.getElementById("authPasswordInput").value.trim();
+      if (!phone || !password) return alert("ဖုန်းနံပါတ်နှင့် Password ထည့်ပါ။");
+
+      const cleanPhone = phone.replace(/\s+/g, "");
+      const pwHash = hashPasswordSimple(password);
+      if (authMode === "register") {
+        if (!name) return alert("အမည် ထည့်ပါ။");
+        if (cleanPhone === "09000000000") return alert("ဤဖုန်းနံပါတ်သည် Super Admin အတွက် သီးသန့်ဖြစ်ပါသည်။");
+        const exists = state.users.some(u => u.phone.replace(/\s+/g, "") === cleanPhone);
+        if (exists) return alert("ဤဖုန်းနံပါတ်ဖြင့် အကောင့်ရှိပြီးသား ဖြစ်ပါသည်။");
+        const newUser = { id: "u_" + Date.now(), name, phone: cleanPhone, pwHash, region: "", role: "member", active: true };
+        state.users.unshift(newUser);
+        state.currentUser = newUser;
+        state.role = "member";
+        pushNotif("အကောင့်အသစ် ဖွင့်လှစ်ခြင်း", `${name} (${cleanPhone}) Register ဝင်ရောက်ပါပြီ။`, "community");
+        saveState();
+        closeAccountModal();
+        alert("Register အောင်မြင်ပါသည်။");
+      } else {
+        const found = state.users.find(u => {
+          const samePhone = u.phone.replace(/\s+/g, "") === cleanPhone;
+          const matchPw = (u.pwHash && u.pwHash === pwHash) || (u.password && u.password === password);
+          return samePhone && matchPw;
+        });
+        if (!found) return alert("ဖုန်းနံပါတ် သို့မဟုတ် Password မှားယွင်းနေပါသည်။");
+        if (found.active === false) return alert("ဤအကောင့်ကို Super Admin မှ ပိတ်ထားပါသည်။");
+        found.pwHash = pwHash;
+        delete found.password;
+        const isSuper = (found.id === "owner_1" || found.phone === "09000000000");
+        found.role = isSuper ? "owner" : "member";
+        state.currentUser = found;
+        state.role = isSuper ? "owner" : "member";
+        pushNotif("Login ဝင်ရောက်ခြင်း", `${found.name} ဝင်ရောက်လာပါသည်။`, "community");
+        saveState();
+        closeAccountModal();
+        alert(isSuper ? "Super Admin အဖြစ် ဝင်ရောက်ပြီးပါပြီ။" : "Login အောင်မြင်ပါသည်။");
+      }
+    }
+
+    function logoutAccount() {
+      state.currentUser = { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true };
+      state.role = "member";
+      saveState();
+      alert("Logout ထွက်ပြီးပါပြီ။");
+    }
+
+    function saveProfileInfo() {
+      const name = document.getElementById("profileNameInput").value.trim();
+      const phone = document.getElementById("profilePhoneInput").value.trim();
+      const region = document.getElementById("profileRegionInput").value.trim();
+      if (!name) return alert("အမည် ထည့်ပါ။");
+      state.currentUser.name = name;
+      state.currentUser.phone = phone || "-";
+      state.currentUser.region = region || "";
+      const idx = state.users.findIndex(u => u.id === state.currentUser.id);
+      if (idx >= 0) {
+        state.users[idx].name = name;
+        state.users[idx].phone = phone || "-";
+        state.users[idx].region = region || "";
+      }
+      saveState();
+      alert("Profile သိမ်းဆည်းပြီးပါပြီ။");
+    }
+
+    function toggleUserActive(userId) {
+      if (!isOwner()) return alert("Owner Admin သာ Account ပိတ်/ဖွင့်နိုင်ပါသည်။");
+      const u = state.users.find(x => x.id === userId);
+      if (!u || u.role === "owner") return;
+      u.active = !u.active;
+      pushNotif("Account အခြေအနေ ပြောင်းလဲမှု", `${u.name} (${u.phone}) ကို ${u.active ? "ပြန်ဖွင့်" : "ပိတ်"} လိုက်ပါသည်။`, "community");
+      saveState();
+    }
+
+    function setFarmingFilter(cat, btn) {
+      farmingFilter = cat;
+      document.querySelectorAll("#farmingFilterChips .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAll();
+    }
+
+    function addFarmingGuide() {
+      const category = document.getElementById("farmingCategory").value;
+      const title = document.getElementById("farmingTitle").value.trim();
+      const body = document.getElementById("farmingBody").value.trim();
+      if (!title || !body) return alert("ခေါင်းစဉ်နှင့် အကြောင်းအရာ ထည့်ပါ။");
+      state.farmingGuides.unshift({ id: Date.now(), category, title, body });
+      document.getElementById("farmingTitle").value = "";
+      document.getElementById("farmingBody").value = "";
+      pushNotif("ပျားမွေးမြူရေး လမ်းညွှန်သစ်", `${category} — ${title}`, "community");
+      saveState();
+    }
+
+    function deleteFarmingGuide(id) {
+      if (!canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
+      state.farmingGuides = state.farmingGuides.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function addPriceItem() {
+      const region = document.getElementById("priceRegion").value.trim();
+      const type = document.getElementById("priceType").value.trim();
+      let price = document.getElementById("priceAmount").value.trim();
+      const change = document.getElementById("priceChange").value.trim() || "တည်ငြိမ်";
+      if (!region || !type || !price) return alert("ဒေသ၊ အမျိုးအစားနှင့် ဈေးနှုန်း ထည့်ပါ။");
+      if (!price.includes("ကျပ်")) {
+        price = `${price} ကျပ် / ပိဿာ`;
+      }
+      state.prices.unshift({ id: Date.now(), region, type, price, change });
+      document.getElementById("priceRegion").value = "";
+      document.getElementById("priceType").value = "";
+      document.getElementById("priceAmount").value = "";
+      document.getElementById("priceChange").value = "";
+      pushNotif("ပျားရည်ဈေးနှုန်း အသစ်", `${region} (${type}) — ${price} (${change})`, "price");
+      saveState();
+      if (searchQueryText) handleGlobalSearch(searchQueryText);
+    }
+
+    function deletePriceItem(id) {
+      if (!canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
+      state.prices = state.prices.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function triggerUpload(type, source) {
+      currentFileType = type;
+      const input = document.getElementById("fileInput");
+      input.accept = type === "image" ? "image/*" : "video/*";
+      if (source === "camera") input.setAttribute("capture", "environment");
+      else input.removeAttribute("capture");
+      input.click();
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const title = document.getElementById("postTitle").value.trim() || (currentFileType === "video" ? "ပျားမွေးမြူရေး ဗီဒီယို" : "ပျားမွေးမြူရေး ဓာတ်ပုံ");
+      const topic = document.getElementById("postTopic").value.trim() || "ဗဟုသုတ";
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        state.media.unshift({
+          id: Date.now(),
+          title,
+          topic,
+          type: currentFileType,
+          src: evt.target.result,
+          author: state.currentUser?.name || "အသုံးပြုသူ",
+          date: new Date().toLocaleDateString("my-MM"),
+          likes: 0,
+          likedByMe: false,
+          comments: []
+        });
+        document.getElementById("postTitle").value = "";
+        document.getElementById("postTopic").value = "";
+        pushNotif("ဗီဒီယို / မီဒီယာ အသစ်", `${title} (${topic})`, "market");
+        saveState();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleHeart(collectionName, id) {
+      const list = state[collectionName];
+      if (!Array.isArray(list)) return;
+      const item = list.find(x => String(x.id) === String(id));
+      if (!item) return;
+      item.likes = Number(item.likes || 0);
+      item.likedByMe = !item.likedByMe;
+      item.likes = item.likedByMe ? item.likes + 1 : Math.max(0, item.likes - 1);
+      saveState();
+    }
+
+    function addPostComment(collectionName, id, inputId) {
+      const inputEl = document.getElementById(inputId);
+      if (!inputEl) return;
+      const text = inputEl.value.trim();
+      if (!text) return;
+      const list = state[collectionName];
+      if (!Array.isArray(list)) return;
+      const item = list.find(x => String(x.id) === String(id));
+      if (!item) return;
+      if (!Array.isArray(item.comments)) item.comments = [];
+      item.comments.push({
+        id: Date.now(),
+        author: state.currentUser?.name || "အသုံးပြုသူ",
+        text,
+        time: new Date().toLocaleTimeString("my-MM", { hour: "2-digit", minute: "2-digit" })
+      });
+      inputEl.value = "";
+      saveState();
+    }
+
+    function renderHeartAndCommentBox(collectionName, item, inputId) {
+      const likes = Number(item.likes || 0);
+      const likedClass = item.likedByMe ? "like-btn liked" : "like-btn";
+      const heartIcon = item.likedByMe ? "❤️" : "🤍";
+      const comments = Array.isArray(item.comments) ? item.comments : [];
+
+      return `
+        <div class="action-bar">
+          <button type="button" class="${likedClass}" onclick="toggleHeart('${collectionName}', ${item.id})">
+            <span>${heartIcon}</span>
+            <span>အသည်း (${likes})</span>
+          </button>
+          <span class="muted">💬 Comment (${comments.length})</span>
+        </div>
+        <div class="fb-comment-box">
+          ${comments.length ? `
+            <div class="fb-comment-list">
+              ${comments.map(c => `
+                <div class="fb-comment-item">
+                  <div class="fb-comment-author">${escapeHtml(c.author || "အသုံးပြုသူ")} • <span class="muted" style="font-weight:400;">${escapeHtml(c.time || "")}</span></div>
+                  <div style="margin-top:2px;">${escapeHtml(c.text)}</div>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+          <div class="fb-comment-form">
+            <input
+              type="text"
+              id="${inputId}"
+              class="fb-comment-input"
+              placeholder="Comment ရေးရန်..."
+              onkeydown="if(event.key==='Enter'){event.preventDefault();addPostComment('${collectionName}', ${item.id}, '${inputId}');}"
+            />
+            <button type="button" class="btn btn-primary btn-sm" onclick="addPostComment('${collectionName}', ${item.id}, '${inputId}')">ပို့မယ်</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function deleteMediaItem(id) {
+      if (!canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
+      state.media = state.media.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function addMarketItem() {
+      const title = document.getElementById("marketTitle").value.trim();
+      const price = document.getElementById("marketPrice").value.trim();
+      const phone = document.getElementById("marketPhone").value.trim();
+      const seller = document.getElementById("marketSeller").value.trim() || (state.currentUser?.name || "ရောင်းချသူ");
+      const stock = document.getElementById("marketStock").value.trim() || "ရရှိနိုင်သည်";
+      const note = document.getElementById("marketNote").value.trim();
+      if (!title || !price) return alert("ထုတ်ကုန်အမည်နှင့် ဈေးနှုန်း ထည့်ပါ။");
+      state.market.unshift({ id: Date.now(), title, price, phone: phone || "-", seller, stock, note });
+      document.getElementById("marketTitle").value = "";
+      document.getElementById("marketPrice").value = "";
+      document.getElementById("marketPhone").value = "";
+      document.getElementById("marketSeller").value = "";
+      document.getElementById("marketStock").value = "";
+      document.getElementById("marketNote").value = "";
+      pushNotif("ဈေးကွက် ထုတ်ကုန်သစ်", `${title} — ${price} (${seller})`, "market");
+      saveState();
+    }
+
+    function deleteMarketItem(id) {
+      if (!canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
+      state.market = state.market.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function addCalendarItem() {
+      const month = document.getElementById("calMonth").value;
+      const flower = document.getElementById("calFlower").value.trim();
+      const area = document.getElementById("calArea").value.trim() || "-";
+      const season = document.getElementById("calSeason").value.trim() || "ပန်းပွင့်ရာသီ";
+      if (!flower) return alert("ပန်းအမျိုးအစား ထည့်ပါ။");
+      state.calendar.unshift({ id: Date.now(), month, flower, area, season });
+      document.getElementById("calFlower").value = "";
+      document.getElementById("calArea").value = "";
+      document.getElementById("calSeason").value = "";
+      pushNotif("ပန်းပြက္ခဒိန် အသစ်", `${month} — ${flower} (${area})`, "community");
+      saveState();
+    }
+
+    function deleteCalendarItem(id) {
+      if (!canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
+      state.calendar = state.calendar.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function addCommunityPost() {
+      const type = document.getElementById("commType").value;
+      const text = document.getElementById("commText").value.trim();
+      if (!text) return;
+      const author = state.currentUser?.name || "အသုံးပြုသူ";
+      state.community.unshift({ id: Date.now(), type, author, text, time: new Date().toLocaleDateString("my-MM"), likes: 0, likedByMe: false, comments: [] });
+      document.getElementById("commText").value = "";
+      pushNotif("အသိုင်းအဝိုင်း ပို့စ်သစ်", `${author}: ${text.slice(0, 40)}`, "community");
+      saveState();
+    }
+
+    function deleteCommunityPost(id) {
+      if (!canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
+      state.community = state.community.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function saveAnnouncement() {
+      if (!canManage()) return alert("Admin သာ ကြေညာချက် တင်နိုင်ပါသည်။");
+      const txt = document.getElementById("adminAnnouncementInput").value.trim();
+      if (!txt) return;
+      state.announcement = txt;
+      document.getElementById("adminAnnouncementInput").value = "";
+      pushNotif("ကြေညာချက်အသစ်", txt, "community");
+      saveState();
+    }
+
+    function clearAnnouncement() {
+      if (!canManage()) return;
+      state.announcement = "";
+      saveState();
+    }
+
+    function clearNotifications() {
+      state.notifications = [];
+      saveState();
+    }
+
+    function copySql() {
+      const sql = document.getElementById("sqlCodeBlock").textContent;
+      navigator.clipboard?.writeText(sql);
+      alert("SQL ကို Copy ကူးပြီးပါပြီ။");
+    }
+
+    function exportAllData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "myanmar-bee-v4-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAllAppData() {
+      if (!isOwner()) return alert("Owner Admin သာ Reset လုပ်နိုင်ပါသည်။");
+      if (!confirm("Data အားလုံးကို Reset လုပ်မှာ သေချာပါသလား?")) return;
+      state = structuredClone(defaultData);
+      saveState();
+    }
+
+    function renderAll() {
+      enforceSecurityState();
+      const lockedBox = document.getElementById("adminLockedBox");
+      const unlockedBox = document.getElementById("adminUnlockedContent");
+      if (lockedBox && unlockedBox) {
+        if (isSuperAdminUser()) {
+          lockedBox.style.display = "none";
+          unlockedBox.style.display = "block";
+        } else {
+          lockedBox.style.display = "block";
+          unlockedBox.style.display = "none";
+        }
+      }
+      const badge = document.getElementById("headerRoleBadge");
+      badge.textContent = isOwner() ? "OWNER ADMIN" : state.role.toUpperCase();
+      badge.className = "pill" + (isOwner() ? " owner" : "");
+
+      const u = state.currentUser || {};
+      const bannerNameEl = document.getElementById("bannerUserName");
+      if (bannerNameEl) bannerNameEl.textContent = `${u.name || "ပျားမွေးမြူသူ"} (${isOwner() ? "Owner Admin 👑" : "Member"})`;
+      const bannerPhoneEl = document.getElementById("bannerPhoneText");
+      if (bannerPhoneEl) bannerPhoneEl.textContent = `ဖုန်း: ${u.phone || "-"} ${u.region ? "• ဒေသ: " + u.region : ""}`;
+
+      document.getElementById("profileDisplayName").textContent = u.name || "ပျားမွေးမြူသူ";
+      document.getElementById("profilePhoneDisplay").textContent = `ဖုန်းနံပါတ်: ${u.phone || "-"}`;
+      document.getElementById("profileStatusDisplay").textContent = `အကောင့်အခြေအနေ: ${u.active === false ? "ပိတ်ထားသည်" : "Active"} • Role: ${state.role}`;
+      document.getElementById("profileNameInput").value = u.name || "";
+      document.getElementById("profilePhoneInput").value = u.phone === "-" ? "" : (u.phone || "");
+      document.getElementById("profileRegionInput").value = u.region || "";
+
+      const s = state.settings || {};
+      document.getElementById("notifPriceToggle").checked = s.notifPrice !== false;
+      document.getElementById("notifMarketToggle").checked = s.notifMarket !== false;
+      document.getElementById("notifCommunityToggle").checked = s.notifCommunity !== false;
+      const sortToggle = document.getElementById("sortPriceDescToggle"); if (sortToggle) sortToggle.checked = s.sortPriceDesc !== false;
+      document.getElementById("priceSortBadge").textContent = (s.sortPriceDesc !== false) ? "အများ → အနည်း အစဉ်လိုက်" : "အနည်း → အများ အစဉ်လိုက်";
+
+      document.getElementById("notifBadgeCount").textContent = state.notifications.length;
+
+      const annBox = document.getElementById("announcementBox");
+      if (state.announcement && state.announcement.trim()) {
+        annBox.style.display = "flex";
+        document.getElementById("announcementText").textContent = state.announcement;
+        document.getElementById("announcementFullText").textContent = state.announcement;
+      } else {
+        annBox.style.display = "none";
+      }
+
+      const filteredGuides = farmingFilter === "ALL"
+        ? state.farmingGuides
+        : state.farmingGuides.filter(g => g.category === farmingFilter);
+      document.getElementById("farmingListContainer").innerHTML = filteredGuides.map(g => `
+        <div class="card-box">
+          <div class="row-between">
+            <span class="badge">${escapeHtml(g.category)}</span>
+            ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deleteFarmingGuide(${g.id})">ဖျက်မယ်</button>` : ""}
+          </div>
+          <div style="font-weight: 700; margin-top: 6px; font-size: 0.98rem;">${escapeHtml(g.title)}</div>
+          <p class="muted" style="margin: 6px 0 6px; color: var(--text);">${escapeHtml(g.body)}</p>
+          ${g.sourceUrl ? `<a class="source-link" href="${escapeHtml(g.sourceUrl)}" target="_blank" rel="noopener">🔗 အရင်းအမြစ်: ${escapeHtml(g.sourceLabel || "Google Search")}</a>` : ""}
+        </div>
+      `).join("");
+
+      const orderedPrices = getSortedPrices(state.prices);
+      document.getElementById("priceListContainer").innerHTML = orderedPrices.map((p, idx) => `
+        <div class="price-item">
+          <div>
+            <div style="font-weight: 700;">#${idx + 1} ${escapeHtml(p.region)} — ${escapeHtml(p.type)}</div>
+            <div class="price-val">${escapeHtml(p.price)}</div>
+            <span class="badge badge-gold">${escapeHtml(p.change || "တည်ငြိမ်")}</span>
+          </div>
+          ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deletePriceItem(${p.id})">ဖျက်မယ်</button>` : ""}
+        </div>
+      `).join("");
+
+      const mediaContainer = document.getElementById("mediaFeed");
+      if (!state.media.length) {
+        mediaContainer.innerHTML = '<p class="muted">တင်ထားသော ဗီဒီယို / ဓာတ်ပုံ မရှိသေးပါ။</p>';
+      } else {
+        mediaContainer.innerHTML = state.media.map(item => {
+          const mediaTag = item.type === "image"
+            ? `<img src="${item.src}" alt="${escapeHtml(item.title)}">`
+            : `<video src="${item.src}" controls></video>`;
+          return `
+            <div class="feed-item">
+              ${mediaTag}
+              <div class="feed-body">
+                <div class="row-between">
+                  <div>
+                    <div style="font-weight: 700;">${escapeHtml(item.title)}</div>
+                    <div class="muted">${escapeHtml(item.topic || "")} • ${escapeHtml(item.author || "")} • ${escapeHtml(item.date)}</div>
+                  </div>
+                  ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deleteMediaItem(${item.id})">ဖျက်မယ်</button>` : ""}
+                </div>
+                ${renderHeartAndCommentBox("media", item, `mediaCommentInput_${item.id}`)}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("marketListContainer").innerHTML = state.market.map(m => `
+        <div class="feed-item">
+          <div class="feed-body">
+            <div class="row-between">
+              <div style="font-weight: 700;">${escapeHtml(m.title)}</div>
+              ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deleteMarketItem(${m.id})">ဖျက်မယ်</button>` : ""}
+            </div>
+            <div class="price-val" style="margin: 4px 0;">${escapeHtml(m.price)}</div>
+            <div class="muted">ရောင်းချသူ: ${escapeHtml(m.seller || "-")} • ရရှိနိုင်မှု: ${escapeHtml(m.stock || "-")}</div>
+            <p class="muted" style="margin: 4px 0 8px;">${escapeHtml(m.note || "")}</p>
+            <button class="btn btn-primary btn-sm" style="width: 100%;" onclick="alert('ဖုန်းနံပါတ်: ${escapeHtml(m.phone)}')">📞 ရောင်းချသူနှင့် ဆက်သွယ်ရန် (${escapeHtml(m.phone)})</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("calendarListContainer").innerHTML = state.calendar.map(c => `
+        <div class="card-box">
+          <div class="row-between">
+            <div>
+              <span class="badge">${escapeHtml(c.month)}</span>
+              <strong style="margin-left: 6px;">${escapeHtml(c.flower)}</strong>
+            </div>
+            ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deleteCalendarItem(${c.id})">ဖျက်မယ်</button>` : ""}
+          </div>
+          <div class="muted" style="margin-top: 6px;">📍 ဒေသ: ${escapeHtml(c.area)} • 🍯 ${escapeHtml(c.season || "")}</div>
+          ${c.sourceUrl ? `<div style="margin-top: 4px;"><a class="source-link" href="${escapeHtml(c.sourceUrl)}" target="_blank" rel="noopener">🔗 Google Search အရင်းအမြစ်</a></div>` : ""}
+        </div>
+      `).join("");
+
+      document.getElementById("communityListContainer").innerHTML = state.community.map(post => `
+        <div class="card-box">
+          <div class="row-between">
+            <div>
+              <strong>${escapeHtml(post.author)}</strong>
+              <span class="badge" style="margin-left: 4px;">${escapeHtml(post.type || "ဆွေးနွေးချက်")}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="muted">${escapeHtml(post.time)}</span>
+              ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deleteCommunityPost(${post.id})">ဖျက်မယ်</button>` : ""}
+            </div>
+          </div>
+          <p style="margin: 8px 0 0; font-size: 0.9rem; line-height: 1.45;">${escapeHtml(post.text)}</p>
+          ${renderHeartAndCommentBox("community", post, `commCommentInput_${post.id}`)}
+        </div>
+      `).join("");
+
+      const notifEl = document.getElementById("notificationListContainer");
+      if (!state.notifications.length) {
+        notifEl.innerHTML = '<p class="muted">အသိပေးချက် မရှိသေးပါ။</p>';
+      } else {
+        notifEl.innerHTML = state.notifications.map(n => `
+          <div class="card-box">
+            <div class="row-between">
+              <strong>${escapeHtml(n.title)}</strong>
+              <span class="muted">${escapeHtml(n.time)}</span>
+            </div>
+            <p class="muted" style="margin: 6px 0 0; color: var(--text);">${escapeHtml(n.body)}</p>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("adminUsersContainer").innerHTML = state.users.map(user => `
+        <div class="price-item">
+          <div>
+            <div style="font-weight: 700;">${escapeHtml(user.name)} <span class="badge">${escapeHtml(user.role)}</span></div>
+            <div class="muted">ဖုန်း: ${escapeHtml(user.phone)} • ${user.active === false ? '<span class="badge badge-red">ပိတ်ထားသည်</span>' : '<span class="badge">Active</span>'}</div>
+          </div>
+          ${user.role !== "owner" && isOwner() ? `
+            <button class="btn ${user.active === false ? "btn-primary" : "btn-danger"} btn-sm" onclick="toggleUserActive('${user.id}')">
+              ${user.active === false ? "ပြန်ဖွင့်မယ်" : "ပိတ်မယ်"}
+            </button>
+          ` : ""}
+        </div>
+      `).join("");
+
+      document.getElementById("statUsers").textContent = state.users.length;
+      document.getElementById("statGuides").textContent = state.farmingGuides.length;
+      document.getElementById("statCalendar").textContent = state.calendar.length;
+
+      if (isSuperAdminUser()) {
+        if (sbConfig.url) document.getElementById("sbUrlInput").value = sbConfig.url;
+        if (sbConfig.key) document.getElementById("sbKeyInput").value = sbConfig.key;
+      } else {
+        document.getElementById("sbUrlInput").value = "";
+        document.getElementById("sbKeyInput").value = "";
+      }
+      updateDbBadge(!!sbClient);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    if (initSupabaseClient()) {
+      updateDbBadge(true);
+    }
+    renderAll();
+    checkForAppUpdate(false);
+  </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-name: Auto Unzip and Build
+name: Auto Unzip and Build App
 
 on:
   push:

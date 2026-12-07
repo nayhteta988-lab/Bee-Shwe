@@ -140,6 +140,20 @@ jobs:
           }
           EOF
 
+      - name: Validate embedded JavaScript syntax
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, flags=re.IGNORECASE)
+          if not scripts:
+              raise SystemExit("No inline JavaScript found")
+          Path("/tmp/myanmar-bee-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/myanmar-bee-inline.js
+
       - name: Build debug APK
         run: gradle -p app-src assembleDebug --no-daemon
 

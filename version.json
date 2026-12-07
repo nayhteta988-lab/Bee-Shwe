@@ -1,5 +1,5 @@
 {
-  "version": "4.2.0",
+  "version": "4.3.0",
   "build": "2026.12.07",
-  "notes": "Super Admin lock, security hardening, and non-destructive update system"
+  "notes": "Supabase Auth, owner admin controls, secure cloud state, and media storage"
 }

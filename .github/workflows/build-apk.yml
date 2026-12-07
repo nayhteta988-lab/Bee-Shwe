@@ -6,9 +6,6 @@ on:
       - main
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,37 +23,123 @@ jobs:
             rm -rf extracted
           fi
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
       - uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Build Android APK
+      - uses: android-actions/setup-android@v3
+
+      - name: Create Android WebView Project and Build APK
         run: |
-          mkdir -p www android-app
-          for f in index.html version.json manifest.json; do
-            if [ -f "$f" ]; then
-              cp "$f" www/
-            fi
-          done
-          if [ ! -f www/index.html ]; then
-            echo "<h1>Myanmar Bee</h1>" > www/index.html
+          mkdir -p app-src/src/main/java/com/myanmarbee/app app-src/src/main/res/layout app-src/src/main/res/values app-src/src/main/assets
+
+          if [ -f index.html ]; then
+            cp index.html app-src/src/main/assets/index.html
+          else
+            echo "<h1>Myanmar Bee</h1>" > app-src/src/main/assets/index.html
           fi
-          cd android-app
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Myanmar Bee" "com.myanmarbee.app" --web-dir ../www
-          npx cap add android
-          npx cap copy android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          [ -f version.json ] && cp version.json app-src/src/main/assets/
+          [ -f manifest.json ] && cp manifest.json app-src/src/main/assets/
+
+          cat << 'EOF' > app-src/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+              package="com.myanmarbee.app">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application
+                  android:label="Myanmar Bee"
+                  android:usesCleartextTraffic="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app-src/src/main/java/com/myanmarbee/app/MainActivity.java
+          package com.myanmarbee.app;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+
+          public class MainActivity extends Activity {
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  WebView webView = new WebView(this);
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.loadUrl("file:///android_asset/index.html");
+                  setContentView(webView);
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app-src/build.gradle
+          buildscript {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+              dependencies {
+                  classpath 'com.android.tools.build:gradle:8.2.2'
+              }
+          }
+
+          allprojects {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+
+          apply plugin: 'com.android.application'
+
+          android {
+              namespace "com.myanmarbee.app"
+              compileSdk 34
+
+              defaultConfig {
+                  applicationId "com.myanmarbee.app"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "4.2.0"
+              }
+
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                  }
+              }
+
+              sourceSets {
+                  main {
+                      manifest.srcFile 'src/main/AndroidManifest.xml'
+                      java.srcDirs = ['src/main/java']
+                      res.srcDirs = ['src/main/res']
+                      assets.srcDirs = ['src/main/assets']
+                  }
+              }
+          }
+          EOF
+
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          gradle -p app-src assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: Myanmar-Bee-APK
-          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: app-src/build/outputs/apk/debug/app-debug.apk

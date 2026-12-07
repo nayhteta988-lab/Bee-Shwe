@@ -2013,19 +2013,42 @@ create policy "app_state_admin_delete"
       input.click();
     }
 
-    function handleFileSelect(e) {
+    async function handleFileSelect(e) {
       const file = e.target.files[0];
       if (!file) return;
+      const authUserId = state.currentUser?.id;
+      if (!sbClient || !authUserId || authUserId === "guest") {
+        e.target.value = "";
+        return alert("ဓာတ်ပုံ/ဗီဒီယို တင်ရန် အရင် Login ဝင်ပါ။");
+      }
+      if (file.size > 50 * 1024 * 1024) {
+        e.target.value = "";
+        return alert("ဖိုင်အရွယ်အစား 50 MB ထက် မကျော်ရပါ။");
+      }
+      if (!["image/jpeg","image/png","image/webp","video/mp4","video/webm","video/quicktime"].includes(file.type)) {
+        e.target.value = "";
+        return alert("JPG, PNG, WEBP, MP4, WEBM သို့မဟုတ် MOV ဖိုင်သာ တင်နိုင်ပါသည်။");
+      }
+
       const title = document.getElementById("postTitle").value.trim() || (currentFileType === "video" ? "ပျားမွေးမြူရေး ဗီဒီယို" : "ပျားမွေးမြူရေး ဓာတ်ပုံ");
       const topic = document.getElementById("postTopic").value.trim() || "ဗဟုသုတ";
-      const reader = new FileReader();
-      reader.onload = function(evt) {
+      const safeName = file.name.replaceAll("/", "_").replaceAll(" ", "_");
+      const objectPath = `${authUserId}/${Date.now()}_${safeName}`;
+      try {
+        const { error: uploadError } = await sbClient.storage.from("bee-media").upload(objectPath, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type
+        });
+        if (uploadError) throw uploadError;
+        const { data: publicData } = sbClient.storage.from("bee-media").getPublicUrl(objectPath);
         state.media.unshift({
           id: Date.now(),
           title,
           topic,
           type: currentFileType,
-          src: evt.target.result,
+          src: publicData.publicUrl,
+          storagePath: objectPath,
           author: state.currentUser?.name || "အသုံးပြုသူ",
           date: new Date().toLocaleDateString("my-MM"),
           likes: 0,
@@ -2034,13 +2057,17 @@ create policy "app_state_admin_delete"
         });
         document.getElementById("postTitle").value = "";
         document.getElementById("postTopic").value = "";
+        e.target.value = "";
         pushNotif("ဗီဒီယို / မီဒီယာ အသစ်", `${title} (${topic})`, "market");
-        saveState();
-      };
-      reader.readAsDataURL(file);
+        await saveState();
+        alert("မီဒီယာကို Cloud တွင် တင်ပြီးပါပြီ။");
+      } catch (err) {
+        e.target.value = "";
+        alert("မီဒီယာတင်မရပါ: " + (err.message || "Unknown error"));
+      }
     }
 
-    function toggleHeart(collectionName, id) {
+        function toggleHeart(collectionName, id) {
       const list = state[collectionName];
       if (!Array.isArray(list)) return;
       const item = list.find(x => String(x.id) === String(id));

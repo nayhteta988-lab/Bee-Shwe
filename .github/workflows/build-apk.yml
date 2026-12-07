@@ -114,7 +114,7 @@ jobs:
 
           cat > app-src/build.gradle <<'EOF'
           plugins {
-              id "com.android.application" version "8.2"
+              id "com.android.application" version "8.2.2"
           }
 
           android {

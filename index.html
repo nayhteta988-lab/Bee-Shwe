@@ -2165,7 +2165,7 @@ create policy "app_state_admin_delete"
       const heartIcon = item.likedByMe ? "❤️" : "🤍";
       const comments = Array.isArray(item.comments) ? item.comments : [];
 
-      const itemIdArg = JSON.stringify(String(item.id));
+      const itemIdArg = "&#39;" + String(item.id) + "&#39;";
       return `
         <div class="action-bar">
           <button type="button" class="${likedClass}" onclick="toggleHeart('${collectionName}', ${itemIdArg})">

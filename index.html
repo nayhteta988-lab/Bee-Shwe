@@ -1645,9 +1645,9 @@ create policy "app_state_admin_delete"
         return;
       }
       const payload = {
-        ...state
+        ...state,
+        media: (state.media || []).filter(m => !m.status && typeof m.src === "string" && m.src.startsWith("data:"))
       };
-      delete payload.media;
       delete payload.users;
       delete payload.currentUser;
       delete payload.role;
@@ -1661,22 +1661,38 @@ create policy "app_state_admin_delete"
       }
     }
 
-    async function pullFromSupabase(pushIfEmpty = false) {
-      if (!sbClient) return alert("Supabase အရင် ချိတ်ဆက်ပါ။");
+    async function pullFromSupabase(pushIfEmpty = false, silent = false) {
+      if (!sbClient) {
+        if (!silent) alert("Supabase အရင် ချိတ်ဆက်ပါ။");
+        return;
+      }
       const { data, error } = await sbClient
         .from("app_state")
         .select("data")
         .eq("id", "main_app_state")
         .maybeSingle();
-      if (error) return alert("Supabase ဆွဲယူရာတွင် အမှားရှိပါသည်: " + error.message);
+      if (error) {
+        if (!silent) alert("Supabase ဆွဲယူရာတွင် အမှားရှိပါသည်: " + error.message);
+        return;
+      }
       if (data && data.data) {
-        state = { ...structuredClone(defaultData), ...data.data, currentUser: state.currentUser, users: state.users || [], role: state.role || "member", media: state.media || [] };
+        const remoteMedia = Array.isArray(data.data.media) ? data.data.media : [];
+        const localMedia = Array.isArray(state.media) ? state.media : [];
+        const mediaById = new Map([...remoteMedia, ...localMedia].map(m => [String(m.id), m]));
+        state = {
+          ...structuredClone(defaultData),
+          ...data.data,
+          currentUser: state.currentUser,
+          users: state.users || [],
+          role: state.role || "member",
+          media: Array.from(mediaById.values())
+        };
         localStorage.setItem(DB_KEY, JSON.stringify(state));
         renderAll();
-        alert("Supabase Cloud မှ Data များ ဆွဲယူပြီးပါပြီ။");
+        if (!silent) alert("Supabase Cloud မှ Data များ ဆွဲယူပြီးပါပြီ။");
       } else if (pushIfEmpty) {
         await pushAllToSupabase(true);
-        alert("Supabase ချိတ်ဆက်မှု အောင်မြင်ပါသည်။");
+        if (!silent) alert("Supabase ချိတ်ဆက်မှု အောင်မြင်ပါသည်။");
       }
     }
 
@@ -1861,6 +1877,7 @@ create policy "app_state_admin_delete"
       } else {
         state.users = [];
       }
+      await pullFromSupabase(false, true);
       await loadVideosFromSupabase();
       renderAll();
     }
@@ -1874,7 +1891,8 @@ create policy "app_state_admin_delete"
         .select("id,uploader_id,title,description,video_url,media_type,status,created_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      state.media = (data || []).map(v => ({
+      const legacyMedia = (state.media || []).filter(m => !m.status && typeof m.src === "string" && m.src.startsWith("data:"));
+      const cloudMedia = (data || []).map(v => ({
         id: v.id,
         title: v.title,
         topic: v.description || "",
@@ -1889,6 +1907,7 @@ create policy "app_state_admin_delete"
         likedByMe: false,
         comments: []
       }));
+      state.media = [...cloudMedia, ...legacyMedia];
     }
 
     async function updateVideoStatus(videoId, status) {

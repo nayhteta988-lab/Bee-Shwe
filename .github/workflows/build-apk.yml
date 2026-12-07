@@ -1,5 +1,4 @@
 name: Build APK
-
 on:
   push:
     branches:
@@ -22,18 +21,15 @@ jobs:
             cp -r extracted/* .
             rm -rf extracted
           fi
-
       - uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
-
       - uses: android-actions/setup-android@v3
 
       - name: Create Android WebView Project and Build APK
         run: |
           mkdir -p app-src/src/main/java/com/myanmarbee/app app-src/src/main/res/layout app-src/src/main/res/values app-src/src/main/assets
-
           if [ -f index.html ]; then
             cp index.html app-src/src/main/assets/index.html
           else
@@ -41,7 +37,6 @@ jobs:
           fi
           [ -f version.json ] && cp version.json app-src/src/main/assets/
           [ -f manifest.json ] && cp manifest.json app-src/src/main/assets/
-
           cat << 'EOF' > app-src/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -49,7 +44,7 @@ jobs:
               <uses-permission android:name="android.permission.INTERNET"/>
               <application
                   android:label="Myanmar Bee"
-                  android:usesCleartextTraffic="true">
+    android:usesCleartextTraffic="true">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
@@ -103,7 +98,6 @@ jobs:
                   mavenCentral()
               }
           }
-
           apply plugin: 'com.android.application'
 
           android {
@@ -117,7 +111,6 @@ jobs:
                   versionCode 1
                   versionName "4.2.0"
               }
-
               buildTypes {
                   release {
                       minifyEnabled false

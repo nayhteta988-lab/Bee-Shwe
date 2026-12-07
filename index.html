@@ -1111,6 +1111,11 @@
         <strong>👥 အသုံးပြုသူ စာရင်း (Account ပိတ်ခြင်း / ပြန်ဖွင့်ခြင်း)</strong>
         <div id="adminUsersContainer" style="margin-top: 8px;"></div>
       </div>
+      <div class="card-box">
+        <strong>🎬 တင်ထားသော ဗီဒီယို / ဓာတ်ပုံ စစ်ဆေးခြင်း</strong>
+        <div class="muted">အသုံးပြုသူတင်ထားသော မီဒီယာများကို စစ်ဆေးပြီးမှ အများမြင်နိုင်ရန် ခွင့်ပြုပါ။</div>
+        <div id="adminVideosContainer" style="margin-top: 8px;"></div>
+      </div>
 
       <div class="card-box">
         <strong>📢 အရေးကြီး ကြေညာချက် တင်ရန်</strong>
@@ -1640,9 +1645,9 @@ create policy "app_state_admin_delete"
         return;
       }
       const payload = {
-        ...state,
-        media: (state.media || []).filter(m => !m.src || m.src.length < 300000)
+        ...state
       };
+      delete payload.media;
       delete payload.users;
       delete payload.currentUser;
       delete payload.role;
@@ -1665,7 +1670,7 @@ create policy "app_state_admin_delete"
         .maybeSingle();
       if (error) return alert("Supabase ဆွဲယူရာတွင် အမှားရှိပါသည်: " + error.message);
       if (data && data.data) {
-        state = { ...structuredClone(defaultData), ...data.data, currentUser: state.currentUser, users: state.users || [], role: state.role || "member" };
+        state = { ...structuredClone(defaultData), ...data.data, currentUser: state.currentUser, users: state.users || [], role: state.role || "member", media: state.media || [] };
         localStorage.setItem(DB_KEY, JSON.stringify(state));
         renderAll();
         alert("Supabase Cloud မှ Data များ ဆွဲယူပြီးပါပြီ။");
@@ -1856,6 +1861,42 @@ create policy "app_state_admin_delete"
       } else {
         state.users = [];
       }
+      await loadVideosFromSupabase();
+      renderAll();
+    }
+
+    async function loadVideosFromSupabase() {
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") {
+        state.media = [];
+        return;
+      }
+      const { data, error } = await sbClient.from("videos")
+        .select("id,uploader_id,title,description,video_url,media_type,status,created_at")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      state.media = (data || []).map(v => ({
+        id: v.id,
+        title: v.title,
+        topic: v.description || "",
+        type: v.media_type || "video",
+        src: v.video_url,
+        storagePath: "",
+        author: state.users.find(u => u.id === v.uploader_id)?.name || (v.uploader_id === state.currentUser.id ? state.currentUser.name : "အသုံးပြုသူ"),
+        date: v.created_at ? new Date(v.created_at).toLocaleDateString("my-MM") : "",
+        status: v.status,
+        uploaderId: v.uploader_id,
+        likes: 0,
+        likedByMe: false,
+        comments: []
+      }));
+    }
+
+    async function updateVideoStatus(videoId, status) {
+      if (!isOwner()) return alert("Owner Admin သာ မီဒီယာကို အတည်ပြုနိုင်ပါသည်။");
+      if (!["published", "rejected"].includes(status)) return;
+      const { error } = await sbClient.from("videos").update({ status }).eq("id", videoId);
+      if (error) return alert("အခြေအနေ ပြောင်းမရပါ: " + error.message);
+      await loadVideosFromSupabase();
       renderAll();
     }
 
@@ -2042,25 +2083,25 @@ create policy "app_state_admin_delete"
         });
         if (uploadError) throw uploadError;
         const { data: publicData } = sbClient.storage.from("bee-media").getPublicUrl(objectPath);
-        state.media.unshift({
-          id: Date.now(),
+        const { error: rowError } = await sbClient.from("videos").insert({
+          uploader_id: authUserId,
           title,
-          topic,
-          type: currentFileType,
-          src: publicData.publicUrl,
-          storagePath: objectPath,
-          author: state.currentUser?.name || "အသုံးပြုသူ",
-          date: new Date().toLocaleDateString("my-MM"),
-          likes: 0,
-          likedByMe: false,
-          comments: []
+          description: topic,
+          video_url: publicData.publicUrl,
+          media_type: currentFileType,
+          status: "pending"
         });
+        if (rowError) {
+          await sbClient.storage.from("bee-media").remove([objectPath]);
+          throw rowError;
+        }
         document.getElementById("postTitle").value = "";
         document.getElementById("postTopic").value = "";
         e.target.value = "";
-        pushNotif("ဗီဒီယို / မီဒီယာ အသစ်", `${title} (${topic})`, "market");
-        await saveState();
-        alert("မီဒီယာကို Cloud တွင် တင်ပြီးပါပြီ။");
+        await loadVideosFromSupabase();
+        try { localStorage.setItem(DB_KEY, JSON.stringify(state)); } catch (e) {}
+        renderAll();
+        alert("မီဒီယာကို Cloud တွင် တင်ပြီးပါပြီ။ Admin အတည်ပြုပြီးမှ အများမြင်နိုင်ပါမည်။");
       } catch (err) {
         e.target.value = "";
         alert("မီဒီယာတင်မရပါ: " + (err.message || "Unknown error"));
@@ -2424,6 +2465,26 @@ create policy "app_state_admin_delete"
           ` : ""}
         </div>
       `).join("");
+
+      const pendingMedia = (state.media || []).filter(m => m.status === "pending");
+      const adminVideosEl = document.getElementById("adminVideosContainer");
+      if (adminVideosEl) {
+        adminVideosEl.innerHTML = pendingMedia.length ? pendingMedia.map(m => `
+          <div class="price-item">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700;">${escapeHtml(m.title)} <span class="badge">${m.type === "image" ? "ဓာတ်ပုံ" : "ဗီဒီယို"}</span></div>
+              <div class="muted">${escapeHtml(m.author)} • စစ်ဆေးရန်</div>
+              <a href="${escapeHtml(m.src)}" target="_blank" rel="noopener">မီဒီယာကြည့်ရန်</a>
+            </div>
+            ${isOwner() ? `
+              <div style="display:flex; gap:5px; flex-direction:column;">
+                <button class="btn btn-primary btn-sm" onclick="updateVideoStatus('${m.id}','published')">ခွင့်ပြုမယ်</button>
+                <button class="btn btn-danger btn-sm" onclick="updateVideoStatus('${m.id}','rejected')">ငြင်းမယ်</button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("") : '<p class="muted">စစ်ဆေးရန် မီဒီယာ မရှိသေးပါ။</p>';
+      }
 
       document.getElementById("statUsers").textContent = state.users.length;
       document.getElementById("statGuides").textContent = state.farmingGuides.length;

@@ -7,6 +7,7 @@ on:
     paths:
       - "index.html"
       - "manifest.json"
+      - "assets/**"
       - "version.json"
       - ".github/workflows/build-apk.yml"
   workflow_dispatch:
@@ -47,7 +48,7 @@ jobs:
           test -s index.html
           mkdir -p app-src/src/main/java/com/myanmarbee/app
           mkdir -p app-src/src/main/assets
-          mkdir -p app-src/src/main/res/drawable
+          mkdir -p app-src/src/main/res/drawable app-src/src/main/res/drawable-nodpi
 
           cat > app-src/src/main/res/drawable/ic_launcher.xml <<'ICON'
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -68,6 +69,7 @@ jobs:
           </vector>
           ICON
 
+          cp assets/ic_launcher.jpg app-src/src/main/res/drawable-nodpi/honey_app_icon.jpg
           cp index.html app-src/src/main/assets/index.html
           if [ -f manifest.json ]; then cp manifest.json app-src/src/main/assets/manifest.json; fi
           if [ -f version.json ]; then cp version.json app-src/src/main/assets/version.json; fi
@@ -77,8 +79,8 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
               <application
-                  android:icon="@drawable/ic_launcher"
-                  android:roundIcon="@drawable/ic_launcher"
+                  android:icon="@drawable/honey_app_icon"
+                  android:roundIcon="@drawable/honey_app_icon"
                   android:label="မြန်မာ့ပျား"
                   android:usesCleartextTraffic="false"
                   android:theme="@android:style/Theme.Material.Light.NoActionBar">
@@ -189,6 +191,10 @@ jobs:
               }
           }
           rootProject.name = "MyanmarBee"
+          EOF
+
+          cat > app-src/gradle.properties <<'EOF'
+          android.useAndroidX=true
           EOF
 
           cat > app-src/build.gradle <<'EOF'

@@ -1888,7 +1888,7 @@ create policy "app_state_admin_delete"
         return;
       }
       const { data, error } = await sbClient.from("videos")
-        .select("id,uploader_id,title,description,video_url,media_type,status,created_at")
+        .select("id,uploader_id,title,description,video_url,media_type,storage_path,status,created_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
       const legacyMedia = (state.media || []).filter(m => !m.status && typeof m.src === "string" && m.src.startsWith("data:"));
@@ -1898,7 +1898,7 @@ create policy "app_state_admin_delete"
         topic: v.description || "",
         type: v.media_type || "video",
         src: v.video_url,
-        storagePath: "",
+        storagePath: v.storage_path || "",
         author: state.users.find(u => u.id === v.uploader_id)?.name || (v.uploader_id === state.currentUser.id ? state.currentUser.name : "အသုံးပြုသူ"),
         date: v.created_at ? new Date(v.created_at).toLocaleDateString("my-MM") : "",
         status: v.status,
@@ -2108,6 +2108,7 @@ create policy "app_state_admin_delete"
           description: topic,
           video_url: publicData.publicUrl,
           media_type: currentFileType,
+          storage_path: objectPath,
           status: "pending"
         });
         if (rowError) {
@@ -2164,9 +2165,10 @@ create policy "app_state_admin_delete"
       const heartIcon = item.likedByMe ? "❤️" : "🤍";
       const comments = Array.isArray(item.comments) ? item.comments : [];
 
+      const itemIdArg = JSON.stringify(String(item.id));
       return `
         <div class="action-bar">
-          <button type="button" class="${likedClass}" onclick="toggleHeart('${collectionName}', ${item.id})">
+          <button type="button" class="${likedClass}" onclick="toggleHeart('${collectionName}', ${itemIdArg})">
             <span>${heartIcon}</span>
             <span>အသည်း (${likes})</span>
           </button>
@@ -2189,18 +2191,31 @@ create policy "app_state_admin_delete"
               id="${inputId}"
               class="fb-comment-input"
               placeholder="Comment ရေးရန်..."
-              onkeydown="if(event.key==='Enter'){event.preventDefault();addPostComment('${collectionName}', ${item.id}, '${inputId}');}"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();addPostComment('${collectionName}', ${itemIdArg}, '${inputId}');}"
             />
-            <button type="button" class="btn btn-primary btn-sm" onclick="addPostComment('${collectionName}', ${item.id}, '${inputId}')">ပို့မယ်</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addPostComment('${collectionName}', ${itemIdArg}, '${inputId}')">ပို့မယ်</button>
           </div>
         </div>
       `;
     }
 
-    function deleteMediaItem(id) {
+    async function deleteMediaItem(id) {
       if (!canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
-      state.media = state.media.filter(x => x.id !== id);
-      saveState();
+      const item = state.media.find(x => String(x.id) === String(id));
+      if (!item) return;
+      if (item.status && sbClient) {
+        const { error } = await sbClient.from("videos").delete().eq("id", id);
+        if (error) return alert("မီဒီယာမှတ်တမ်း ဖျက်မရပါ: " + error.message);
+        if (item.storagePath) {
+          const { error: storageError } = await sbClient.storage.from("bee-media").remove([item.storagePath]);
+          if (storageError) alert("မှတ်တမ်းဖျက်ပြီးပါပြီ၊ Storage ဖိုင်ဖျက်ရာတွင် အမှားရှိသည်: " + storageError.message);
+        }
+        await loadVideosFromSupabase();
+        renderAll();
+        return;
+      }
+      state.media = state.media.filter(x => String(x.id) !== String(id));
+      await saveState();
     }
 
     function addMarketItem() {
@@ -2390,8 +2405,8 @@ create policy "app_state_admin_delete"
       } else {
         mediaContainer.innerHTML = state.media.map(item => {
           const mediaTag = item.type === "image"
-            ? `<img src="${item.src}" alt="${escapeHtml(item.title)}">`
-            : `<video src="${item.src}" controls></video>`;
+            ? `<img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}">`
+            : `<video src="${escapeHtml(item.src)}" controls></video>`;
           return `
             <div class="feed-item">
               ${mediaTag}
@@ -2401,7 +2416,7 @@ create policy "app_state_admin_delete"
                     <div style="font-weight: 700;">${escapeHtml(item.title)}</div>
                     <div class="muted">${escapeHtml(item.topic || "")} • ${escapeHtml(item.author || "")} • ${escapeHtml(item.date)}</div>
                   </div>
-                  ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deleteMediaItem(${item.id})">ဖျက်မယ်</button>` : ""}
+                  ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deleteMediaItem('${item.id}')">ဖျက်မယ်</button>` : ""}
                 </div>
                 ${renderHeartAndCommentBox("media", item, `mediaCommentInput_${item.id}`)}
               </div>

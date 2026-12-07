@@ -1148,20 +1148,31 @@
           <strong>🗄️ Supabase Table SQL</strong>
           <button class="btn btn-outline btn-sm" onclick="copySql()">📋 Copy SQL</button>
         </div>
-        <div id="sqlCodeBlock" class="sql-box" style="margin-top: 8px;">create table if not exists public.app_state (
-  id text primary key,
-  data jsonb not null,
-  updated_at timestamptz default now()
-);
-
+        <div id="sqlCodeBlock" class="sql-box" style="margin-top: 8px;">-- App data is publicly readable, but only Supabase admins may change it.
 alter table public.app_state enable row level security;
 
 drop policy if exists "allow_all_app_state" on public.app_state;
-create policy "allow_all_app_state"
-  on public.app_state
-  for all
-  using (true)
-  with check (true);</div>
+drop policy if exists "app_state_public_read" on public.app_state;
+drop policy if exists "app_state_admin_insert" on public.app_state;
+drop policy if exists "app_state_admin_update" on public.app_state;
+drop policy if exists "app_state_admin_delete" on public.app_state;
+
+create policy "app_state_public_read"
+  on public.app_state for select to anon, authenticated
+  using (true);
+
+create policy "app_state_admin_insert"
+  on public.app_state for insert to authenticated
+  with check ((select public.is_admin()));
+
+create policy "app_state_admin_update"
+  on public.app_state for update to authenticated
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
+
+create policy "app_state_admin_delete"
+  on public.app_state for delete to authenticated
+  using ((select public.is_admin()));</div>
       </div>
 
       <div class="card-box">
@@ -1380,7 +1391,7 @@ create policy "allow_all_app_state"
         const raw = localStorage.getItem(DB_KEY);
         if (!raw) return structuredClone(defaultData);
         const parsed = JSON.parse(raw);
-        return {
+        const cleaned = {
           ...structuredClone(defaultData),
           ...parsed,
           currentUser: { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true },
@@ -1388,6 +1399,8 @@ create policy "allow_all_app_state"
           role: "member",
           settings: { ...structuredClone(defaultData.settings), ...(parsed.settings || {}) }
         };
+        localStorage.setItem(DB_KEY, JSON.stringify(cleaned));
+        return cleaned;
       } catch (e) {
         return structuredClone(defaultData);
       }
@@ -1396,7 +1409,10 @@ create policy "allow_all_app_state"
     function loadSbConfig() {
       try {
         const raw = localStorage.getItem(SB_CFG_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved?.url === initialSbConfig.url && (saved?.key || "").startsWith("sb_publishable_")) return saved;
+        }
         localStorage.setItem(SB_CFG_KEY, JSON.stringify(initialSbConfig));
         return initialSbConfig;
       } catch (e) {

@@ -1806,7 +1806,7 @@ create policy "app_state_admin_delete"
     }
 
     function normalizeAuthPhone(raw) {
-      let p = normalizeDigits(String(raw || "")).replace(/[\\s()-]/g, "");
+      let p = normalizeDigits(String(raw || "")).replaceAll(" ", "").replaceAll("-", "").replaceAll("(", "").replaceAll(")", "");
       if (p.startsWith("+")) return p;
       if (p.startsWith("00")) return "+" + p.slice(2);
       if (p.startsWith("09")) return "+95" + p.slice(1);

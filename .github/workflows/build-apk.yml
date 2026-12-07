@@ -47,6 +47,26 @@ jobs:
           test -s index.html
           mkdir -p app-src/src/main/java/com/myanmarbee/app
           mkdir -p app-src/src/main/assets
+          mkdir -p app-src/src/main/res/drawable
+
+          cat > app-src/src/main/res/drawable/ic_launcher.xml <<'ICON'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#174B2A" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#F6B51B" android:pathData="M54,8L98,33L98,78L54,103L10,78L10,33z"/>
+              <path android:fillColor="#FFF3C4" android:pathData="M54,15L91,36L91,75L54,96L17,75L17,36z"/>
+              <path android:fillColor="#E99A13" android:pathData="M54,19L87,38L87,73L54,92L21,73L21,38z"/>
+              <path android:fillColor="#F9D76B" android:pathData="M54,24L81,40L81,70L54,86L27,70L27,40z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M39,39C26,25 18,38 31,51C35,54 41,51 45,47z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M60,39C73,25 81,38 68,51C64,54 58,51 54,47z"/>
+              <path android:fillColor="#3B2412" android:pathData="M37,48C37,39 44,33 54,33C64,33 71,39 71,48L67,64C64,73 44,73 41,64z"/>
+              <path android:fillColor="#F9B91D" android:pathData="M39,48h30v7h-30zM42,61h24v7h-24z"/>
+              <path android:fillColor="#3B2412" android:pathData="M48,34C44,27 43,24 45,21L48,22L52,34zM60,34C64,27 65,24 63,21L60,22L56,34z"/>
+              <path android:fillColor="#3B2412" android:pathData="M54,70L49,78L59,78z"/>
+              <path android:fillColor="#FFF3C4" android:pathData="M34,79h40v5h-40z"/>
+              <path android:fillColor="#3B2412" android:pathData="M43,80h22v3h-22z"/>
+          </vector>
+          ICON
 
           cp index.html app-src/src/main/assets/index.html
           if [ -f manifest.json ]; then cp manifest.json app-src/src/main/assets/manifest.json; fi
@@ -57,6 +77,8 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
               <application
+                  android:icon="@drawable/ic_launcher"
+                  android:roundIcon="@drawable/ic_launcher"
                   android:label="မြန်မာ့ပျား"
                   android:usesCleartextTraffic="false"
                   android:theme="@android:style/Theme.Material.Light.NoActionBar">

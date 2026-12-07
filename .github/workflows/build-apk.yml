@@ -1,0 +1,65 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract zip if present
+        run: |
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -gt 0 ]; then
+            mkdir -p extracted
+            unzip -o "*.zip" -d extracted/
+            cp -r extracted/* .
+            rm -rf extracted
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK & Capacitor Project
+        run: |
+          mkdir -p www android-app
+          for f in index.html version.json manifest.json; do
+            if [ -f "$f" ]; then
+              cp "$f" www/
+            fi
+          done
+          if [ ! -f www/index.html ]; then
+            echo "<h1>Myanmar Bee</h1>" > www/index.html
+          fi
+          cd android-app
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Myanmar Bee" "com.myanmarbee.app" --web-dir ../www
+          npx cap add android
+          npx cap copy android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Myanmar-Bee-APK
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk

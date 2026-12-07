@@ -111,7 +111,6 @@ jobs:
           import android.webkit.WebViewClient;
           import androidx.webkit.WebViewAssetLoader;
           import androidx.webkit.WebViewClientCompat;
-          import androidx.webkit.WebResourceRequest;
 
           public class MainActivity extends Activity {
               private static final int FILE_CHOOSER_RESULT_CODE = 1001;

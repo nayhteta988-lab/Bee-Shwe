@@ -1227,8 +1227,8 @@ create policy "allow_all_app_state"
       </div>
 
       <div class="form-group">
-        <label class="form-label">ဖုန်းနံပါတ်</label>
-        <input type="text" id="authPhoneInput" class="form-input" placeholder="09xxxxxxxxx" />
+        <label class="form-label">ဖုန်းနံပါတ် သို့မဟုတ် Gmail</label>
+        <input type="text" id="authPhoneInput" class="form-input" placeholder="09xxxxxxxxx သို့မဟုတ် name@gmail.com" autocomplete="username" />
       </div>
 
       <div class="form-group">
@@ -1315,19 +1315,9 @@ create policy "allow_all_app_state"
     ];
 
     const defaultData = {
-      role: "owner",
-      currentUser: {
-        id: "owner_1",
-        name: "Owner Admin",
-        phone: "09000000000",
-        region: "မြန်မာနိုင်ငံ",
-        role: "owner",
-        active: true
-      },
-      users: [
-        { id: "owner_1", name: "Owner Admin", phone: "09000000000", password: "admin", region: "မြန်မာနိုင်ငံ", role: "owner", active: true },
-        { id: "user_2", name: "ကိုအောင် (ပျားမွေးမြူသူ)", phone: "09400000001", password: "1234", region: "စစ်ကိုင်း", role: "member", active: true }
-      ],
+      role: "member",
+      currentUser: { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true },
+      users: [],
       settings: {
         notifPrice: true,
         notifMarket: true,
@@ -1393,6 +1383,9 @@ create policy "allow_all_app_state"
         return {
           ...structuredClone(defaultData),
           ...parsed,
+          currentUser: { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true },
+          users: [],
+          role: "member",
           settings: { ...structuredClone(defaultData.settings), ...(parsed.settings || {}) }
         };
       } catch (e) {
@@ -1634,6 +1627,9 @@ create policy "allow_all_app_state"
         ...state,
         media: (state.media || []).filter(m => !m.src || m.src.length < 300000)
       };
+      delete payload.users;
+      delete payload.currentUser;
+      delete payload.role;
       const { error } = await sbClient
         .from("app_state")
         .upsert({ id: "main_app_state", data: payload, updated_at: new Date().toISOString() });
@@ -1653,7 +1649,7 @@ create policy "allow_all_app_state"
         .maybeSingle();
       if (error) return alert("Supabase ဆွဲယူရာတွင် အမှားရှိပါသည်: " + error.message);
       if (data && data.data) {
-        state = { ...structuredClone(defaultData), ...data.data };
+        state = { ...structuredClone(defaultData), ...data.data, currentUser: state.currentUser, users: state.users || [], role: state.role || "member" };
         localStorage.setItem(DB_KEY, JSON.stringify(state));
         renderAll();
         alert("Supabase Cloud မှ Data များ ဆွဲယူပြီးပါပြီ။");
@@ -1701,49 +1697,14 @@ create policy "allow_all_app_state"
     function isSuperAdminUser(userObj = state.currentUser) {
       if (!userObj || userObj.active === false) return false;
       const r = String(userObj.role || "").toLowerCase();
-      return r === "owner" || r === "superadmin";
+      return r === "owner" || r === "superadmin" || r === "super_admin";
     }
 
     function enforceSecurityState() {
-      if (!Array.isArray(state.users) || !state.users.length) {
-        state.users = structuredClone(defaultData.users);
-      }
-      state.users.forEach(u => {
-        if (!u.pwHash && u.password) {
-          u.pwHash = hashPasswordSimple(u.password);
-        }
-        // Never allow non-owner accounts to elevate to owner/superadmin
-        if (u.id !== "owner_1" && u.phone !== "09000000000") {
-          const r = String(u.role || "").toLowerCase();
-          if (r === "owner" || r === "superadmin") {
-            u.role = "member";
-          }
-        } else {
-          u.role = "owner";
-        }
-      });
-
-      const cu = state.currentUser;
-      if (!cu || cu.active === false) {
-        state.currentUser = { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true };
-        state.role = "member";
-        return;
-      }
-
-      const matched = state.users.find(u => u.id === cu.id || (cu.phone && cu.phone !== "-" && u.phone === cu.phone));
-      if (matched && matched.active === false) {
-        state.currentUser = { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true };
-        state.role = "member";
-        return;
-      }
-
-      if (cu.id === "owner_1" || cu.phone === "09000000000") {
-        state.currentUser.role = "owner";
-        state.role = "owner";
-      } else {
-        state.currentUser.role = "member";
-        state.role = "member";
-      }
+      if (!Array.isArray(state.users)) state.users = [];
+      state.users.forEach(u => { delete u.password; delete u.pwHash; });
+      if (!state.currentUser) state.currentUser = { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true };
+      state.role = isSuperAdminUser(state.currentUser) ? "owner" : "member";
     }
 
     async function checkForAppUpdate(manual = false) {
@@ -1828,74 +1789,147 @@ create policy "allow_all_app_state"
       document.getElementById("tabBtnRegister").className = mode === "register" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
     }
 
-    function submitAuth() {
-      const name = document.getElementById("authNameInput").value.trim();
-      const phone = document.getElementById("authPhoneInput").value.trim();
-      const password = document.getElementById("authPasswordInput").value.trim();
-      if (!phone || !password) return alert("ဖုန်းနံပါတ်နှင့် Password ထည့်ပါ။");
+    function normalizeAuthPhone(raw) {
+      let p = normalizeDigits(String(raw || "")).replace(/[\\s()-]/g, "");
+      if (p.startsWith("+")) return p;
+      if (p.startsWith("00")) return "+" + p.slice(2);
+      if (p.startsWith("09")) return "+95" + p.slice(1);
+      if (p.startsWith("959")) return "+" + p;
+      if (p.startsWith("9")) return "+95" + p;
+      return p;
+    }
 
-      const cleanPhone = phone.replace(/\s+/g, "");
-      const pwHash = hashPasswordSimple(password);
-      if (authMode === "register") {
-        if (!name) return alert("အမည် ထည့်ပါ။");
-        if (cleanPhone === "09000000000") return alert("ဤဖုန်းနံပါတ်သည် Super Admin အတွက် သီးသန့်ဖြစ်ပါသည်။");
-        const exists = state.users.some(u => u.phone.replace(/\s+/g, "") === cleanPhone);
-        if (exists) return alert("ဤဖုန်းနံပါတ်ဖြင့် အကောင့်ရှိပြီးသား ဖြစ်ပါသည်။");
-        const newUser = { id: "u_" + Date.now(), name, phone: cleanPhone, pwHash, region: "", role: "member", active: true };
-        state.users.unshift(newUser);
-        state.currentUser = newUser;
+    async function loadAuthenticatedUser(authUser) {
+      if (!sbClient || !authUser) return;
+      const [{ data: profile, error: profileError }, { data: roleRow }] = await Promise.all([
+        sbClient.from("profiles").select("id,phone,email,display_name,location,role,account_status").eq("id", authUser.id).maybeSingle(),
+        sbClient.from("app_user_roles").select("role").eq("user_id", authUser.id).maybeSingle()
+      ]);
+      if (profileError) throw profileError;
+      if (profile && profile.account_status !== "active") {
+        await sbClient.auth.signOut();
+        state.currentUser = { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true };
+        state.users = [];
         state.role = "member";
-        pushNotif("အကောင့်အသစ် ဖွင့်လှစ်ခြင်း", `${name} (${cleanPhone}) Register ဝင်ရောက်ပါပြီ။`, "community");
-        saveState();
-        closeAccountModal();
-        alert("Register အောင်မြင်ပါသည်။");
+        renderAll();
+        throw new Error("ဤအကောင့်ကို Admin မှ ပိတ်ထားပါသည်။");
+      }
+      const appRole = roleRow?.role || "user";
+      const owner = appRole === "owner";
+      state.currentUser = {
+        id: authUser.id,
+        name: profile?.display_name || authUser.user_metadata?.display_name || authUser.email || authUser.phone || "အသုံးပြုသူ",
+        phone: profile?.phone || authUser.phone || "-",
+        email: profile?.email || authUser.email || "",
+        region: profile?.location || "",
+        role: owner ? "owner" : (appRole === "admin" ? "admin" : "member"),
+        active: true
+      };
+      state.role = owner ? "owner" : "member";
+      if (owner || appRole === "admin") {
+        const { data: profiles, error } = await sbClient.from("profiles")
+          .select("id,phone,email,display_name,location,role,account_status")
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        state.users = (profiles || []).map(p => ({
+          id: p.id, name: p.display_name || p.email || p.phone || "အသုံးပြုသူ",
+          phone: p.phone || p.email || "-", email: p.email || "",
+          region: p.location || "", role: p.role === "super_admin" ? "owner" : p.role,
+          active: p.account_status === "active"
+        }));
       } else {
-        const found = state.users.find(u => {
-          const samePhone = u.phone.replace(/\s+/g, "") === cleanPhone;
-          const matchPw = (u.pwHash && u.pwHash === pwHash) || (u.password && u.password === password);
-          return samePhone && matchPw;
-        });
-        if (!found) return alert("ဖုန်းနံပါတ် သို့မဟုတ် Password မှားယွင်းနေပါသည်။");
-        if (found.active === false) return alert("ဤအကောင့်ကို Super Admin မှ ပိတ်ထားပါသည်။");
-        found.pwHash = pwHash;
-        delete found.password;
-        const isSuper = (found.id === "owner_1" || found.phone === "09000000000");
-        found.role = isSuper ? "owner" : "member";
-        state.currentUser = found;
-        state.role = isSuper ? "owner" : "member";
-        pushNotif("Login ဝင်ရောက်ခြင်း", `${found.name} ဝင်ရောက်လာပါသည်။`, "community");
-        saveState();
+        state.users = [];
+      }
+      renderAll();
+    }
+
+    async function restoreAuthSession() {
+      if (!sbClient) return;
+      const { data, error } = await sbClient.auth.getSession();
+      if (error) { console.error("Session restore failed:", error.message); return; }
+      if (!data.session?.user) return;
+      try { await loadAuthenticatedUser(data.session.user); }
+      catch (e) { alert(e.message || "အကောင့်အချက်အလက် ဖတ်မရပါ။"); }
+    }
+
+    async function submitAuth() {
+      if (!sbClient) return alert("Supabase ချိတ်ဆက်မှု မရသေးပါ။ အင်တာနက်ကို စစ်ဆေးပါ။");
+      const name = document.getElementById("authNameInput").value.trim();
+      const identifier = document.getElementById("authPhoneInput").value.trim();
+      const password = document.getElementById("authPasswordInput").value;
+      if (!identifier || !password) return alert("ဖုန်းနံပါတ် သို့မဟုတ် Gmail နှင့် Password ထည့်ပါ။");
+      if (password.length < 6) return alert("Password အနည်းဆုံး ၆ လုံး ထည့်ပါ။");
+      const isEmail = identifier.includes("@");
+      const credential = isEmail
+        ? { email: identifier.toLowerCase(), password }
+        : { phone: normalizeAuthPhone(identifier), password };
+      try {
+        let result;
+        if (authMode === "register") {
+          if (!name) return alert("အမည် ထည့်ပါ။");
+          result = await sbClient.auth.signUp({ ...credential, options: { data: { display_name: name } } });
+          if (result.error) throw result.error;
+          if (!result.data.session) {
+            return alert(isEmail
+              ? "Gmail အတည်ပြုချက် လိုအပ်နိုင်ပါသည်။ Inbox ကို စစ်ဆေးပါ။"
+              : "ဖုန်း Register အတွက် SMS OTP အတည်ပြုမှု လိုအပ်နိုင်ပါသည်။ Supabase Phone Provider နှင့် SMS ကို ဖွင့်ထားရန်လိုသည်။");
+          }
+        } else {
+          result = await sbClient.auth.signInWithPassword(credential);
+          if (result.error) throw result.error;
+        }
+        await loadAuthenticatedUser(result.data.user);
         closeAccountModal();
-        alert(isSuper ? "Super Admin အဖြစ် ဝင်ရောက်ပြီးပါပြီ။" : "Login အောင်မြင်ပါသည်။");
+        document.getElementById("authPasswordInput").value = "";
+        alert(authMode === "register" ? "Register အောင်မြင်ပါသည်။" : (isSuperAdminUser() ? "Owner Admin အဖြစ် ဝင်ရောက်ပြီးပါပြီ။" : "Login အောင်မြင်ပါသည်။"));
+      } catch (e) {
+        alert("အကောင့်ဝင်/ဖွင့်ရာတွင် အမှားရှိပါသည်: " + (e.message || "Unknown error"));
       }
     }
 
-    function logoutAccount() {
+    async function logoutAccount() {
+      if (sbClient) {
+        const { error } = await sbClient.auth.signOut();
+        if (error) return alert("Logout မအောင်မြင်ပါ: " + error.message);
+      }
       state.currentUser = { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true };
+      state.users = [];
       state.role = "member";
-      saveState();
+      try { localStorage.setItem(DB_KEY, JSON.stringify({ ...state, users: [], currentUser: state.currentUser, role: "member" })); } catch (e) {}
+      renderAll();
       alert("Logout ထွက်ပြီးပါပြီ။");
     }
 
-    function saveProfileInfo() {
+        async function saveProfileInfo() {
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") return alert("အရင် Login ဝင်ပါ။");
       const name = document.getElementById("profileNameInput").value.trim();
       const phone = document.getElementById("profilePhoneInput").value.trim();
       const region = document.getElementById("profileRegionInput").value.trim();
       if (!name) return alert("အမည် ထည့်ပါ။");
+      const { error } = await sbClient.from("profiles").update({ display_name: name, phone: phone || null, location: region || "" }).eq("id", state.currentUser.id);
+      if (error) return alert("Profile သိမ်းမရပါ: " + error.message);
       state.currentUser.name = name;
       state.currentUser.phone = phone || "-";
       state.currentUser.region = region || "";
       const idx = state.users.findIndex(u => u.id === state.currentUser.id);
-      if (idx >= 0) {
-        state.users[idx].name = name;
-        state.users[idx].phone = phone || "-";
-        state.users[idx].region = region || "";
-      }
-      saveState();
+      if (idx >= 0) Object.assign(state.users[idx], { name, phone: phone || "-", region: region || "" });
+      renderAll();
       alert("Profile သိမ်းဆည်းပြီးပါပြီ။");
     }
 
-    function toggleUserActive(userId) {
+    async function toggleUserActive(userId) {
+      if (!isOwner()) return alert("Owner Admin သာ Account ပိတ်/ဖွင့်နိုင်ပါသည်။");
+      const u = state.users.find(x => x.id === userId);
+      if (!u || u.role === "owner") return;
+      const nextActive = !u.active;
+      const { error } = await sbClient.from("profiles").update({ account_status: nextActive ? "active" : "suspended" }).eq("id", userId);
+      if (error) return alert("Account အခြေအနေ ပြောင်းမရပါ: " + error.message);
+      u.active = nextActive;
+      pushNotif("Account အခြေအနေ ပြောင်းလဲမှု", `${u.name} (${u.phone}) ကို ${u.active ? "ပြန်ဖွင့်" : "ပိတ်"} လိုက်ပါသည်။`, "community");
+      renderAll();
+    }
+
+        function toggleUserActive(userId) {
       if (!isOwner()) return alert("Owner Admin သာ Account ပိတ်/ဖွင့်နိုင်ပါသည်။");
       const u = state.users.find(x => x.id === userId);
       if (!u || u.role === "owner") return;
@@ -2374,6 +2408,7 @@ create policy "allow_all_app_state"
       updateDbBadge(true);
     }
     renderAll();
+    restoreAuthSession();
     checkForAppUpdate(false);
   </script>
 </body>

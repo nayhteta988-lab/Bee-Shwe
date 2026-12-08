@@ -2307,7 +2307,7 @@
       try {
         const { error } = await sbClient.from("marketplace").insert({
           owner_id:state.currentUser.id, title, description:[stock ? "ရရှိနိုင်မှု: "+stock : "", note].filter(Boolean).join("\n"),
-          price:amount, unit:"ကျပ်", location, contact_phone:phone || null, status:"active"
+          price:amount, unit:null, location, contact_phone:phone || null, status:"active"
         });
         if (error) throw error;
         for (const id of ["marketTitle","marketPrice","marketPhone","marketSeller","marketStock","marketNote"]) { const el=document.getElementById(id); if(el) el.value=""; }

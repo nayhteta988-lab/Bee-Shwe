@@ -136,7 +136,7 @@ jobs:
                   return false;
               }
 
-              private class UpdateBridge {
+              public class UpdateBridge {
                   @JavascriptInterface
                   public boolean installWebUpdate(String html, String version) {
                       try {
@@ -281,8 +281,8 @@ jobs:
                   applicationId "com.myanmarbee.app"
                   minSdk 24
                   targetSdk 34
-                  versionCode 3
-                  versionName "4.3.0"
+                  versionCode 4
+                  versionName "4.5.0"
               }
 
               buildTypes {

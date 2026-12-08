@@ -1,5 +1,5 @@
 {
-  "version": "4.7.0",
-  "build": "2026.12.08-market-prices-cloud",
-  "notes": "Community cloud sync, honey price records and marketplace listings are now connected to Supabase."
+  "version": "4.8.0",
+  "build": "2026.12.08-apiary-harvest",
+  "notes": "Adds personal apiary records and honey harvest tracking; also includes Community, honey price and marketplace cloud sync."
 }

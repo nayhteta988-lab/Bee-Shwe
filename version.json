@@ -1,5 +1,5 @@
 {
-  "version": "4.8.0",
-  "build": "2026.12.08-apiary-harvest",
-  "notes": "Adds personal apiary records and honey harvest tracking; also includes Community, honey price and marketplace cloud sync."
+  "version": "4.9.0",
+  "build": "2026.12.08-flower-calendar-cloud",
+  "notes": "Flowering season calendar syncs with Supabase. Includes Community, honey price, marketplace, apiary and harvest cloud records."
 }

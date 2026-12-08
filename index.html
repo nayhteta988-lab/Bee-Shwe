@@ -1173,6 +1173,15 @@
       </div>
 
       <div class="card-box">
+        <div class="row-between">
+          <strong>🚩 အသုံးပြုသူတိုင်ကြားချက်များ</strong>
+          <button class="btn btn-outline btn-sm" onclick="loadReportsFromSupabase().then(renderAll)">ပြန်စစ်မယ်</button>
+        </div>
+        <div class="muted">Community ပို့စ်/အကောင့် တိုင်ကြားချက်များကို စစ်ဆေးပြီး အခြေအနေပြောင်းနိုင်သည်။</div>
+        <div id="adminReportsContainer" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card-box">
         <strong>📢 အရေးကြီး ကြေညာချက် တင်ရန်</strong>
         <div class="form-group" style="margin-top: 8px;">
           <input type="text" id="adminAnnouncementInput" class="form-input" placeholder="ကြေညာချက် စာသား ရေးပါ..." />
@@ -1386,6 +1395,7 @@
       market: [],
       apiaries: [],
       harvests: [],
+      reports: [],
       calendar: structuredClone(googleFlowerCalendar),
       community: [
         {
@@ -1933,9 +1943,40 @@
       await loadMarketDataFromSupabase();
       await loadBeekeepingDataFromSupabase();
       await loadFlowersFromSupabase();
+      if (isOwner()) await loadReportsFromSupabase();
       renderAll();
     }
 
+    async function loadReportsFromSupabase() {
+      if (!sbClient || !isOwner()) { state.reports=[]; return; }
+      const {data,error}=await sbClient.from("reports").select("id,reporter_id,reported_user_id,reason,details,status,created_at").order("created_at",{ascending:false}).limit(100);
+      if(error) throw error;
+      state.reports=data||[];
+    }
+
+    async function updateReportStatus(id,status) {
+      if(!isOwner() || !["reviewed","resolved"].includes(status)) return;
+      const {error}=await sbClient.from("reports").update({status}).eq("id",id);
+      if(error) return alert("တိုင်ကြားချက် အခြေအနေ မပြောင်းနိုင်ပါ: "+error.message);
+      await loadReportsFromSupabase(); renderAll();
+    }
+
+    async function reportCommunityPost(id) {
+      if(!sbClient || !state.currentUser?.id || state.currentUser.id==="guest") return alert("တိုင်ကြားရန် Login ဝင်ပါ။");
+      const post=state.community.find(p=>String(p.id)===String(id)); if(!post) return;
+      const reason=prompt("တိုင်ကြားရသည့်အကြောင်းရင်း ရေးပါ။");
+      if(!reason || !reason.trim()) return;
+      const {error}=await sbClient.from("reports").insert({reporter_id:state.currentUser.id,reported_user_id:post.authorId,reason:"community_post",details:"Post ID: "+post.id+"\nအကြောင်းရင်း: "+reason.trim()+"\nစာသား: "+String(post.text||"").slice(0,1000)});
+      if(error) return alert("တိုင်ကြားမှု မပို့နိုင်ပါ: "+error.message);
+      alert("တိုင်ကြားချက် ပေးပို့ပြီးပါပြီ။ Admin မှ စစ်ဆေးပါမည်။");
+    }
+
+    async function moderateCommunityPost(id,status) {
+      if(!isOwner() || !["published","hidden","removed"].includes(status)) return;
+      const {error}=await sbClient.from("community_posts").update({status}).eq("id",id);
+      if(error) return alert("ပို့စ်အခြေအနေ မပြောင်းနိုင်ပါ: "+error.message);
+      await loadCommunityFromSupabase(); renderAll();
+    }
     async function loadCommunityFromSupabase() {
       if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") { state.community = []; return; }
       const userId = state.currentUser.id;
@@ -2663,6 +2704,8 @@
             </div>
             <div style="display: flex; align-items: center; gap: 6px;">
               <span class="muted">${escapeHtml(post.time)}</span>
+              ${isOwner() ? `<button class="btn btn-outline btn-sm" onclick="moderateCommunityPost('${post.id}','${post.status === "hidden" ? "published" : "hidden"}')">${post.status === "hidden" ? "ပြန်ဖော်မယ်" : "ဖျောက်မယ်"}</button>` : ""}
+              ${state.currentUser?.id !== post.authorId ? `<button class="btn btn-outline btn-sm" onclick="reportCommunityPost('${post.id}')">တိုင်ကြားမယ်</button>` : ""}
               ${(canManage() || post.authorId === state.currentUser?.id) ? `<button class="btn btn-danger btn-sm" onclick="deleteCommunityPost('${post.id}')">ဖျက်မယ်</button>` : ""}
             </div>
           </div>
@@ -2713,6 +2756,19 @@
         </div>
       `).join("");
 
+      const reportsEl=document.getElementById("adminReportsContainer");
+      if(reportsEl) reportsEl.innerHTML=(state.reports||[]).length ? state.reports.map(r=>`
+        <div class="price-item" style="align-items:flex-start;">
+          <div style="min-width:0;flex:1;">
+            <strong>${escapeHtml(r.reason)}</strong>
+            <div class="muted">${escapeHtml(r.created_at ? new Date(r.created_at).toLocaleString("my-MM") : "")} • ${escapeHtml(r.status)}</div>
+            <p class="muted" style="white-space:pre-line;">${escapeHtml(r.details||"")}</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${r.status!=="reviewed" ? `<button class="btn btn-outline btn-sm" onclick="updateReportStatus('${r.id}','reviewed')">စစ်ဆေးပြီး</button>` : ""}
+              ${r.status!=="resolved" ? `<button class="btn btn-primary btn-sm" onclick="updateReportStatus('${r.id}','resolved')">ဖြေရှင်းပြီး</button>` : ""}
+            </div>
+          </div>
+        </div>`).join("") : '<p class="muted">တိုင်ကြားချက် မရှိသေးပါ။</p>';
       const pendingMedia = (state.media || []).filter(m => m.status === "pending");
       const adminVideosEl = document.getElementById("adminVideosContainer");
       if (adminVideosEl) {

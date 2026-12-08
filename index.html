@@ -1932,6 +1932,7 @@
       await loadCommunityFromSupabase();
       await loadMarketDataFromSupabase();
       await loadBeekeepingDataFromSupabase();
+      await loadFlowersFromSupabase();
       renderAll();
     }
 
@@ -2035,6 +2036,14 @@
       await loadBeekeepingDataFromSupabase(); renderAll();
     }
 
+    async function loadFlowersFromSupabase() {
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id === 'guest') return;
+      const {data,error}=await sbClient.from('flowers').select('id,flower_name,region,flowering_months,honey_type,description,created_at').order('created_at',{ascending:false});
+      if(error) throw error;
+      const cloud=(data||[]).map(x=>({id:x.id,month:x.flowering_months||'ရာသီမသတ်မှတ်',flower:x.flower_name,area:x.region||'-',season:x.honey_type||'ပျားရည်ရင်းမြစ်',description:x.description||'',cloud:true}));
+      const seeds=(googleFlowerCalendar||[]).filter(seed=>!cloud.some(x=>x.flower===seed.flower && x.area===seed.area));
+      state.calendar=[...cloud,...seeds];
+    }
     async function loadVideosFromSupabase() {
       if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") {
         state.media = [];
@@ -2424,26 +2433,29 @@
       await loadMarketDataFromSupabase(); renderAll();
     }
 
-    function addCalendarItem() {
-      const month = document.getElementById("calMonth").value;
-      const flower = document.getElementById("calFlower").value.trim();
-      const area = document.getElementById("calArea").value.trim() || "-";
-      const season = document.getElementById("calSeason").value.trim() || "ပန်းပွင့်ရာသီ";
-      if (!flower) return alert("ပန်းအမျိုးအစား ထည့်ပါ။");
-      state.calendar.unshift({ id: Date.now(), month, flower, area, season });
-      document.getElementById("calFlower").value = "";
-      document.getElementById("calArea").value = "";
-      document.getElementById("calSeason").value = "";
-      pushNotif("ပန်းပြက္ခဒိန် အသစ်", `${month} — ${flower} (${area})`, "community");
-      saveState();
+    async function addCalendarItem() {
+      if(!canManage()) return alert('ပန်းပြက္ခဒိန် အသစ်ထည့်ရန် Admin ခွင့်ပြုချက် လိုအပ်ပါသည်။');
+      const month=document.getElementById('calMonth').value;
+      const flower=document.getElementById('calFlower').value.trim();
+      const area=document.getElementById('calArea').value.trim()||'-';
+      const season=document.getElementById('calSeason').value.trim()||'ပန်းပွင့်ရာသီ';
+      if(!flower) return alert('ပန်းအမျိုးအစား ထည့်ပါ။');
+      if(!sbClient || !state.currentUser?.id || state.currentUser.id==='guest') return alert('ပန်းပြက္ခဒိန်တင်ရန် Login ဝင်ပါ။');
+      const {error}=await sbClient.from('flowers').insert({flower_name:flower,region:area,flowering_months:month,honey_type:season,description:null});
+      if(error) return alert('ပန်းပြက္ခဒိန် သိမ်းမရပါ: '+error.message);
+      ['calFlower','calArea','calSeason'].forEach(id=>document.getElementById(id).value='');
+      await loadFlowersFromSupabase(); renderAll();
     }
 
-    function deleteCalendarItem(id) {
-      if (!canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
-      state.calendar = state.calendar.filter(x => x.id !== id);
-      saveState();
+    async function deleteCalendarItem(id) {
+      if(!canManage()) return alert('ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။');
+      const item=state.calendar.find(x=>String(x.id)===String(id));
+      if(!item || !item.cloud) return alert('မူလလမ်းညွှန်ပန်းစာရင်းကို ဒီနေရာမှ မဖျက်နိုင်ပါ။');
+      if(!confirm('ဒီပန်းပြက္ခဒိန်မှတ်တမ်းကို ဖျက်မှာ သေချာပါသလား?')) return;
+      const {error}=await sbClient.from('flowers').delete().eq('id',id);
+      if(error) return alert('ဖျက်မရပါ: '+error.message);
+      await loadFlowersFromSupabase(); renderAll();
     }
-
     async function addCommunityPost() {
       const type = document.getElementById("commType").value;
       const body = document.getElementById("commText").value.trim(); if (!body) return;
@@ -2635,7 +2647,7 @@
               <span class="badge">${escapeHtml(c.month)}</span>
               <strong style="margin-left: 6px;">${escapeHtml(c.flower)}</strong>
             </div>
-            ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deleteCalendarItem(${c.id})">ဖျက်မယ်</button>` : ""}
+            ${(canManage() && c.cloud) ? `<button class="btn btn-danger btn-sm" onclick="deleteCalendarItem('${c.id}')">ဖျက်မယ်</button>` : ""}
           </div>
           <div class="muted" style="margin-top: 6px;">📍 ဒေသ: ${escapeHtml(c.area)} • 🍯 ${escapeHtml(c.season || "")}</div>
           ${c.sourceUrl ? `<div style="margin-top: 4px;"><a class="source-link" href="${escapeHtml(c.sourceUrl)}" target="_blank" rel="noopener">🔗 Google Search အရင်းအမြစ်</a></div>` : ""}

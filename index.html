@@ -1961,16 +1961,30 @@
       await loadReportsFromSupabase(); renderAll();
     }
 
-    async function reportCommunityPost(id) {
+    async function submitContentReport(ownerId,kind,id,contentText) {
       if(!sbClient || !state.currentUser?.id || state.currentUser.id==="guest") return alert("တိုင်ကြားရန် Login ဝင်ပါ။");
-      const post=state.community.find(p=>String(p.id)===String(id)); if(!post) return;
+      if(ownerId===state.currentUser.id) return alert("ကိုယ်တိုင်တင်ထားသော အကြောင်းအရာကို ကိုယ်တိုင်တိုင်ကြား၍ မရပါ။");
       const reason=prompt("တိုင်ကြားရသည့်အကြောင်းရင်း ရေးပါ။");
       if(!reason || !reason.trim()) return;
-      const {error}=await sbClient.from("reports").insert({reporter_id:state.currentUser.id,reported_user_id:post.authorId,reason:"community_post",details:"Post ID: "+post.id+"\nအကြောင်းရင်း: "+reason.trim()+"\nစာသား: "+String(post.text||"").slice(0,1000)});
+      const {error}=await sbClient.from("reports").insert({reporter_id:state.currentUser.id,reported_user_id:ownerId||null,reason:kind,details:"Record ID: "+id+"\nအကြောင်းရင်း: "+reason.trim()+"\nအကြောင်းအရာ: "+String(contentText||"").slice(0,1000)});
       if(error) return alert("တိုင်ကြားမှု မပို့နိုင်ပါ: "+error.message);
       alert("တိုင်ကြားချက် ပေးပို့ပြီးပါပြီ။ Admin မှ စစ်ဆေးပါမည်။");
     }
 
+    async function reportCommunityPost(id) {
+      const post=state.community.find(p=>String(p.id)===String(id)); if(!post) return;
+      return submitContentReport(post.authorId,"community_post",post.id,post.text);
+    }
+
+    async function reportVideo(id) {
+      const item=state.media.find(x=>String(x.id)===String(id)); if(!item) return;
+      return submitContentReport(item.uploaderId,"video",item.id,item.title+" — "+(item.topic||""));
+    }
+
+    async function reportMarketplaceItem(id) {
+      const item=state.market.find(x=>String(x.id)===String(id)); if(!item) return;
+      return submitContentReport(item.ownerId,"marketplace",item.id,item.title+" — "+item.price+" — "+(item.stock||""));
+    }
     async function moderateCommunityPost(id,status) {
       if(!isOwner() || !["published","hidden","removed"].includes(status)) return;
       const {error}=await sbClient.from("community_posts").update({status}).eq("id",id);
@@ -2659,6 +2673,7 @@
                   </div>
                   ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deleteMediaItem('${item.id}')">ဖျက်မယ်</button>` : ""}
                 </div>
+                ${item.uploaderId !== state.currentUser?.id ? `<button class="btn btn-outline btn-sm" onclick="reportVideo('${item.id}')">တိုင်ကြားမယ်</button>` : ""}
                 ${renderHeartAndCommentBox("media", item, `mediaCommentInput_${item.id}`)}
               </div>
             </div>
@@ -2677,6 +2692,7 @@
             <div class="muted">ရောင်းချသူ/ဒေသ: ${escapeHtml(m.seller || "-")}</div>
             <p class="muted" style="margin: 4px 0 8px; white-space:pre-line;">${escapeHtml(m.stock || "-")}</p>
             <button class="btn btn-primary btn-sm" style="width: 100%;" onclick="alert('ဖုန်းနံပါတ်: ${escapeHtml(m.phone || "-")}')">📞 ရောင်းချသူနှင့် ဆက်သွယ်ရန် (${escapeHtml(m.phone || "-")})</button>
+            ${m.ownerId !== state.currentUser?.id ? `<button class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="reportMarketplaceItem('${m.id}')">စာရင်းတိုင်ကြားမယ်</button>` : ""}
           </div>
         </div>
       `).join("") : '<p class="muted">ရောင်းချရန် ထုတ်ကုန်စာရင်း မရှိသေးပါ။</p>';

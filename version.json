@@ -1,5 +1,5 @@
 {
-  "version": "4.6.0",
-  "build": "2026.12.08-community-cloud",
-  "notes": "Community posts, comments and reactions sync with Supabase for signed-in users."
+  "version": "4.7.0",
+  "build": "2026.12.08-market-prices-cloud",
+  "notes": "Community cloud sync, honey price records and marketplace listings are now connected to Supabase."
 }

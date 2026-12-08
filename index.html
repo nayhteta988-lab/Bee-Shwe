@@ -799,6 +799,11 @@
           <div class="card-title">၆။ အသိုင်းအဝိုင်း</div>
           <div class="card-desc">ဆက်သွယ်ခြင်း၊ အတွေ့အကြုံမျှဝေခြင်း၊ မေးခွန်း/အဖြေ</div>
         </div>
+        <div class="service-card" onclick="switchTab('apiary')">
+          <div class="card-icon">🍯</div>
+          <div class="card-title">၇။ ပျားအုံနှင့် ထွက်ရှိမှုမှတ်တမ်း</div>
+          <div class="card-desc">ကိုယ်ပိုင်ပျားအုံ၊ ပျားအုပ်အမျိုးအစား၊ ပျားရည်ထွက်ရှိမှု မှတ်တမ်းတင်ရန်</div>
+        </div>
       </div>
 
       <div class="section-title">Setting နှင့် စီမံခန့်ခွဲမှု</div>
@@ -821,6 +826,37 @@
           <div class="card-desc">Users၊ Account ပိတ်/ဖွင့်၊ Google Data နှင့် Cloud</div>
         </div>
       </div>
+    </div>
+
+    <!-- APIARY AND HARVEST TRACKING -->
+    <div id="page-apiary" class="page">
+      <div class="section-title">🐝 ကိုယ်ပိုင်ပျားအုံနှင့် ပျားရည်ထွက်ရှိမှု</div>
+      <div class="card-box">
+        <strong>ပျားမွေးမြူရေးခြံ အသစ်ထည့်ရန်</strong>
+        <div class="form-group" style="margin-top:8px;"><input id="apiaryName" class="form-input" placeholder="ပျားခြံအမည်" /></div>
+        <div class="grid-2" style="gap:8px;margin-bottom:8px;">
+          <input id="apiaryBeeType" class="form-input" placeholder="ပျားအမျိုးအစား (ဥပမာ Italian)" />
+          <input id="apiaryHiveCount" class="form-input" type="number" min="1" step="1" placeholder="ပျားအုံအရေအတွက်" />
+        </div>
+        <div class="form-group"><input id="apiaryLocation" class="form-input" placeholder="တည်နေရာ / ဒေသ" /></div>
+        <div class="form-group"><textarea id="apiaryNotes" class="form-textarea" rows="2" placeholder="မှတ်ချက်"></textarea></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="addApiary()">ပျားခြံစာရင်း သိမ်းမယ်</button>
+      </div>
+      <div id="apiaryListContainer"></div>
+      <div class="card-box" style="margin-top:16px;">
+        <strong>ပျားရည်ထွက်ရှိမှု မှတ်တမ်းတင်ရန်</strong>
+        <div class="grid-2" style="gap:8px;margin:8px 0;">
+          <input id="harvestType" class="form-input" placeholder="ပျားရည်အမျိုးအစား" />
+          <input id="harvestQuantity" class="form-input" type="number" min="0.01" step="0.01" placeholder="ပမာဏ (လီတာ)" />
+        </div>
+        <div class="grid-2" style="gap:8px;margin-bottom:8px;">
+          <input id="harvestDate" class="form-input" type="date" />
+          <input id="harvestLocation" class="form-input" placeholder="ဒေသ" />
+        </div>
+        <div class="form-group"><textarea id="harvestNotes" class="form-textarea" rows="2" placeholder="မှတ်ချက် / ပန်းရင်းမြစ်"></textarea></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="addHarvest()">ထွက်ရှိမှု မှတ်တမ်းသိမ်းမယ်</button>
+      </div>
+      <div id="harvestListContainer"></div>
     </div>
 
     <!-- 1. BEE FARMING + CALENDAR COMBINED -->
@@ -1348,6 +1384,8 @@
       prices: [],
       media: [],
       market: [],
+      apiaries: [],
+      harvests: [],
       calendar: structuredClone(googleFlowerCalendar),
       community: [
         {
@@ -1893,6 +1931,7 @@
       await loadVideosFromSupabase();
       await loadCommunityFromSupabase();
       await loadMarketDataFromSupabase();
+      await loadBeekeepingDataFromSupabase();
       renderAll();
     }
 
@@ -1937,6 +1976,63 @@
         stock:m.description || "", note:"",
         createdAt:m.created_at || ""
       }));
+    }
+
+    async function loadBeekeepingDataFromSupabase() {
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") { state.apiaries=[]; state.harvests=[]; return; }
+      const [{data: apiaries,error:ae},{data:harvests,error:he}] = await Promise.all([
+        sbClient.from("apiaries").select("id,owner_id,apiary_name,bee_type,hive_count,location,notes,created_at").order("created_at",{ascending:false}),
+        sbClient.from("honey_harvests").select("id,owner_id,honey_type,quantity,unit,harvest_date,location,notes,created_at").order("harvest_date",{ascending:false})
+      ]);
+      if(ae) throw ae; if(he) throw he;
+      state.apiaries=(apiaries||[]).map(x=>({...x}));
+      state.harvests=(harvests||[]).map(x=>({...x}));
+    }
+
+    async function addApiary() {
+      const name=document.getElementById("apiaryName").value.trim();
+      const beeType=document.getElementById("apiaryBeeType").value.trim();
+      const count=Number(document.getElementById("apiaryHiveCount").value);
+      const location=document.getElementById("apiaryLocation").value.trim();
+      const notes=document.getElementById("apiaryNotes").value.trim();
+      if(!name || !Number.isInteger(count) || count<1) return alert("ပျားခြံအမည်နှင့် ပျားအုံအရေအတွက် မှန်ကန်စွာ ထည့်ပါ။");
+      if(!sbClient || !state.currentUser?.id || state.currentUser.id==="guest") return alert("ပျားခြံမှတ်တမ်းတင်ရန် Login ဝင်ပါ။");
+      const {error}=await sbClient.from("apiaries").insert({owner_id:state.currentUser.id,apiary_name:name,bee_type:beeType||null,hive_count:count,location:location||null,notes:notes||null});
+      if(error) return alert("ပျားခြံစာရင်း သိမ်းမရပါ: "+error.message);
+      ["apiaryName","apiaryBeeType","apiaryHiveCount","apiaryLocation","apiaryNotes"].forEach(id=>document.getElementById(id).value="");
+      await loadBeekeepingDataFromSupabase(); renderAll();
+    }
+
+    async function deleteApiary(id) {
+      const row=state.apiaries.find(x=>x.id===id); if(!row) return;
+      if(row.owner_id!==state.currentUser?.id && !canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
+      if(!confirm("ဒီပျားခြံမှတ်တမ်းကို ဖျက်မှာ သေချာပါသလား?")) return;
+      const {error}=await sbClient.from("apiaries").delete().eq("id",id);
+      if(error) return alert("ဖျက်မရပါ: "+error.message);
+      await loadBeekeepingDataFromSupabase(); renderAll();
+    }
+
+    async function addHarvest() {
+      const honeyType=document.getElementById("harvestType").value.trim();
+      const quantity=Number(document.getElementById("harvestQuantity").value);
+      const date=document.getElementById("harvestDate").value;
+      const location=document.getElementById("harvestLocation").value.trim();
+      const notes=document.getElementById("harvestNotes").value.trim();
+      if(!honeyType || !Number.isFinite(quantity) || quantity<=0) return alert("ပျားရည်အမျိုးအစားနှင့် ပမာဏ မှန်ကန်စွာ ထည့်ပါ။");
+      if(!sbClient || !state.currentUser?.id || state.currentUser.id==="guest") return alert("ထွက်ရှိမှုမှတ်တမ်းတင်ရန် Login ဝင်ပါ။");
+      const {error}=await sbClient.from("honey_harvests").insert({owner_id:state.currentUser.id,honey_type:honeyType,quantity,unit:"liter",harvest_date:date||undefined,location:location||null,notes:notes||null});
+      if(error) return alert("မှတ်တမ်းသိမ်းမရပါ: "+error.message);
+      ["harvestType","harvestQuantity","harvestDate","harvestLocation","harvestNotes"].forEach(id=>document.getElementById(id).value="");
+      await loadBeekeepingDataFromSupabase(); renderAll();
+    }
+
+    async function deleteHarvest(id) {
+      const row=state.harvests.find(x=>x.id===id); if(!row) return;
+      if(row.owner_id!==state.currentUser?.id && !canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
+      if(!confirm("ဒီထွက်ရှိမှုမှတ်တမ်းကို ဖျက်မှာ သေချာပါသလား?")) return;
+      const {error}=await sbClient.from("honey_harvests").delete().eq("id",id);
+      if(error) return alert("ဖျက်မရပါ: "+error.message);
+      await loadBeekeepingDataFromSupabase(); renderAll();
     }
 
     async function loadVideosFromSupabase() {
@@ -2562,6 +2658,19 @@
           ${renderHeartAndCommentBox("community", post, `commCommentInput_${post.id}`)}
         </div>
       `).join("");
+
+      const apiaryEl=document.getElementById("apiaryListContainer");
+      if(apiaryEl) apiaryEl.innerHTML=(state.apiaries||[]).length ? state.apiaries.map(a=>`
+        <div class="card-box"><div class="row-between"><strong>${escapeHtml(a.apiary_name)}</strong><button class="btn btn-danger btn-sm" onclick="deleteApiary('${a.id}')">ဖျက်မယ်</button></div>
+        <div class="muted">ပျားအမျိုးအစား: ${escapeHtml(a.bee_type||"-")} • ပျားအုံ: ${Number(a.hive_count||0)} အုံ</div>
+        <div class="muted">တည်နေရာ: ${escapeHtml(a.location||"-")}</div><p class="muted" style="white-space:pre-line;">${escapeHtml(a.notes||"")}</p></div>`).join("") : '<p class="muted">ပျားခြံစာရင်း မရှိသေးပါ။</p>';
+      const harvestEl=document.getElementById("harvestListContainer");
+      if(harvestEl) harvestEl.innerHTML=(state.harvests||[]).length ? state.harvests.map(h=>`
+        <div class="price-item"><div><strong>${escapeHtml(h.honey_type||"ပျားရည်")}</strong>
+        <div class="price-val">${Number(h.quantity).toLocaleString("en-US")} ${escapeHtml(h.unit==="liter"?"လီတာ":h.unit||"")}</div>
+        <div class="muted">${escapeHtml(h.harvest_date||"")} • ${escapeHtml(h.location||"-")}</div>
+        <div class="muted">${escapeHtml(h.notes||"")}</div></div>
+        <button class="btn btn-danger btn-sm" onclick="deleteHarvest('${h.id}')">ဖျက်မယ်</button></div>`).join("") : '<p class="muted">ပျားရည်ထွက်ရှိမှု မှတ်တမ်း မရှိသေးပါ။</p>';
 
       const notifEl = document.getElementById("notificationListContainer");
       if (!state.notifications.length) {

@@ -1892,6 +1892,7 @@
       await pullFromSupabase(false, true);
       await loadVideosFromSupabase();
       await loadCommunityFromSupabase();
+      await loadMarketDataFromSupabase();
       renderAll();
     }
 
@@ -1911,6 +1912,31 @@
         const pr = (reactions || []).filter(x => x.post_id === p.id && x.reaction === "like");
         return { id:p.id, authorId:p.author_id, author:p.author_name || "အသုံးပြုသူ", type:p.post_type || "ဆွေးနွေးချက်", text:p.body, time:p.created_at ? new Date(p.created_at).toLocaleString("my-MM") : "", status:p.status, likes:pr.length, likedByMe:pr.some(x => x.user_id === userId), comments:pc.map(x => ({ id:x.id, author:x.author_name || "အသုံးပြုသူ", text:x.body, time:x.created_at ? new Date(x.created_at).toLocaleString("my-MM") : "", authorId:x.author_id })) };
       });
+    }
+
+    async function loadMarketDataFromSupabase() {
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") {
+        state.prices = []; state.market = []; return;
+      }
+      const [{ data: prices, error: priceError }, { data: listings, error: marketError }] = await Promise.all([
+        sbClient.from("honey_prices").select("id,honey_type,price,unit,region,source,recorded_at").order("recorded_at", { ascending: false }).limit(100),
+        sbClient.from("marketplace").select("id,owner_id,title,description,price,unit,location,contact_phone,status,created_at").eq("status", "active").order("created_at", { ascending: false }).limit(100)
+      ]);
+      if (priceError) throw priceError;
+      if (marketError) throw marketError;
+      state.prices = (prices || []).map(p => ({
+        id:p.id, region:p.region, type:p.honey_type,
+        price:Number(p.price).toLocaleString("en-US") + " ကျပ် / " + (p.unit === "viss" ? "ပိဿာ" : p.unit === "liter" ? "လီတာ" : p.unit),
+        source:p.source || "အသုံးပြုသူတင်ပြ",
+        recordedAt:p.recorded_at || ""
+      }));
+      state.market = (listings || []).map(m => ({
+        id:m.id, ownerId:m.owner_id, title:m.title,
+        price:Number(m.price || 0).toLocaleString("en-US") + " ကျပ်" + (m.unit ? " / " + m.unit : ""),
+        phone:m.contact_phone || "-", seller:m.location || "ရောင်းချသူ",
+        stock:m.description || "", note:"",
+        createdAt:m.created_at || ""
+      }));
     }
 
     async function loadVideosFromSupabase() {
@@ -2072,29 +2098,35 @@
       saveState();
     }
 
-    function addPriceItem() {
+    async function addPriceItem() {
+      if (!canManage()) return alert("ဈေးနှုန်းတင်ရန် Admin ခွင့်ပြုချက် လိုအပ်ပါသည်။");
       const region = document.getElementById("priceRegion").value.trim();
       const type = document.getElementById("priceType").value.trim();
-      let price = document.getElementById("priceAmount").value.trim();
-      const change = document.getElementById("priceChange").value.trim() || "တည်ငြိမ်";
-      if (!region || !type || !price) return alert("ဒေသ၊ အမျိုးအစားနှင့် ဈေးနှုန်း ထည့်ပါ။");
-      if (!price.includes("ကျပ်")) {
-        price = `${price} ကျပ် / ပိဿာ`;
-      }
-      state.prices.unshift({ id: Date.now(), region, type, price, change });
-      document.getElementById("priceRegion").value = "";
-      document.getElementById("priceType").value = "";
-      document.getElementById("priceAmount").value = "";
-      document.getElementById("priceChange").value = "";
-      pushNotif("ပျားရည်ဈေးနှုန်း အသစ်", `${region} (${type}) — ${price} (${change})`, "price");
-      saveState();
-      if (searchQueryText) handleGlobalSearch(searchQueryText);
+      const rawPrice = document.getElementById("priceAmount").value.trim().replaceAll(",", "");
+      const amount = Number(rawPrice);
+      if (!region || !type || !rawPrice || !Number.isFinite(amount) || amount <= 0) return alert("ဒေသ၊ ပျားရည်အမျိုးအစားနှင့် မှန်ကန်သော ဈေးနှုန်း ထည့်ပါ။");
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") return alert("ဈေးနှုန်းတင်ရန် Login ဝင်ပါ။");
+      try {
+        const { error } = await sbClient.from("honey_prices").insert({
+          honey_type:type, price:amount, unit:"viss", region,
+          source:state.currentUser?.name || "Myanmar Bee Admin",
+          recorded_by:state.currentUser.id
+        });
+        if (error) throw error;
+        for (const id of ["priceRegion","priceType","priceAmount","priceChange"]) { const el=document.getElementById(id); if(el) el.value=""; }
+        await loadMarketDataFromSupabase();
+        pushNotif("ပျားရည်ဈေးနှုန်း အသစ်", region + " (" + type + ") — " + amount.toLocaleString("en-US") + " ကျပ် / ပိဿာ", "price");
+        renderAll();
+      } catch (err) { alert("ဈေးနှုန်းတင်မရပါ: " + (err.message || "Unknown error")); }
     }
 
-    function deletePriceItem(id) {
+    async function deletePriceItem(id) {
       if (!canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
-      state.prices = state.prices.filter(x => x.id !== id);
-      saveState();
+      if (!sbClient) return alert("Database ချိတ်ဆက်မှု မရှိပါ။");
+      if (!confirm("ဒီဈေးနှုန်းမှတ်တမ်းကို ဖျက်မှာ သေချာပါသလား?")) return;
+      const { error } = await sbClient.from("honey_prices").delete().eq("id", id);
+      if (error) return alert("ဖျက်မရပါ: " + error.message);
+      await loadMarketDataFromSupabase(); renderAll();
     }
 
     function triggerUpload(type, source) {
@@ -2262,29 +2294,38 @@
       await saveState();
     }
 
-    function addMarketItem() {
+    async function addMarketItem() {
       const title = document.getElementById("marketTitle").value.trim();
-      const price = document.getElementById("marketPrice").value.trim();
+      const rawPrice = document.getElementById("marketPrice").value.trim().replaceAll(",", "");
+      const amount = Number(rawPrice);
       const phone = document.getElementById("marketPhone").value.trim();
-      const seller = document.getElementById("marketSeller").value.trim() || (state.currentUser?.name || "ရောင်းချသူ");
-      const stock = document.getElementById("marketStock").value.trim() || "ရရှိနိုင်သည်";
+      const location = document.getElementById("marketSeller").value.trim() || state.currentUser?.region || "မြန်မာနိုင်ငံ";
+      const stock = document.getElementById("marketStock").value.trim();
       const note = document.getElementById("marketNote").value.trim();
-      if (!title || !price) return alert("ထုတ်ကုန်အမည်နှင့် ဈေးနှုန်း ထည့်ပါ။");
-      state.market.unshift({ id: Date.now(), title, price, phone: phone || "-", seller, stock, note });
-      document.getElementById("marketTitle").value = "";
-      document.getElementById("marketPrice").value = "";
-      document.getElementById("marketPhone").value = "";
-      document.getElementById("marketSeller").value = "";
-      document.getElementById("marketStock").value = "";
-      document.getElementById("marketNote").value = "";
-      pushNotif("ဈေးကွက် ထုတ်ကုန်သစ်", `${title} — ${price} (${seller})`, "market");
-      saveState();
+      if (!title || !rawPrice || !Number.isFinite(amount) || amount < 0) return alert("ထုတ်ကုန်အမည်နှင့် မှန်ကန်သော ဈေးနှုန်း ထည့်ပါ။");
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") return alert("ဈေးကွက်စာရင်းတင်ရန် အရင် Login ဝင်ပါ။");
+      try {
+        const { error } = await sbClient.from("marketplace").insert({
+          owner_id:state.currentUser.id, title, description:[stock ? "ရရှိနိုင်မှု: "+stock : "", note].filter(Boolean).join("\n"),
+          price:amount, unit:null, location, contact_phone:phone || null, status:"active"
+        });
+        if (error) throw error;
+        for (const id of ["marketTitle","marketPrice","marketPhone","marketSeller","marketStock","marketNote"]) { const el=document.getElementById(id); if(el) el.value=""; }
+        await loadMarketDataFromSupabase();
+        pushNotif("ဈေးကွက် ထုတ်ကုန်သစ်", title + " — " + amount.toLocaleString("en-US") + " ကျပ်", "market");
+        renderAll();
+      } catch (err) { alert("ဈေးကွက်စာရင်းတင်မရပါ: " + (err.message || "Unknown error")); }
     }
 
-    function deleteMarketItem(id) {
-      if (!canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
-      state.market = state.market.filter(x => x.id !== id);
-      saveState();
+    async function deleteMarketItem(id) {
+      const item = state.market.find(x => String(x.id) === String(id));
+      if (!item) return;
+      if (!canManage() && item.ownerId !== state.currentUser?.id) return alert("ဤစာရင်းကို ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
+      if (!sbClient) return alert("Database ချိတ်ဆက်မှု မရှိပါ။");
+      if (!confirm("ဒီထုတ်ကုန်စာရင်းကို ဖျက်မှာ သေချာပါသလား?")) return;
+      const { error } = await sbClient.from("marketplace").delete().eq("id", id);
+      if (error) return alert("ဖျက်မရပါ: " + error.message);
+      await loadMarketDataFromSupabase(); renderAll();
     }
 
     function addCalendarItem() {
@@ -2439,16 +2480,16 @@
       `).join("");
 
       const orderedPrices = getSortedPrices(state.prices);
-      document.getElementById("priceListContainer").innerHTML = orderedPrices.map((p, idx) => `
+      document.getElementById("priceListContainer").innerHTML = orderedPrices.length ? orderedPrices.map((p, idx) => `
         <div class="price-item">
           <div>
             <div style="font-weight: 700;">#${idx + 1} ${escapeHtml(p.region)} — ${escapeHtml(p.type)}</div>
             <div class="price-val">${escapeHtml(p.price)}</div>
-            <span class="badge badge-gold">${escapeHtml(p.change || "တည်ငြိမ်")}</span>
+            <span class="badge badge-gold">${escapeHtml(p.source || "မှတ်တမ်းတင်ထားသောဈေး")}</span>
           </div>
-          ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deletePriceItem(${p.id})">ဖျက်မယ်</button>` : ""}
+          ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deletePriceItem('${p.id}')">ဖျက်မယ်</button>` : ""}
         </div>
-      `).join("");
+      `).join("") : '<p class="muted">ဈေးနှုန်းမှတ်တမ်း မရှိသေးပါ။</p>';
 
       const mediaContainer = document.getElementById("mediaFeed");
       if (!state.media.length) {
@@ -2476,20 +2517,20 @@
         }).join("");
       }
 
-      document.getElementById("marketListContainer").innerHTML = state.market.map(m => `
+      document.getElementById("marketListContainer").innerHTML = state.market.length ? state.market.map(m => `
         <div class="feed-item">
           <div class="feed-body">
             <div class="row-between">
               <div style="font-weight: 700;">${escapeHtml(m.title)}</div>
-              ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deleteMarketItem(${m.id})">ဖျက်မယ်</button>` : ""}
+              ${(canManage() || m.ownerId === state.currentUser?.id) ? `<button class="btn btn-danger btn-sm" onclick="deleteMarketItem('${m.id}')">ဖျက်မယ်</button>` : ""}
             </div>
             <div class="price-val" style="margin: 4px 0;">${escapeHtml(m.price)}</div>
-            <div class="muted">ရောင်းချသူ: ${escapeHtml(m.seller || "-")} • ရရှိနိုင်မှု: ${escapeHtml(m.stock || "-")}</div>
-            <p class="muted" style="margin: 4px 0 8px;">${escapeHtml(m.note || "")}</p>
-            <button class="btn btn-primary btn-sm" style="width: 100%;" onclick="alert('ဖုန်းနံပါတ်: ${escapeHtml(m.phone)}')">📞 ရောင်းချသူနှင့် ဆက်သွယ်ရန် (${escapeHtml(m.phone)})</button>
+            <div class="muted">ရောင်းချသူ/ဒေသ: ${escapeHtml(m.seller || "-")}</div>
+            <p class="muted" style="margin: 4px 0 8px; white-space:pre-line;">${escapeHtml(m.stock || "-")}</p>
+            <button class="btn btn-primary btn-sm" style="width: 100%;" onclick="alert('ဖုန်းနံပါတ်: ${escapeHtml(m.phone || "-")}')">📞 ရောင်းချသူနှင့် ဆက်သွယ်ရန် (${escapeHtml(m.phone || "-")})</button>
           </div>
         </div>
-      `).join("");
+      `).join("") : '<p class="muted">ရောင်းချရန် ထုတ်ကုန်စာရင်း မရှိသေးပါ။</p>';
 
       document.getElementById("calendarListContainer").innerHTML = state.calendar.map(c => `
         <div class="card-box">

@@ -1019,6 +1019,21 @@
         <button class="btn btn-primary" style="width: 100%;" onclick="saveProfileInfo()">💾 အကောင့် Profile သိမ်းမယ်</button>
       </div>
 
+      <div class="card-box" style="border: 1px solid #edcf87; background: linear-gradient(135deg,#fff8e6,#ffffff);">
+        <div class="row-between">
+          <div>
+            <strong>🔄 မြန်မာ့ပျား App Update</strong>
+            <div class="muted" id="appUpdateStatus">လက်ရှိဗားရှင်း v4.5.0 — Update အသစ်ရှိ/မရှိ စစ်ဆေးနိုင်ပါသည်။</div>
+          </div>
+          <span class="badge badge-gold">OTA</span>
+        </div>
+        <div class="btn-grid" style="margin-top:10px;">
+          <button class="btn btn-outline" onclick="checkForAppUpdate(true)">🔍 Update စစ်မယ်</button>
+          <button class="btn btn-gold" id="appUpdateApplyButton" onclick="applyAppUpdate()" disabled>⬇️ Update လုပ်မယ်</button>
+        </div>
+        <div class="muted" style="margin-top:7px;">UI နှင့် Feature Update များကို ဒီနေရာမှ ရယူနိုင်မည်။ Android အခြေခံ System ပြောင်းလဲမှုများအတွက် APK အသစ် လိုအပ်နိုင်သည်။</div>
+      </div>
+
       <div class="card-box">
         <strong>🔔 အသိပေးချက် (Notification) ခလုတ်များ</strong>
         <div class="switch-row">
@@ -1691,8 +1706,8 @@
       if (sbClient) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "4.4.0";
-    const APP_BUILD = "2026.12.08-honey-ui";
+    const APP_VERSION = "4.5.0";
+    const APP_BUILD = "2026.12.08-one-tap-ota";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -1717,44 +1732,77 @@
       state.role = isSuperAdminUser(state.currentUser) ? "owner" : "member";
     }
 
+    const OTA_VERSION_URL = "https://raw.githubusercontent.com/nayhteta988-lab/Bee-Shwe/main/version.json";
+    const OTA_HTML_URL = "https://raw.githubusercontent.com/nayhteta988-lab/Bee-Shwe/main/index.html";
+
+    function setUpdateStatus(message) {
+      const el = document.getElementById("appUpdateStatus");
+      if (el) el.textContent = message;
+    }
+
     async function checkForAppUpdate(manual = false) {
+      const applyButton = document.getElementById("appUpdateApplyButton");
       try {
-        const res = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) {
-          if (manual) alert(`လက်ရှိ App Version: v${APP_VERSION} (${APP_BUILD}) ဖြစ်ပါသည်။`);
-          return;
-        }
+        setUpdateStatus("နောက်ဆုံးဗားရှင်းကို စစ်ဆေးနေပါသည်...");
+        const res = await fetch(OTA_VERSION_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("Version server unavailable");
         const info = await res.json();
+        if (!info || !/^\d+\.\d+\.\d+$/.test(String(info.version || ""))) {
+          throw new Error("Invalid version information");
+        }
+        const currentParts = APP_VERSION.split(".").map(Number);
+        const remoteParts = info.version.split(".").map(Number);
+        const newer = remoteParts.some((n, i) => n > (currentParts[i] || 0) && remoteParts.slice(0, i).every((v, j) => v === currentParts[j]));
         const banner = document.getElementById("otaUpdateBanner");
         const desc = document.getElementById("otaUpdateDesc");
-        if (info && info.version && info.version !== APP_VERSION) {
+        if (newer) {
           state.pendingUpdate = info;
+          if (applyButton) applyButton.disabled = false;
           if (banner) banner.classList.add("show");
-          if (desc) desc.textContent = `v${info.version} (${info.notes || "Update အသစ် ရှိပါသည်"}) — Data မပျက်ဘဲ Update ပြုလုပ်နိုင်သည်။`;
-          if (manual) alert(`Update အသစ် v${info.version} ရရှိပါပြီ။ "Update လုပ်မယ်" ကို နှိပ်ပါ။`);
-        } else if (manual) {
-          alert(`သင့် App သည် နောက်ဆုံးဗားရှင်း v${APP_VERSION} ဖြစ်ပါသည်။`);
+          if (desc) desc.textContent = "v" + info.version + " — " + (info.notes || "Update အသစ် ရှိပါသည်");
+          setUpdateStatus("Update အသစ် v" + info.version + " ရရှိပါပြီ။");
+          if (manual) alert("Update အသစ် v" + info.version + " ရရှိပါပြီ။ Update လုပ်နိုင်ပါသည်။");
+        } else {
+          state.pendingUpdate = null;
+          if (applyButton) applyButton.disabled = true;
+          if (banner) banner.classList.remove("show");
+          setUpdateStatus("နောက်ဆုံးဗားရှင်း v" + APP_VERSION + " ဖြစ်ပါသည်။");
+          if (manual) alert("သင့် App သည် နောက်ဆုံးဗားရှင်း v" + APP_VERSION + " ဖြစ်ပါသည်။");
         }
       } catch (e) {
-        if (manual) alert(`လက်ရှိ App Version: v${APP_VERSION} (${APP_BUILD})`);
+        setUpdateStatus("Update Server ကို မချိတ်ဆက်နိုင်ပါ။ အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ။");
+        if (manual) alert("Update စစ်ဆေး၍ မရပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။");
       }
     }
 
     async function applyAppUpdate() {
+      const bridge = window.AndroidUpdateBridge;
+      if (!bridge || typeof bridge.installWebUpdate !== "function") {
+        alert("ဒီ App Version မှာ တစ်ချက်နှိပ် Update စနစ် မပါသေးပါ။ OTA Update ပါဝင်သော APK အသစ်ကို တစ်ကြိမ်တပ်ဆင်ရန် လိုအပ်ပါသည်။");
+        return;
+      }
+      const button = document.getElementById("appUpdateApplyButton");
+      if (button) { button.disabled = true; button.textContent = "ဒေါင်းလုဒ်လုပ်နေသည်..."; }
       try {
-        // Preserve local user/app data before refreshing app shell
         localStorage.setItem(DB_KEY, JSON.stringify(state));
-        if ("caches" in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
+        const versionRes = await fetch(OTA_VERSION_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!versionRes.ok) throw new Error("Version fetch failed");
+        const info = await versionRes.json();
+        if (!info || !/^\d+\.\d+\.\d+$/.test(String(info.version || ""))) throw new Error("Invalid version");
+        const htmlRes = await fetch(OTA_HTML_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!htmlRes.ok) throw new Error("App package fetch failed");
+        const updatedHtml = await htmlRes.text();
+        if (updatedHtml.length < 10000 || !updatedHtml.includes('const APP_VERSION = "' + info.version + '";')) {
+          throw new Error("Downloaded app version does not match manifest");
         }
-        if ("serviceWorker" in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.update()));
-        }
-        window.location.reload(true);
-      } catch (e) {
+        const installed = bridge.installWebUpdate(updatedHtml, info.version);
+        if (!installed) throw new Error("App rejected update package");
+        setUpdateStatus("Update v" + info.version + " အောင်မြင်ပါသည်။ App ကို ပြန်ဖွင့်နေပါသည်...");
         window.location.reload();
+      } catch (e) {
+        setUpdateStatus("Update မအောင်မြင်ပါ။ မူလ App Data ကို မဖျက်ထားပါ။ ထပ်ကြိုးစားနိုင်ပါသည်။");
+        alert("Update မအောင်မြင်ပါ။ အင်တာနက်ပြန်စစ်ပြီး ထပ်ကြိုးစားပါ။");
+        if (button) { button.disabled = false; button.textContent = "⬇️ Update လုပ်မယ်"; }
       }
     }
 

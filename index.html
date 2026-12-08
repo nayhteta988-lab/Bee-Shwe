@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>မြန်မာ့ပျား - Google Live Data Platform</title>
+  <title>မြန်မာ့ပျား | ပျားလုပ်ငန်း Ecosystem</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --primary: #1b4d3e;
-      --primary-light: #2c7a61;
-      --accent: #2e7d32;
-      --gold: #b45309;
-      --gold-bg: #fef3c7;
+      --primary: #9a5b0a;
+      --primary-light: #c18420;
+      --accent: #5d783b;
+      --gold: #d99a16;
+      --gold-bg: #fff4d6;
       --danger: #dc2626;
       --danger-bg: #fee2e2;
-      --bg: #f3f6f4;
+      --bg: #fff9ed;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
+      --text: #332719;
+      --muted: #766b5a;
+      --border: #efe2c8;
     }
 
     * {
@@ -758,7 +758,11 @@
         </div>
       </div>
 
-      <div class="section-title">အဓိက ဝန်ဆောင်မှုများ (၆ ပိုင်း)</div>
+      <div class="card-box" style="background: linear-gradient(135deg, #fff4d6, #fffaf0); border-color: #edcf87;">
+        <div style="font-size: 1.08rem; font-weight: 800; color: #7a4b0b;">🐝 မြန်မာ့ပျား Ecosystem</div>
+        <div style="font-size: 0.88rem; line-height: 1.55; margin-top: 5px; color: #66502c;">ပျားမွေးမြူရေး၊ ပျားရည်ဈေးကွက်၊ ပညာမျှဝေမှုနှင့် ပျားလုပ်ငန်းချိတ်ဆက်မှု — တစ်နေရာတည်းမှာ။</div>
+      </div>
+      <div class="section-title">အဓိက ဝန်ဆောင်မှုများ</div>
       <div class="grid-2">
         <div class="service-card" onclick="switchTab('farming')">
           <div class="card-icon">🐝</div>
@@ -1150,34 +1154,14 @@
 
       <div class="card-box">
         <div class="row-between">
-          <strong>🗄️ Supabase Table SQL</strong>
-          <button class="btn btn-outline btn-sm" onclick="copySql()">📋 Copy SQL</button>
+          <strong>🛡️ Database လုံခြုံရေးမှတ်ချက်</strong>
+          <button class="btn btn-outline btn-sm" onclick="copySql()">📋 Copy မှတ်ချက်</button>
         </div>
-        <div id="sqlCodeBlock" class="sql-box" style="margin-top: 8px;">-- App data is publicly readable, but only Supabase admins may change it.
-alter table public.app_state enable row level security;
-
-drop policy if exists "allow_all_app_state" on public.app_state;
-drop policy if exists "app_state_public_read" on public.app_state;
-drop policy if exists "app_state_admin_insert" on public.app_state;
-drop policy if exists "app_state_admin_update" on public.app_state;
-drop policy if exists "app_state_admin_delete" on public.app_state;
-
-create policy "app_state_public_read"
-  on public.app_state for select to anon, authenticated
-  using (true);
-
-create policy "app_state_admin_insert"
-  on public.app_state for insert to authenticated
-  with check ((select public.is_admin()));
-
-create policy "app_state_admin_update"
-  on public.app_state for update to authenticated
-  using ((select public.is_admin()))
-  with check ((select public.is_admin()));
-
-create policy "app_state_admin_delete"
-  on public.app_state for delete to authenticated
-  using ((select public.is_admin()));</div>
+        <div id="sqlCodeBlock" class="sql-box" style="margin-top: 8px;">-- လုံခြုံရေးမှတ်ချက်
+-- app_state ကို anon/public ဖတ်ခွင့် မပေးပါနှင့်။
+-- လက်ရှိ Project တွင် app_state_authenticated_read policy ကို အသုံးပြုထားသည်။
+-- Database Policy ပြင်ဆင်မီ Supabase Dashboard > Database > Policies တွင် လက်ရှိအခြေအနေကို စစ်ဆေးပါ။
+-- ဤနေရာရှိစာသားသည် မှတ်ချက်သာဖြစ်ပြီး SQL ပြင်ဆင်ချက် မဟုတ်ပါ။</div>
       </div>
 
       <div class="card-box">
@@ -1196,17 +1180,21 @@ create policy "app_state_admin_delete"
       <span class="icon">🏠</span>
       <span>ပင်မ</span>
     </div>
-    <div class="nav-item" data-tab="farming" onclick="switchTab('farming')">
-      <span class="icon">🐝</span>
-      <span>မွေးမြူရေး</span>
-    </div>
     <div class="nav-item" data-tab="market" onclick="switchTab('market')">
       <span class="icon">🏪</span>
       <span>ဈေးကွက်</span>
     </div>
-    <div class="nav-item" data-tab="admin" onclick="switchTab('admin')">
-      <span class="icon">👑</span>
-      <span>Admin</span>
+    <div class="nav-item" data-tab="video" onclick="switchTab('video')">
+      <span class="icon">🎬</span>
+      <span>ဗီဒီယို</span>
+    </div>
+    <div class="nav-item" data-tab="community" onclick="switchTab('community')">
+      <span class="icon">👥</span>
+      <span>အသိုင်းအဝိုင်း</span>
+    </div>
+    <div class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+      <span class="icon">👤</span>
+      <span>အကောင့်</span>
     </div>
   </nav>
 
@@ -1342,24 +1330,9 @@ create policy "app_state_admin_delete"
       },
       announcement: "Google Search မှ ရယူထားသော ပျားမွေးမြူရေး လမ်းညွှန်များနှင့် မြန်မာ့ပန်းပြက္ခဒိန် အချက်အလက်များ ထည့်သွင်းထားပါသည်။",
       farmingGuides: structuredClone(googleBeeGuides),
-      prices: [
-        { id: 1, region: "စစ်ကိုင်း", type: "နှမ်းပျားရည်", price: "၁၅,၀၀၀ ကျပ် / ပိဿာ", change: "တည်ငြိမ်" },
-        { id: 2, region: "ရှမ်းပြည်နယ်", type: "နေကြာပျားရည်", price: "၁၈,၀၀၀ ကျပ် / ပိဿာ", change: "+၅၀၀ ကျပ်" },
-        { id: 3, region: "မကွေး", type: "ဇီးပျားရည်", price: "၁၆,၅၀၀ ကျပ် / ပိဿာ", change: "တည်ငြိမ်" },
-        { id: 4, region: "မန္တလေး", type: "သစ်တောပန်းမျိုးစုံပျားရည်", price: "၁၄,၀၀၀ ကျပ် / ပိဿာ", change: "တည်ငြိမ်" }
-      ],
+      prices: [],
       media: [],
-      market: [
-        {
-          id: 1,
-          title: "နှမ်းပျားရည်စစ်စစ် ရောင်းရန်ရှိသည်",
-          price: "၁၆,၀၀၀ ကျပ် / ပိဿာ",
-          phone: "09-123456789",
-          seller: "မုံရွာ ပျားထွက်ကုန်",
-          stock: "၄၅ ပိဿာ",
-          note: "အရည်အသွေး စစ်မှန်သော ပျားရည်စစ်စစ် ဖြစ်သည်။"
-        }
-      ],
+      market: [],
       calendar: structuredClone(googleFlowerCalendar),
       community: [
         {
@@ -1718,8 +1691,8 @@ create policy "app_state_admin_delete"
       if (sbClient) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "4.3.0";
-    const APP_BUILD = "2026.12.07";
+    const APP_VERSION = "4.4.0";
+    const APP_BUILD = "2026.12.08-honey-ui";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");

@@ -1891,7 +1891,26 @@
       }
       await pullFromSupabase(false, true);
       await loadVideosFromSupabase();
+      await loadCommunityFromSupabase();
       renderAll();
+    }
+
+    async function loadCommunityFromSupabase() {
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") { state.community = []; return; }
+      const userId = state.currentUser.id;
+      const { data: posts, error: postsError } = await sbClient.from("community_posts").select("id,author_id,author_name,post_type,body,status,created_at").order("created_at", { ascending: false }).limit(100);
+      if (postsError) throw postsError;
+      const ids = (posts || []).map(p => p.id); if (!ids.length) { state.community = []; return; }
+      const [{ data: comments, error: ce }, { data: reactions, error: re }] = await Promise.all([
+        sbClient.from("community_comments").select("id,post_id,author_id,author_name,body,status,created_at").in("post_id", ids).order("created_at", { ascending: true }),
+        sbClient.from("community_reactions").select("post_id,user_id,reaction").in("post_id", ids)
+      ]);
+      if (ce) throw ce; if (re) throw re;
+      state.community = (posts || []).map(p => {
+        const pc = (comments || []).filter(x => x.post_id === p.id);
+        const pr = (reactions || []).filter(x => x.post_id === p.id && x.reaction === "like");
+        return { id:p.id, authorId:p.author_id, author:p.author_name || "အသုံးပြုသူ", type:p.post_type || "ဆွေးနွေးချက်", text:p.body, time:p.created_at ? new Date(p.created_at).toLocaleString("my-MM") : "", status:p.status, likes:pr.length, likedByMe:pr.some(x => x.user_id === userId), comments:pc.map(x => ({ id:x.id, author:x.author_name || "အသုံးပြုသူ", text:x.body, time:x.created_at ? new Date(x.created_at).toLocaleString("my-MM") : "", authorId:x.author_id })) };
+      });
     }
 
     async function loadVideosFromSupabase() {
@@ -2141,35 +2160,47 @@
       }
     }
 
-        function toggleHeart(collectionName, id) {
-      const list = state[collectionName];
-      if (!Array.isArray(list)) return;
-      const item = list.find(x => String(x.id) === String(id));
-      if (!item) return;
-      item.likes = Number(item.likes || 0);
-      item.likedByMe = !item.likedByMe;
-      item.likes = item.likedByMe ? item.likes + 1 : Math.max(0, item.likes - 1);
-      saveState();
+        async function toggleHeart(collectionName, id) {
+      if (collectionName === "community" && sbClient) {
+        const userId = state.currentUser?.id;
+        if (!userId || userId === "guest") return alert("အသည်းပေးရန် Login ဝင်ပါ။");
+        const item = state.community.find(x => String(x.id) === String(id)); if (!item) return;
+        try {
+          if (item.likedByMe) {
+            const { error } = await sbClient.from("community_reactions").delete().eq("post_id", id).eq("user_id", userId).eq("reaction", "like");
+            if (error) throw error;
+          } else {
+            const { error } = await sbClient.from("community_reactions").insert({ post_id: id, user_id: userId, reaction: "like" });
+            if (error && error.code !== "23505") throw error;
+          }
+          await loadCommunityFromSupabase(); renderAll();
+        } catch (err) { alert("အသည်းပေးမရပါ: " + (err.message || "Unknown error")); }
+        return;
+      }
+      const list = state[collectionName]; if (!Array.isArray(list)) return;
+      const item = list.find(x => String(x.id) === String(id)); if (!item) return;
+      item.likes = Number(item.likes || 0); item.likedByMe = !item.likedByMe;
+      item.likes = item.likedByMe ? item.likes + 1 : Math.max(0, item.likes - 1); saveState();
     }
 
-    function addPostComment(collectionName, id, inputId) {
-      const inputEl = document.getElementById(inputId);
-      if (!inputEl) return;
-      const text = inputEl.value.trim();
-      if (!text) return;
-      const list = state[collectionName];
-      if (!Array.isArray(list)) return;
-      const item = list.find(x => String(x.id) === String(id));
-      if (!item) return;
+    async function addPostComment(collectionName, id, inputId) {
+      const inputEl = document.getElementById(inputId); if (!inputEl) return;
+      const text = inputEl.value.trim(); if (!text) return;
+      const list = state[collectionName]; if (!Array.isArray(list)) return;
+      const item = list.find(x => String(x.id) === String(id)); if (!item) return;
+      if (collectionName === "community" && sbClient) {
+        const userId = state.currentUser?.id;
+        if (!userId || userId === "guest") return alert("Comment ရေးရန် Login ဝင်ပါ။");
+        try {
+          const { error } = await sbClient.from("community_comments").insert({ post_id: id, author_id: userId, author_name: state.currentUser?.name || "အသုံးပြုသူ", body: text });
+          if (error) throw error;
+          inputEl.value = ""; await loadCommunityFromSupabase(); renderAll();
+        } catch (err) { alert("Comment ပို့မရပါ: " + (err.message || "Unknown error")); }
+        return;
+      }
       if (!Array.isArray(item.comments)) item.comments = [];
-      item.comments.push({
-        id: Date.now(),
-        author: state.currentUser?.name || "အသုံးပြုသူ",
-        text,
-        time: new Date().toLocaleTimeString("my-MM", { hour: "2-digit", minute: "2-digit" })
-      });
-      inputEl.value = "";
-      saveState();
+      item.comments.push({ id: Date.now(), author: state.currentUser?.name || "အသုံးပြုသူ", text, time: new Date().toLocaleTimeString("my-MM", { hour: "2-digit", minute: "2-digit" }) });
+      inputEl.value = ""; saveState();
     }
 
     function renderHeartAndCommentBox(collectionName, item, inputId) {
@@ -2276,21 +2307,28 @@
       saveState();
     }
 
-    function addCommunityPost() {
+    async function addCommunityPost() {
       const type = document.getElementById("commType").value;
-      const text = document.getElementById("commText").value.trim();
-      if (!text) return;
+      const body = document.getElementById("commText").value.trim(); if (!body) return;
+      const userId = state.currentUser?.id;
+      if (!sbClient || !userId || userId === "guest") return alert("Community ပို့စ်တင်ရန် အရင် Login ဝင်ပါ။");
       const author = state.currentUser?.name || "အသုံးပြုသူ";
-      state.community.unshift({ id: Date.now(), type, author, text, time: new Date().toLocaleDateString("my-MM"), likes: 0, likedByMe: false, comments: [] });
-      document.getElementById("commText").value = "";
-      pushNotif("အသိုင်းအဝိုင်း ပို့စ်သစ်", `${author}: ${text.slice(0, 40)}`, "community");
-      saveState();
+      try {
+        const { error } = await sbClient.from("community_posts").insert({ author_id:userId, author_name:author, post_type:type, body });
+        if (error) throw error;
+        document.getElementById("commText").value = ""; await loadCommunityFromSupabase();
+        pushNotif("အသိုင်းအဝိုင်း ပို့စ်သစ်", author + ": " + body.slice(0,40), "community"); renderAll();
+      } catch (err) { alert("ပို့စ်တင်မရပါ: " + (err.message || "Unknown error")); }
     }
 
-    function deleteCommunityPost(id) {
-      if (!canManage()) return alert("ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
-      state.community = state.community.filter(x => x.id !== id);
-      saveState();
+    async function deleteCommunityPost(id) {
+      const post = state.community.find(x => String(x.id) === String(id)); if (!post) return;
+      if (!canManage() && post.authorId !== state.currentUser?.id) return alert("ဤပို့စ်ကို ဖျက်ရန် ခွင့်ပြုချက် မရှိပါ။");
+      if (!sbClient) return alert("Database ချိတ်ဆက်မှု မရှိပါ။");
+      if (!confirm("ဒီပို့စ်ကို ဖျက်မှာ သေချာပါသလား?")) return;
+      const { error } = await sbClient.from("community_posts").delete().eq("id", id);
+      if (error) return alert("ပို့စ်ဖျက်မရပါ: " + error.message);
+      await loadCommunityFromSupabase(); renderAll();
     }
 
     function saveAnnouncement() {
@@ -2476,7 +2514,7 @@
             </div>
             <div style="display: flex; align-items: center; gap: 6px;">
               <span class="muted">${escapeHtml(post.time)}</span>
-              ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deleteCommunityPost(${post.id})">ဖျက်မယ်</button>` : ""}
+              ${(canManage() || post.authorId === state.currentUser?.id) ? `<button class="btn btn-danger btn-sm" onclick="deleteCommunityPost('\${post.id}')">ဖျက်မယ်</button>` : ""}
             </div>
           </div>
           <p style="margin: 8px 0 0; font-size: 0.9rem; line-height: 1.45;">${escapeHtml(post.text)}</p>

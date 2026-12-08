@@ -1747,7 +1747,7 @@
         const res = await fetch(OTA_VERSION_URL + "?t=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error("Version server unavailable");
         const info = await res.json();
-        if (!info || !/^\\d+\\.\\d+\\.\\d+$/.test(String(info.version || ""))) {
+        if (!info || !/^\d+\.\d+\.\d+$/.test(String(info.version || ""))) {
           throw new Error("Invalid version information");
         }
         const currentParts = APP_VERSION.split(".").map(Number);
@@ -1788,7 +1788,7 @@
         const versionRes = await fetch(OTA_VERSION_URL + "?t=" + Date.now(), { cache: "no-store" });
         if (!versionRes.ok) throw new Error("Version fetch failed");
         const info = await versionRes.json();
-        if (!info || !/^\\d+\\.\\d+\\.\\d+$/.test(String(info.version || ""))) throw new Error("Invalid version");
+        if (!info || !/^\d+\.\d+\.\d+$/.test(String(info.version || ""))) throw new Error("Invalid version");
         const htmlRes = await fetch(OTA_HTML_URL + "?t=" + Date.now(), { cache: "no-store" });
         if (!htmlRes.ok) throw new Error("App package fetch failed");
         const updatedHtml = await htmlRes.text();

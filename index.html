@@ -1892,20 +1892,30 @@ create policy "app_state_admin_delete"
         .order("created_at", { ascending: false });
       if (error) throw error;
       const legacyMedia = (state.media || []).filter(m => !m.status && typeof m.src === "string" && m.src.startsWith("data:"));
-      const cloudMedia = (data || []).map(v => ({
-        id: v.id,
-        title: v.title,
-        topic: v.description || "",
-        type: v.media_type || "video",
-        src: v.video_url,
-        storagePath: v.storage_path || "",
-        author: state.users.find(u => u.id === v.uploader_id)?.name || (v.uploader_id === state.currentUser.id ? state.currentUser.name : "အသုံးပြုသူ"),
-        date: v.created_at ? new Date(v.created_at).toLocaleDateString("my-MM") : "",
-        status: v.status,
-        uploaderId: v.uploader_id,
-        likes: 0,
-        likedByMe: false,
-        comments: []
+      const cloudMedia = await Promise.all((data || []).map(async v => {
+        let mediaUrl = v.video_url || "";
+        const objectPath = v.storage_path || "";
+        if (objectPath) {
+          const { data: signed, error: signedError } = await sbClient
+            .storage.from("bee-media").createSignedUrl(objectPath, 3600);
+          if (signedError) throw signedError;
+          mediaUrl = signed.signedUrl;
+        }
+        return {
+          id: v.id,
+          title: v.title,
+          topic: v.description || "",
+          type: v.media_type || "video",
+          src: mediaUrl,
+          storagePath: objectPath,
+          author: state.users.find(u => u.id === v.uploader_id)?.name || (v.uploader_id === state.currentUser.id ? state.currentUser.name : "အသုံးပြုသူ"),
+          date: v.created_at ? new Date(v.created_at).toLocaleDateString("my-MM") : "",
+          status: v.status,
+          uploaderId: v.uploader_id,
+          likes: 0,
+          likedByMe: false,
+          comments: []
+        };
       }));
       state.media = [...cloudMedia, ...legacyMedia];
     }
@@ -2005,14 +2015,6 @@ create policy "app_state_admin_delete"
       renderAll();
     }
 
-        function toggleUserActive(userId) {
-      if (!isOwner()) return alert("Owner Admin သာ Account ပိတ်/ဖွင့်နိုင်ပါသည်။");
-      const u = state.users.find(x => x.id === userId);
-      if (!u || u.role === "owner") return;
-      u.active = !u.active;
-      pushNotif("Account အခြေအနေ ပြောင်းလဲမှု", `${u.name} (${u.phone}) ကို ${u.active ? "ပြန်ဖွင့်" : "ပိတ်"} လိုက်ပါသည်။`, "community");
-      saveState();
-    }
 
     function setFarmingFilter(cat, btn) {
       farmingFilter = cat;
@@ -2101,12 +2103,11 @@ create policy "app_state_admin_delete"
           contentType: file.type
         });
         if (uploadError) throw uploadError;
-        const { data: publicData } = sbClient.storage.from("bee-media").getPublicUrl(objectPath);
         const { error: rowError } = await sbClient.from("videos").insert({
           uploader_id: authUserId,
           title,
           description: topic,
-          video_url: publicData.publicUrl,
+          video_url: objectPath,
           media_type: currentFileType,
           storage_path: objectPath,
           status: "pending"

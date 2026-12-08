@@ -104,18 +104,66 @@ jobs:
           import android.content.Intent;
           import android.net.Uri;
           import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
           import android.webkit.ValueCallback;
           import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
           import androidx.webkit.WebViewAssetLoader;
           import androidx.webkit.WebViewClientCompat;
+          import java.io.File;
+          import java.io.FileInputStream;
+          import java.io.FileOutputStream;
+          import java.io.InputStream;
+          import java.nio.charset.StandardCharsets;
 
           public class MainActivity extends Activity {
               private static final int FILE_CHOOSER_RESULT_CODE = 1001;
               private ValueCallback<Uri[]> filePathCallback;
+
+              private boolean isNewerVersion(String candidate, String current) {
+                  try {
+                      String[] a = candidate.split("\\.");
+                      String[] b = current.split("\\.");
+                      for (int i = 0; i < Math.max(a.length, b.length); i++) {
+                          int av = i < a.length ? Integer.parseInt(a[i]) : 0;
+                          int bv = i < b.length ? Integer.parseInt(b[i]) : 0;
+                          if (av > bv) return true;
+                          if (av < bv) return false;
+                      }
+                  } catch (Exception ignored) { }
+                  return false;
+              }
+
+              private class UpdateBridge {
+                  @JavascriptInterface
+                  public boolean installWebUpdate(String html, String version) {
+                      try {
+                          if (html == null || html.length() < 10000 || html.length() > 2000000) return false;
+                          if (!html.contains("<!DOCTYPE html") || !html.contains("const APP_VERSION = \"" + version + "\";")) return false;
+                          String current = getSharedPreferences("myanmar_bee_updates", MODE_PRIVATE)
+                              .getString("web_version", getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
+                          if (!isNewerVersion(version, current)) return false;
+                          File dir = new File(getFilesDir(), "ota");
+                          if (!dir.exists() && !dir.mkdirs()) return false;
+                          File temp = new File(dir, "index.html.tmp");
+                          File target = new File(dir, "index.html");
+                          try (FileOutputStream out = new FileOutputStream(temp)) {
+                              out.write(html.getBytes(StandardCharsets.UTF_8));
+                              out.flush();
+                              out.getFD().sync();
+                          }
+                          if (target.exists() && !target.delete()) { temp.delete(); return false; }
+                          if (!temp.renameTo(target)) { temp.delete(); return false; }
+                          getSharedPreferences("myanmar_bee_updates", MODE_PRIVATE)
+                              .edit().putString("web_version", version).apply();
+                          return true;
+                      } catch (Exception e) {
+                          return false;
+                      }
+                  }
+              }
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -128,16 +176,35 @@ jobs:
                   settings.setAllowFileAccess(false);
                   settings.setAllowContentAccess(true);
                   settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+
                   final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
-                      .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                      .addPathHandler("/assets/", path -> {
+                          if ("index.html".equals(path)) {
+                              File override = new File(new File(getFilesDir(), "ota"), "index.html");
+                              if (override.isFile()) {
+                                  try {
+                                      return new WebResourceResponse("text/html", "UTF-8", new FileInputStream(override));
+                                  } catch (Exception ignored) { }
+                              }
+                          }
+                          try {
+                              InputStream input = getAssets().open(path);
+                              String mime = path.endsWith(".json") ? "application/json" : "text/html";
+                              return new WebResourceResponse(mime, "UTF-8", input);
+                          } catch (Exception e) {
+                              return null;
+                          }
+                      })
                       .build();
+
+                  webView.addJavascriptInterface(new UpdateBridge(), "AndroidUpdateBridge");
                   webView.setWebViewClient(new WebViewClientCompat() {
                       @Override
-                      public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                      public WebResourceResponse shouldInterceptRequest(WebView view, android.webkit.WebResourceRequest request) {
                           return assetLoader.shouldInterceptRequest(request.getUrl());
                       }
                       @Override
-                      public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, String url) {
+                      public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
                           return assetLoader.shouldInterceptRequest(Uri.parse(url));
                       }
                   });

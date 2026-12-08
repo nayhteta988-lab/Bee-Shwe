@@ -1748,7 +1748,7 @@
         const rawInfo = bridge.getLatestVersion();
         if (!rawInfo) throw new Error("Version server unavailable");
         const info = JSON.parse(rawInfo);
-        if (!info || !/^\\d+\\.\\d+\\.\\d+$/.test(String(info.version || ""))) {
+        if (!info || !/^\d+\.\d+\.\d+$/.test(String(info.version || ""))) {
           throw new Error("Invalid version information");
         }
         const currentParts = APP_VERSION.split(".").map(Number);

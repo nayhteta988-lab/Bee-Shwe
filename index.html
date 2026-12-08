@@ -2514,7 +2514,7 @@
             </div>
             <div style="display: flex; align-items: center; gap: 6px;">
               <span class="muted">${escapeHtml(post.time)}</span>
-              ${(canManage() || post.authorId === state.currentUser?.id) ? `<button class="btn btn-danger btn-sm" onclick="deleteCommunityPost('\${post.id}')">ဖျက်မယ်</button>` : ""}
+              ${(canManage() || post.authorId === state.currentUser?.id) ? `<button class="btn btn-danger btn-sm" onclick="deleteCommunityPost('${post.id}')">ဖျက်မယ်</button>` : ""}
             </div>
           </div>
           <p style="margin: 8px 0 0; font-size: 0.9rem; line-height: 1.45;">${escapeHtml(post.text)}</p>

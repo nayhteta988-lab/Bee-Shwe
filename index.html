@@ -1732,9 +1732,6 @@
       state.role = isSuperAdminUser(state.currentUser) ? "owner" : "member";
     }
 
-    const OTA_VERSION_URL = "https://raw.githubusercontent.com/nayhteta988-lab/Bee-Shwe/main/version.json";
-    const OTA_HTML_URL = "https://raw.githubusercontent.com/nayhteta988-lab/Bee-Shwe/main/index.html";
-
     function setUpdateStatus(message) {
       const el = document.getElementById("appUpdateStatus");
       if (el) el.textContent = message;
@@ -1744,9 +1741,13 @@
       const applyButton = document.getElementById("appUpdateApplyButton");
       try {
         setUpdateStatus("နောက်ဆုံးဗားရှင်းကို စစ်ဆေးနေပါသည်...");
-        const res = await fetch(OTA_VERSION_URL + "?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("Version server unavailable");
-        const info = await res.json();
+        const bridge = window.AndroidUpdateBridge;
+        if (!bridge || typeof bridge.getLatestVersion !== "function") {
+          throw new Error("OTA system requires the updated Android app");
+        }
+        const rawInfo = bridge.getLatestVersion();
+        if (!rawInfo) throw new Error("Version server unavailable");
+        const info = JSON.parse(rawInfo);
         if (!info || !/^\d+\.\d+\.\d+$/.test(String(info.version || ""))) {
           throw new Error("Invalid version information");
         }
@@ -1771,13 +1772,13 @@
         }
       } catch (e) {
         setUpdateStatus("Update Server ကို မချိတ်ဆက်နိုင်ပါ။ အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ။");
-        if (manual) alert("Update စစ်ဆေး၍ မရပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။");
+        if (manual) alert("Update စစ်ဆေး၍ မရပါ။ OTA ပါဝင်သော App အသစ်ကို တစ်ကြိမ်တပ်ဆင်ရန် လိုအပ်နိုင်ပါသည်။");
       }
     }
 
     async function applyAppUpdate() {
       const bridge = window.AndroidUpdateBridge;
-      if (!bridge || typeof bridge.installWebUpdate !== "function") {
+      if (!bridge || typeof bridge.installLatestWebUpdate !== "function") {
         alert("ဒီ App Version မှာ တစ်ချက်နှိပ် Update စနစ် မပါသေးပါ။ OTA Update ပါဝင်သော APK အသစ်ကို တစ်ကြိမ်တပ်ဆင်ရန် လိုအပ်ပါသည်။");
         return;
       }
@@ -1785,19 +1786,9 @@
       if (button) { button.disabled = true; button.textContent = "ဒေါင်းလုဒ်လုပ်နေသည်..."; }
       try {
         localStorage.setItem(DB_KEY, JSON.stringify(state));
-        const versionRes = await fetch(OTA_VERSION_URL + "?t=" + Date.now(), { cache: "no-store" });
-        if (!versionRes.ok) throw new Error("Version fetch failed");
-        const info = await versionRes.json();
-        if (!info || !/^\d+\.\d+\.\d+$/.test(String(info.version || ""))) throw new Error("Invalid version");
-        const htmlRes = await fetch(OTA_HTML_URL + "?t=" + Date.now(), { cache: "no-store" });
-        if (!htmlRes.ok) throw new Error("App package fetch failed");
-        const updatedHtml = await htmlRes.text();
-        if (updatedHtml.length < 10000 || !updatedHtml.includes('const APP_VERSION = "' + info.version + '";')) {
-          throw new Error("Downloaded app version does not match manifest");
-        }
-        const installed = bridge.installWebUpdate(updatedHtml, info.version);
-        if (!installed) throw new Error("App rejected update package");
-        setUpdateStatus("Update v" + info.version + " အောင်မြင်ပါသည်။ App ကို ပြန်ဖွင့်နေပါသည်...");
+        const installed = bridge.installLatestWebUpdate();
+        if (!installed) throw new Error("Update unavailable, not newer, or invalid");
+        setUpdateStatus("Update အောင်မြင်ပါသည်။ App ကို ပြန်ဖွင့်နေပါသည်...");
         window.location.reload();
       } catch (e) {
         setUpdateStatus("Update မအောင်မြင်ပါ။ မူလ App Data ကို မဖျက်ထားပါ။ ထပ်ကြိုးစားနိုင်ပါသည်။");

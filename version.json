@@ -1,5 +1,5 @@
 {
-  "version": "4.9.0",
-  "build": "2026.12.08-flower-calendar-cloud",
-  "notes": "Flowering season calendar syncs with Supabase. Includes Community, honey price, marketplace, apiary and harvest cloud records."
+  "version": "5.0.0",
+  "build": "2026.12.08-owner-moderation",
+  "notes": "Adds Community post reporting, owner hide/restore moderation and an admin report review queue. Includes all prior ecosystem cloud features."
 }

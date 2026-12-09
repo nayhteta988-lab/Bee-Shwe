@@ -2240,7 +2240,7 @@
     async function toggleUserActive(userId) {
       if (!isOwner()) return alert("Owner Admin သာ Account ပိတ်/ဖွင့်နိုင်ပါသည်။");
       const u = state.users.find(x => x.id === userId);
-      if (!u || u.role === "owner") return;
+      if (!u || u.role === "owner" || u.id === state.currentUser?.id) return alert("မိမိ Owner အကောင့်ကို ဤနေရာမှ ပိတ်၍ မရပါ။");
       const nextActive = !u.active;
       const { error } = await sbClient.from("profiles").update({ account_status: nextActive ? "active" : "suspended" }).eq("id", userId);
       if (error) return alert("Account အခြေအနေ ပြောင်းမရပါ: " + error.message);

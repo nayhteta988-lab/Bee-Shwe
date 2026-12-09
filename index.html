@@ -2521,6 +2521,31 @@
       } catch (err) { alert("ဈေးကွက်စာရင်းတင်မရပါ: " + (err.message || "Unknown error")); }
     }
 
+    async function updateMarketStatus(id, status) {
+      const item=state.market.find(x=>String(x.id)===String(id));
+      if(!item || (!canManage() && item.ownerId!==state.currentUser?.id)) return alert('ဤစာရင်းကို ပြင်ဆင်ရန် ခွင့်ပြုချက် မရှိပါ။');
+      if(!['active','sold'].includes(status)) return;
+      if(!confirm(status==='sold'?'ဒီပစ္စည်းကို ရောင်းပြီးဟု သတ်မှတ်မလား?':'ဒီပစ္စည်းကို ပြန်လည်ရောင်းချမလား?')) return;
+      const {error}=await sbClient.from('marketplace').update({status}).eq('id',id);
+      if(error) return alert('အခြေအနေပြောင်းမရပါ: '+error.message);
+      await loadMarketDataFromSupabase(); renderAll();
+    }
+
+    async function editMarketItem(id) {
+      const item=state.market.find(x=>String(x.id)===String(id));
+      if(!item || (!canManage() && item.ownerId!==state.currentUser?.id)) return alert('ပြင်ဆင်ခွင့် မရှိပါ။');
+      const title=prompt('ထုတ်ကုန်အမည်',item.title); if(title===null) return;
+      const rawPrice=prompt('ဈေးနှုန်း (ကျပ်)',String(item.price||'').replace(/[^0-9.]/g,'')); if(rawPrice===null) return;
+      const price=Number(normalizeDigits(rawPrice).replaceAll(',',''));
+      const location=prompt('ရောင်းချသူအမည် / ဒေသ',item.seller||''); if(location===null) return;
+      const phone=prompt('ဆက်သွယ်ရန် ဖုန်းနံပါတ်',item.phone||''); if(phone===null) return;
+      const description=prompt('ပမာဏနှင့် အသေးစိတ်',item.stock||''); if(description===null) return;
+      if(!title.trim() || !Number.isFinite(price) || price<0) return alert('ထုတ်ကုန်အမည်နှင့် ဈေးနှုန်း မှန်ကန်စွာထည့်ပါ။');
+      const {error}=await sbClient.from('marketplace').update({title:title.trim(),price,location:location.trim()||null,contact_phone:phone.trim()||null,description:description.trim()||null}).eq('id',id);
+      if(error) return alert('ပြင်ဆင်မရပါ: '+error.message);
+      await loadMarketDataFromSupabase(); renderAll();
+    }
+
     async function deleteMarketItem(id) {
       const item = state.market.find(x => String(x.id) === String(id));
       if (!item) return;

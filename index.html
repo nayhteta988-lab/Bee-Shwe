@@ -1113,8 +1113,9 @@
     <div id="page-notifications" class="page">
       <div class="section-title">
         <span>🔔 အသိပေးချက်များ</span>
-        <button class="btn btn-outline btn-sm" onclick="clearNotifications()">ရှင်းလင်းမယ်</button>
+        <button class="btn btn-outline btn-sm" onclick="refreshCloudAnnouncements()">ပြန်စစ်မယ်</button>
       </div>
+      <div class="muted" style="margin-bottom:8px;">Cloud ကြေညာချက်များကို သင့်အကောင့်နှင့် ချိတ်ဆက်ပြီး ဖတ်ပြီး/မဖတ်ရသေး အခြေအနေကို သိမ်းဆည်းပေးသည်။</div>
       <div id="notificationListContainer"></div>
     </div>
 
@@ -1163,7 +1164,8 @@
       </div>
 
       <div class="card-box">
-        <strong>👥 အသုံးပြုသူ စာရင်း (Account ပိတ်ခြင်း / ပြန်ဖွင့်ခြင်း)</strong>
+        <div class="row-between"><strong>👥 အသုံးပြုသူ စာရင်း (Account ပိတ်ခြင်း / ပြန်ဖွင့်ခြင်း)</strong><button class="btn btn-outline btn-sm" onclick="refreshAdminUsers()">ပြန်စစ်မယ်</button></div>
+        <div class="muted">Account ပိတ်/ပြန်ဖွင့်ခြင်းကို Owner Admin သာ လုပ်နိုင်သည်။</div>
         <div id="adminUsersContainer" style="margin-top: 8px;"></div>
       </div>
       <div class="card-box">
@@ -1388,7 +1390,7 @@
         notifCommunity: true,
         sortPriceDesc: true
       },
-      announcement: "Google Search မှ ရယူထားသော ပျားမွေးမြူရေး လမ်းညွှန်များနှင့် မြန်မာ့ပန်းပြက္ခဒိန် အချက်အလက်များ ထည့်သွင်းထားပါသည်။",
+      announcement: "",
       farmingGuides: structuredClone(googleBeeGuides),
       prices: [],
       media: [],
@@ -1409,9 +1411,9 @@
           comments: []
         }
       ],
-      notifications: [
-        { id: 1, title: "Google Live Data ထည့်သွင်းခြင်း", body: "ပျားမွေးမြူရေး လမ်းညွှန် (၄) ခုနှင့် ပန်းပြက္ခဒိန် (၄) ခု ထည့်သွင်းပြီးပါပြီ။", time: "ယနေ့" }
-      ]
+      notifications: [],
+      cloudAnnouncements: [],
+      readAnnouncementIds: []
     };
 
     const initialSbConfig = {
@@ -1754,8 +1756,8 @@
       if (sbClient) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.1.0";
-    const APP_BUILD = "2026.12.08-one-tap-ota";
+    const APP_VERSION = "5.2.0";
+    const APP_BUILD = "2026.12.09-cloud-notifications-account";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -1861,9 +1863,11 @@
       renderAll();
     }
 
-    function openAnnouncementModal() {
-      document.getElementById("announcementFullText").textContent = state.announcement || "";
+    function openAnnouncementModal(id) {
+      const item = (state.cloudAnnouncements || []).find(a => String(a.id) === String(id));
+      document.getElementById("announcementFullText").textContent = item ? (item.title + "\n\n" + item.body) : (state.announcement || "");
       document.getElementById("announcementModal").classList.add("open");
+      if (item) markAnnouncementRead(item.id);
     }
 
     function closeAnnouncementModal() {
@@ -1944,6 +1948,7 @@
       await loadBeekeepingDataFromSupabase();
       await loadFlowersFromSupabase();
       if (isOwner()) await loadReportsFromSupabase();
+      await loadCloudAnnouncements();
       renderAll();
     }
 
@@ -2220,6 +2225,18 @@
       alert("Profile သိမ်းဆည်းပြီးပါပြီ။");
     }
 
+    async function refreshAdminUsers() {
+      if (!sbClient || !isOwner()) return alert("Owner Admin သာ Account စာရင်းကို စစ်ဆေးနိုင်ပါသည်။");
+      const { data, error } = await sbClient.from("profiles").select("id,phone,email,display_name,location,role,account_status").order("created_at", { ascending:false });
+      if (error) return alert("Account စာရင်း ပြန်စစ်မရပါ: " + error.message);
+      state.users = (data || []).map(p => ({
+        id:p.id, name:p.display_name || p.email || p.phone || "အသုံးပြုသူ",
+        phone:p.phone || p.email || "-", email:p.email || "", region:p.location || "",
+        role:p.role === "super_admin" ? "owner" : p.role, active:p.account_status === "active"
+      }));
+      renderAll();
+    }
+
     async function toggleUserActive(userId) {
       if (!isOwner()) return alert("Owner Admin သာ Account ပိတ်/ဖွင့်နိုင်ပါသည်။");
       const u = state.users.find(x => x.id === userId);
@@ -2227,9 +2244,8 @@
       const nextActive = !u.active;
       const { error } = await sbClient.from("profiles").update({ account_status: nextActive ? "active" : "suspended" }).eq("id", userId);
       if (error) return alert("Account အခြေအနေ ပြောင်းမရပါ: " + error.message);
-      u.active = nextActive;
-      pushNotif("Account အခြေအနေ ပြောင်းလဲမှု", `${u.name} (${u.phone}) ကို ${u.active ? "ပြန်ဖွင့်" : "ပိတ်"} လိုက်ပါသည်။`, "community");
-      renderAll();
+      await refreshAdminUsers();
+      alert(u.name + " အကောင့်ကို " + (nextActive ? "ပြန်ဖွင့်" : "ပိတ်") + " ပြီးပါပြီ။");
     }
 
 
@@ -2535,20 +2551,56 @@
       await loadCommunityFromSupabase(); renderAll();
     }
 
-    function saveAnnouncement() {
-      if (!canManage()) return alert("Admin သာ ကြေညာချက် တင်နိုင်ပါသည်။");
+    async function saveAnnouncement() {
+      if (!canManage() || !sbClient) return alert("Cloud ကြေညာချက်တင်ရန် Owner Admin Login နှင့် Supabase ချိတ်ဆက်မှု လိုအပ်ပါသည်။");
       const txt = document.getElementById("adminAnnouncementInput").value.trim();
-      if (!txt) return;
-      state.announcement = txt;
+      if (!txt) return alert("ကြေညာချက်စာသား ထည့်ပါ။");
+      const title = prompt("ကြေညာချက် ခေါင်းစဉ် ထည့်ပါ။", "မြန်မာ့ပျား အသိပေးချက်");
+      if (!title || !title.trim()) return;
+      const { error } = await sbClient.from("announcements").insert({title:title.trim().slice(0,180),body:txt,status:"published",created_by:state.currentUser.id});
+      if (error) return alert("Cloud ကြေညာချက် မတင်နိုင်ပါ: " + error.message);
       document.getElementById("adminAnnouncementInput").value = "";
-      pushNotif("ကြေညာချက်အသစ်", txt, "community");
-      saveState();
+      await loadCloudAnnouncements(); renderAll();
+      alert("ကြေညာချက်ကို Cloud သို့ တင်ပြီးပါပြီ။");
     }
 
-    function clearAnnouncement() {
-      if (!canManage()) return;
-      state.announcement = "";
-      saveState();
+    async function clearAnnouncement() {
+      if (!canManage() || !sbClient || !confirm("ထုတ်ပြန်ထားသော ကြေညာချက်အားလုံးကို Archive လုပ်မလား?")) return;
+      const { error } = await sbClient.from("announcements").update({status:"archived"}).eq("status","published");
+      if (error) return alert("ကြေညာချက် Archive မလုပ်နိုင်ပါ: " + error.message);
+      await loadCloudAnnouncements(); renderAll();
+    }
+
+    async function deleteCloudAnnouncement(id) {
+      if (!canManage() || !sbClient || !confirm("ဤကြေညာချက်ကို အပြီးဖျက်မလား?")) return;
+      const { error } = await sbClient.from("announcements").delete().eq("id",id);
+      if (error) return alert("ဖျက်မရပါ: " + error.message);
+      await loadCloudAnnouncements(); renderAll();
+    }
+
+    async function loadCloudAnnouncements() {
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id==="guest") {
+        state.cloudAnnouncements=[]; state.readAnnouncementIds=[]; return;
+      }
+      const {data,error}=await sbClient.from("announcements").select("id,title,body,status,created_at,expires_at,created_by").eq("status","published").order("created_at",{ascending:false}).limit(100);
+      if (error) throw error;
+      state.cloudAnnouncements=data||[];
+      const {data:reads,error:readError}=await sbClient.from("announcement_reads").select("announcement_id").eq("user_id",state.currentUser.id);
+      if (readError) throw readError;
+      state.readAnnouncementIds=(reads||[]).map(x=>x.announcement_id);
+    }
+
+    async function refreshCloudAnnouncements() {
+      try { await loadCloudAnnouncements(); renderAll(); }
+      catch(e) { alert("Cloud အသိပေးချက်များ ပြန်စစ်မရပါ: "+e.message); }
+    }
+
+    async function markAnnouncementRead(id) {
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id==="guest" || (state.readAnnouncementIds||[]).includes(id)) return;
+      const {error}=await sbClient.from("announcement_reads").insert({announcement_id:id,user_id:state.currentUser.id});
+      if (error && error.code!=="23505") return;
+      state.readAnnouncementIds=[...(state.readAnnouncementIds||[]),id];
+      renderAll();
     }
 
     function clearNotifications() {
@@ -2616,13 +2668,15 @@
       const sortToggle = document.getElementById("sortPriceDescToggle"); if (sortToggle) sortToggle.checked = s.sortPriceDesc !== false;
       document.getElementById("priceSortBadge").textContent = (s.sortPriceDesc !== false) ? "အများ → အနည်း အစဉ်လိုက်" : "အနည်း → အများ အစဉ်လိုက်";
 
-      document.getElementById("notifBadgeCount").textContent = state.notifications.length;
+      const unreadCloudCount=(state.cloudAnnouncements||[]).filter(a=>!(state.readAnnouncementIds||[]).includes(a.id)).length;
+      document.getElementById("notifBadgeCount").textContent = state.notifications.length + unreadCloudCount;
 
       const annBox = document.getElementById("announcementBox");
-      if (state.announcement && state.announcement.trim()) {
+      const latestAnnouncement=(state.cloudAnnouncements||[])[0];
+      if (latestAnnouncement) {
         annBox.style.display = "flex";
-        document.getElementById("announcementText").textContent = state.announcement;
-        document.getElementById("announcementFullText").textContent = state.announcement;
+        document.getElementById("announcementText").textContent = latestAnnouncement.title + " — " + latestAnnouncement.body;
+        annBox.onclick = () => openAnnouncementModal(latestAnnouncement.id);
       } else {
         annBox.style.display = "none";
       }
@@ -2744,19 +2798,17 @@
         <button class="btn btn-danger btn-sm" onclick="deleteHarvest('${h.id}')">ဖျက်မယ်</button></div>`).join("") : '<p class="muted">ပျားရည်ထွက်ရှိမှု မှတ်တမ်း မရှိသေးပါ။</p>';
 
       const notifEl = document.getElementById("notificationListContainer");
-      if (!state.notifications.length) {
-        notifEl.innerHTML = '<p class="muted">အသိပေးချက် မရှိသေးပါ။</p>';
-      } else {
-        notifEl.innerHTML = state.notifications.map(n => `
-          <div class="card-box">
-            <div class="row-between">
-              <strong>${escapeHtml(n.title)}</strong>
-              <span class="muted">${escapeHtml(n.time)}</span>
-            </div>
-            <p class="muted" style="margin: 6px 0 0; color: var(--text);">${escapeHtml(n.body)}</p>
-          </div>
-        `).join("");
-      }
+      const cloudItems=(state.cloudAnnouncements||[]).map(a=>{
+        const read=(state.readAnnouncementIds||[]).includes(a.id);
+        return `<div class="card-box" onclick="openAnnouncementModal('${a.id}')" style="cursor:pointer;">
+          <div class="row-between"><strong>${escapeHtml(a.title)}</strong><span class="badge">${read?"ဖတ်ပြီး":"အသစ်"}</span></div>
+          <p class="muted" style="margin:6px 0 0;color:var(--text);">${escapeHtml(a.body)}</p>
+          <div class="muted" style="margin-top:6px;">${escapeHtml(a.created_at?new Date(a.created_at).toLocaleString("my-MM"):"")}</div>
+          ${isOwner()?'<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteCloudAnnouncement(\''+a.id+'\')">ဖျက်မယ်</button>':""}
+        </div>`;
+      });
+      const localItems=(state.notifications||[]).map(n=>`<div class="card-box"><strong>${escapeHtml(n.title)}</strong><div class="muted">${escapeHtml(n.time||"")}</div><p class="muted">${escapeHtml(n.body)}</p></div>`);
+      notifEl.innerHTML=cloudItems.concat(localItems).join("") || '<p class="muted">အသိပေးချက် မရှိသေးပါ။ Login ဝင်ပြီး Cloud ကြေညာချက်များကို ရယူနိုင်ပါသည်။</p>';
 
       document.getElementById("adminUsersContainer").innerHTML = state.users.map(user => `
         <div class="price-item">

@@ -1,5 +1,5 @@
 {
-  "version": "5.1.0",
-  "build": "2026.12.08-content-reporting",
-  "notes": "Adds reporting for videos and marketplace listings. Includes owner moderation and report review, Community, market prices, apiary, harvest and flower calendar cloud features."
+  "version": "5.2.0",
+  "build": "2026.12.09-cloud-notifications-account",
+  "notes": "Adds Supabase-backed owner announcements with per-user read status, announcement moderation, and refreshed owner account controls."
 }

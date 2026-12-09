@@ -1,5 +1,5 @@
 {
-  "version": "5.3.1",
-  "build": "2026.12.09-market-price-trend",
-  "notes": "Adds honey price history trend chart, fixes Myanmar numeral price entry, and aligns app version markers."
+  "version": "5.4.0",
+  "build": "2026.12.09-hive-inspection-records",
+  "notes": "Adds cloud-synced apiary hive inspection records for colony strength, queen status, brood and food frames, pest observations, and actions."
 }

@@ -857,6 +857,7 @@
         <button class="btn btn-primary" style="width:100%;" onclick="addHarvest()">ထွက်ရှိမှု မှတ်တမ်းသိမ်းမယ်</button>
       </div>
       <div id="harvestListContainer"></div>
+      <div class="card-box"><strong>🐝 ပျားအုံစစ်ဆေးမှတ်တမ်း</strong><select id="inspectionApiary" class="form-select"><option value="">ပျားခြံရွေးပါ</option></select><input id="inspectionDate" type="date" class="form-input"><select id="inspectionStrength" class="form-select"><option>အားကောင်း</option><option selected>အလယ်အလတ်</option><option>အားနည်း</option></select><select id="inspectionQueen" class="form-select"><option>တွေ့ရှိ</option><option>မတွေ့ရှိ</option><option>ဥချနေ</option><option>ဥမတွေ့</option></select><input id="inspectionBrood" type="number" min="0" class="form-input" placeholder="သားလောင်းဘောင်"><input id="inspectionFood" type="number" min="0" class="form-input" placeholder="အစာဘောင်"><input id="inspectionPest" class="form-input" placeholder="ပိုးမွှား/ရောဂါ"><textarea id="inspectionAction" class="form-textarea" placeholder="ဆောင်ရွက်ချက်"></textarea><textarea id="inspectionNotes" class="form-textarea" placeholder="မှတ်ချက်"></textarea><button class="btn btn-primary" onclick="addHiveInspection()">မှတ်တမ်းသိမ်းမယ်</button></div><div id="hiveInspectionListContainer"></div>
     </div>
 
     <!-- 1. BEE FARMING + CALENDAR COMBINED -->
@@ -1405,6 +1406,7 @@
       market: [],
       apiaries: [],
       harvests: [],
+      hiveInspections: [],
       reports: [],
       calendar: structuredClone(googleFlowerCalendar),
       community: [
@@ -1764,8 +1766,8 @@
       if (sbClient) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.3.1";
-    const APP_BUILD = "2026.12.09-market-price-trend";
+    const APP_VERSION = "5.4.0";
+    const APP_BUILD = "2026.12.09-hive-inspection-records";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -2051,14 +2053,16 @@
     }
 
     async function loadBeekeepingDataFromSupabase() {
-      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") { state.apiaries=[]; state.harvests=[]; return; }
-      const [{data: apiaries,error:ae},{data:harvests,error:he}] = await Promise.all([
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") { state.apiaries=[]; state.harvests=[]; state.hiveInspections=[]; return; }
+      const [{data: apiaries,error:ae},{data:harvests,error:he},{data:inspections,error:ie}] = await Promise.all([
         sbClient.from("apiaries").select("id,owner_id,apiary_name,bee_type,hive_count,location,notes,created_at").order("created_at",{ascending:false}),
-        sbClient.from("honey_harvests").select("id,owner_id,honey_type,quantity,unit,harvest_date,location,notes,created_at").order("harvest_date",{ascending:false})
+        sbClient.from("honey_harvests").select("id,owner_id,honey_type,quantity,unit,harvest_date,location,notes,created_at").order("harvest_date",{ascending:false}),
+        sbClient.from("hive_inspections").select("id,owner_id,apiary_id,inspected_on,colony_strength,queen_status,brood_frames,food_frames,pest_disease,action_taken,notes,created_at").order("inspected_on",{ascending:false})
       ]);
-      if(ae) throw ae; if(he) throw he;
+      if(ae) throw ae; if(he) throw he; if(ie) throw ie;
       state.apiaries=(apiaries||[]).map(x=>({...x}));
       state.harvests=(harvests||[]).map(x=>({...x}));
+      state.hiveInspections=(inspections||[]).map(x=>({...x}));
     }
 
     async function addApiary() {
@@ -2095,6 +2099,19 @@
       const {error}=await sbClient.from("honey_harvests").insert({owner_id:state.currentUser.id,honey_type:honeyType,quantity,unit:"liter",harvest_date:date||undefined,location:location||null,notes:notes||null});
       if(error) return alert("မှတ်တမ်းသိမ်းမရပါ: "+error.message);
       ["harvestType","harvestQuantity","harvestDate","harvestLocation","harvestNotes"].forEach(id=>document.getElementById(id).value="");
+      await loadBeekeepingDataFromSupabase(); renderAll();
+    }
+
+    async function addHiveInspection() {
+      const apiaryId=document.getElementById("inspectionApiary").value;
+      const brood=Number(document.getElementById("inspectionBrood").value||0);
+      const food=Number(document.getElementById("inspectionFood").value||0);
+      if(!apiaryId) return alert("ပျားခြံရွေးပါ။");
+      if(!Number.isInteger(brood)||brood<0||!Number.isInteger(food)||food<0) return alert("ဘောင်အရေအတွက် မှန်ကန်စွာထည့်ပါ။");
+      if(!sbClient || !state.currentUser?.id || state.currentUser.id==="guest") return alert("Login ဝင်ပါ။");
+      const p={owner_id:state.currentUser.id,apiary_id:apiaryId,inspected_on:document.getElementById("inspectionDate").value||undefined,colony_strength:document.getElementById("inspectionStrength").value,queen_status:document.getElementById("inspectionQueen").value,brood_frames:brood,food_frames:food,pest_disease:document.getElementById("inspectionPest").value.trim()||null,action_taken:document.getElementById("inspectionAction").value.trim()||null,notes:document.getElementById("inspectionNotes").value.trim()||null};
+      const {error}=await sbClient.from("hive_inspections").insert(p);
+      if(error) return alert("သိမ်းမရပါ: "+error.message);
       await loadBeekeepingDataFromSupabase(); renderAll();
     }
 
@@ -2835,6 +2852,10 @@
         <div class="card-box"><div class="row-between"><strong>${escapeHtml(a.apiary_name)}</strong><button class="btn btn-danger btn-sm" onclick="deleteApiary('${a.id}')">ဖျက်မယ်</button></div>
         <div class="muted">ပျားအမျိုးအစား: ${escapeHtml(a.bee_type||"-")} • ပျားအုံ: ${Number(a.hive_count||0)} အုံ</div>
         <div class="muted">တည်နေရာ: ${escapeHtml(a.location||"-")}</div><p class="muted" style="white-space:pre-line;">${escapeHtml(a.notes||"")}</p></div>`).join("") : '<p class="muted">ပျားခြံစာရင်း မရှိသေးပါ။</p>';
+      const sel=document.getElementById("inspectionApiary");
+      if(sel) sel.innerHTML='<option value="">ပျားခြံရွေးပါ</option>'+(state.apiaries||[]).map(a=>'<option value="'+a.id+'">'+escapeHtml(a.apiary_name)+'</option>').join("");
+      const il=document.getElementById("hiveInspectionListContainer");
+      if(il) il.innerHTML=(state.hiveInspections||[]).map(x=>{const a=(state.apiaries||[]).find(y=>y.id===x.apiary_id);return '<div class="card-box"><strong>'+escapeHtml(a?.apiary_name||"ပျားခြံ")+'</strong><div class="muted">'+escapeHtml(x.inspected_on||"")+' | အင်အား '+escapeHtml(x.colony_strength||"-")+' | ဘုရင်မ '+escapeHtml(x.queen_status||"-")+'</div><div class="muted">သားလောင်းဘောင် '+Number(x.brood_frames||0)+' | အစာဘောင် '+Number(x.food_frames||0)+'</div><div class="muted">'+escapeHtml(x.pest_disease||"")+' '+escapeHtml(x.action_taken||"")+' '+escapeHtml(x.notes||"")+'</div></div>';}).join("")||'<p class="muted">စစ်ဆေးမှတ်တမ်း မရှိသေးပါ။</p>';
       const harvestEl=document.getElementById("harvestListContainer");
       if(harvestEl) harvestEl.innerHTML=(state.harvests||[]).length ? state.harvests.map(h=>`
         <div class="price-item"><div><strong>${escapeHtml(h.honey_type||"ပျားရည်")}</strong>

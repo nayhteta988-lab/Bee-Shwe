@@ -1,5 +1,5 @@
 {
-  "version": "5.4.0",
-  "build": "2026.12.09-hive-inspection-records",
-  "notes": "Adds cloud-synced apiary hive inspection records for colony strength, queen status, brood and food frames, pest observations, and actions."
+  "version": "5.5.0",
+  "build": "2026.12.09-marketplace-lifecycle",
+  "notes": "Adds marketplace listing editing, seller sold/active status controls, and owner visibility of inactive listings."
 }

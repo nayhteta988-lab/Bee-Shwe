@@ -2033,7 +2033,7 @@
       }
       const [{ data: prices, error: priceError }, { data: listings, error: marketError }] = await Promise.all([
         sbClient.from("honey_prices").select("id,honey_type,price,unit,region,source,recorded_at").order("recorded_at", { ascending: false }).limit(100),
-        sbClient.from("marketplace").select("id,owner_id,title,description,price,unit,location,contact_phone,status,created_at").eq("status", "active").order("created_at", { ascending: false }).limit(100)
+        sbClient.from("marketplace").select("id,owner_id,title,description,price,unit,location,contact_phone,status,image_url,created_at").order("created_at", { ascending: false }).limit(100)
       ]);
       if (priceError) throw priceError;
       if (marketError) throw marketError;
@@ -2047,7 +2047,7 @@
         id:m.id, ownerId:m.owner_id, title:m.title,
         price:Number(m.price || 0).toLocaleString("en-US") + " ကျပ်" + (m.unit ? " / " + m.unit : ""),
         phone:m.contact_phone || "-", seller:m.location || "ရောင်းချသူ",
-        stock:m.description || "", note:"",
+        stock:m.description || "", note:"", status:m.status || "active", imageUrl:m.image_url || "",
         createdAt:m.created_at || ""
       }));
     }

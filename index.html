@@ -2828,7 +2828,7 @@
           <div class="feed-body">
             <div class="row-between">
               <div style="font-weight: 700;">${escapeHtml(m.title)}</div>
-              ${(canManage() || m.ownerId === state.currentUser?.id) ? `<button class="btn btn-danger btn-sm" onclick="deleteMarketItem('${m.id}')">ဖျက်မယ်</button>` : ""}
+              ${(canManage() || m.ownerId === state.currentUser?.id) ? '<button class="btn btn-outline btn-sm" onclick="editMarketItem(this.dataset.id)" data-id="'+m.id+'">ပြင်မယ်</button> <button class="btn btn-outline btn-sm" onclick="updateMarketStatus(this.dataset.id,this.dataset.status)" data-id="'+m.id+'" data-status="'+(m.status==='sold'?'active':'sold')+'">'+(m.status==='sold'?'ပြန်ရောင်းမယ်':'ရောင်းပြီး')+'</button> <button class="btn btn-danger btn-sm" onclick="deleteMarketItem(this.dataset.id)" data-id="'+m.id+'">ဖျက်မယ်</button>' : ''}
             </div>
             <div class="price-val" style="margin: 4px 0;">${escapeHtml(m.price)}</div>
             <div class="muted">ရောင်းချသူ/ဒေသ: ${escapeHtml(m.seller || "-")}</div>

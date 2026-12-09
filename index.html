@@ -2289,7 +2289,7 @@
       if (!canManage()) return alert("ဈေးနှုန်းတင်ရန် Admin ခွင့်ပြုချက် လိုအပ်ပါသည်။");
       const region = document.getElementById("priceRegion").value.trim();
       const type = document.getElementById("priceType").value.trim();
-      const rawPrice = document.getElementById("priceAmount").value.trim().replaceAll(",", "");
+      const rawPrice = normalizeDigits(document.getElementById("priceAmount").value.trim()).replaceAll(",", "");
       const amount = Number(rawPrice);
       if (!region || !type || !rawPrice || !Number.isFinite(amount) || amount <= 0) return alert("ဒေသ၊ ပျားရည်အမျိုးအစားနှင့် မှန်ကန်သော ဈေးနှုန်း ထည့်ပါ။");
       if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") return alert("ဈေးနှုန်းတင်ရန် Login ဝင်ပါ။");
@@ -2483,7 +2483,7 @@
 
     async function addMarketItem() {
       const title = document.getElementById("marketTitle").value.trim();
-      const rawPrice = document.getElementById("marketPrice").value.trim().replaceAll(",", "");
+      const rawPrice = normalizeDigits(document.getElementById("marketPrice").value.trim()).replaceAll(",", "");
       const amount = Number(rawPrice);
       const phone = document.getElementById("marketPhone").value.trim();
       const location = document.getElementById("marketSeller").value.trim() || state.currentUser?.region || "မြန်မာနိုင်ငံ";

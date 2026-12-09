@@ -1,5 +1,5 @@
 {
-  "version": "5.3.0",
-  "build": "2026.12.09-notification-auto-refresh",
-  "notes": "Refreshes cloud announcements automatically when the notification inbox is opened."
+  "version": "5.3.1",
+  "build": "2026.12.09-market-price-trend",
+  "notes": "Adds honey price history trend chart, fixes Myanmar numeral price entry, and aligns app version markers."
 }

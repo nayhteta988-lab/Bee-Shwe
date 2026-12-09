@@ -970,6 +970,14 @@
         </div>
         <button class="btn btn-primary" style="width: 100%;" onclick="addPriceItem()">➕ ဈေးနှုန်း တင်မယ်</button>
       </div>
+      <div class="card-box" style="margin-top:10px;">
+        <div style="font-weight:700; margin-bottom:8px;">📊 ပျားရည်ဈေးနှုန်း မှတ်တမ်း Trend</div>
+        <select id="priceChartGroup" class="form-select" onchange="renderHoneyPriceChart()">
+          <option value="">ဈေးနှုန်းအမျိုးအစား ရွေးပါ</option>
+        </select>
+        <div id="honeyPriceChart" style="min-height:120px; margin-top:10px;"></div>
+        <div class="muted" style="font-size:0.78rem;">မှတ်တမ်းတင်ထားသော ဈေးနှုန်းများကိုသာ ပြသသည်။ ဒေတာမရှိပါက Chart မပေါ်ပါ။</div>
+      </div>
       <div id="priceListContainer"></div>
 
       <hr style="border: none; border-top: 1.5px dashed #cbd5e1; margin: 18px 0;" />
@@ -1756,8 +1764,8 @@
       if (sbClient) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.2.0";
-    const APP_BUILD = "2026.12.09-cloud-notifications-account";
+    const APP_VERSION = "5.3.0";
+    const APP_BUILD = "2026.12.09-notification-auto-refresh";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -2281,7 +2289,7 @@
       if (!canManage()) return alert("ဈေးနှုန်းတင်ရန် Admin ခွင့်ပြုချက် လိုအပ်ပါသည်။");
       const region = document.getElementById("priceRegion").value.trim();
       const type = document.getElementById("priceType").value.trim();
-      const rawPrice = document.getElementById("priceAmount").value.trim().replaceAll(",", "");
+      const rawPrice = normalizeDigits(document.getElementById("priceAmount").value.trim()).replaceAll(",", "");
       const amount = Number(rawPrice);
       if (!region || !type || !rawPrice || !Number.isFinite(amount) || amount <= 0) return alert("ဒေသ၊ ပျားရည်အမျိုးအစားနှင့် မှန်ကန်သော ဈေးနှုန်း ထည့်ပါ။");
       if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") return alert("ဈေးနှုန်းတင်ရန် Login ဝင်ပါ။");
@@ -2475,7 +2483,7 @@
 
     async function addMarketItem() {
       const title = document.getElementById("marketTitle").value.trim();
-      const rawPrice = document.getElementById("marketPrice").value.trim().replaceAll(",", "");
+      const rawPrice = normalizeDigits(document.getElementById("marketPrice").value.trim()).replaceAll(",", "");
       const amount = Number(rawPrice);
       const phone = document.getElementById("marketPhone").value.trim();
       const location = document.getElementById("marketSeller").value.trim() || state.currentUser?.region || "မြန်မာနိုင်ငံ";
@@ -2634,6 +2642,40 @@
       saveState();
     }
 
+    function renderHoneyPriceChart() {
+      const select = document.getElementById("priceChartGroup");
+      const host = document.getElementById("honeyPriceChart");
+      if (!select || !host) return;
+      const groups = [...new Set((state.prices || []).map(p => String(p.region || "") + "|||"+ String(p.type || "")))];
+      const previous = select.value;
+      select.innerHTML = '<option value="">ဈေးနှုန်းအမျိုးအစား ရွေးပါ</option>' + groups.map(key => {
+        const parts = key.split("|||");
+        return '<option value="' + escapeHtml(key) + '">' + escapeHtml(parts[0] + " — " + parts[1]) + '</option>';
+      }).join("");
+      if (groups.includes(previous)) select.value = previous;
+      else if (groups.length) select.value = groups[0];
+      const key = select.value;
+      const rows = (state.prices || []).filter(p => String(p.region || "") + "|||"+ String(p.type || "") === key)
+        .filter(p => p.recordedAt && extractNumericPrice(p.price) > 0)
+        .sort((a,b) => new Date(a.recordedAt) - new Date(b.recordedAt)).slice(-20);
+      if (!key || rows.length < 2) {
+        host.innerHTML = '<p class="muted">ဒီအမျိုးအစားအတွက် Trend ပြရန် ဈေးနှုန်းမှတ်တမ်း အနည်းဆုံး ၂ ခု လိုအပ်ပါသည်။</p>';
+        return;
+      }
+      const values = rows.map(p => extractNumericPrice(p.price));
+      const min = Math.min(...values), max = Math.max(...values), span = Math.max(1, max-min);
+      const points = values.map((v,i) => {
+        const x = 12 + i * (276 / Math.max(1, values.length-1));
+        const y = 12 + (max-v) / span * 86;
+        return x.toFixed(1)+","+y.toFixed(1);
+      }).join(" ");
+      host.innerHTML = '<svg viewBox="0 0 300 112" role="img" aria-label="ဈေးနှုန်း Trend" style="width:100%;height:auto;overflow:visible;">' +
+        '<line x1="12" y1="98" x2="288" y2="98" stroke="#d8c8a8" stroke-width="1"/>' +
+        '<polyline points="' + points + '" fill="none" stroke="#b7791f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        rows.map((p,i) => { const xy=points.split(" ")[i].split(","); return '<circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="3.5" fill="#5d783b"><title>'+escapeHtml(p.price)+' • '+escapeHtml(new Date(p.recordedAt).toLocaleDateString("my-MM"))+'</title></circle>'; }).join("") +
+        '</svg><div class="row-between muted" style="font-size:0.78rem;"><span>အနည်းဆုံး: '+min.toLocaleString("en-US")+' ကျပ်</span><span>အများဆုံး: '+max.toLocaleString("en-US")+' ကျပ်</span></div>';
+    }
+
     function renderAll() {
       enforceSecurityState();
       const lockedBox = document.getElementById("adminLockedBox");
@@ -2699,6 +2741,7 @@
         </div>
       `).join("");
 
+      renderHoneyPriceChart();
       const orderedPrices = getSortedPrices(state.prices);
       document.getElementById("priceListContainer").innerHTML = orderedPrices.length ? orderedPrices.map((p, idx) => `
         <div class="price-item">

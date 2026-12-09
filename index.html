@@ -1861,6 +1861,9 @@
       document.getElementById("page-" + tabId)?.classList.add("active");
       document.querySelector(`.nav-item[data-tab="${tabId}"]`)?.classList.add("active");
       renderAll();
+      if (tabId === "notifications" && state.currentUser?.id && state.currentUser.id !== "guest") {
+        refreshCloudAnnouncements();
+      }
     }
 
     function openAnnouncementModal(id) {

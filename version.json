@@ -1,6 +1,6 @@
 {
-  "version": "5.7.0",
+  "version": "5.8.0",
   "displayVersion": "0.1",
-  "build": "2026.12.14-equipment-photo-version",
-  "notes": "Adds verified product-specific equipment photos, full-size photo viewer, and simplified public version label."
+  "build": "2026.12.14-exact-product-photos-session-resilience",
+  "notes": "Adds verified individual equipment photos across the catalog, retains cached login display during temporary network/TLS failures, and preserves full-size photo viewing."
 }

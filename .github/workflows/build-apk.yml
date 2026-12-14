@@ -12,6 +12,10 @@ on:
       - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
+concurrency:
+  group: myanmar-bee-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0",
+  "version": "5.7.0",
   "displayVersion": "0.1",
   "build": "2026.12.14-equipment-photo-version",
-  "notes": "Verified equipment photo matches, full-size photo viewer, and simplified public version label."
+  "notes": "Adds verified product-specific equipment photos, full-size photo viewer, and simplified public version label."
 }

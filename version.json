@@ -1,5 +1,6 @@
 {
-  "version": "5.6.0",
-  "build": "2026.12.14-equipment-marketplace-auth",
-  "notes": "Adds a 146-item beekeeping equipment catalog with reference photos, buy/sell listings, persistent Supabase sessions, and self-service account deletion."
+  "version": "0.1.0",
+  "displayVersion": "0.1",
+  "build": "2026.12.14-equipment-photo-version",
+  "notes": "Verified equipment photo matches, full-size photo viewer, and simplified public version label."
 }

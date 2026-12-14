@@ -1,5 +1,5 @@
 {
-  "version": "5.5.0",
-  "build": "2026.12.09-marketplace-lifecycle",
-  "notes": "Adds marketplace listing editing, seller sold/active status controls, and owner visibility of inactive listings."
+  "version": "5.6.0",
+  "build": "2026.12.14-equipment-marketplace-auth",
+  "notes": "Adds a 146-item beekeeping equipment catalog with reference photos, buy/sell listings, persistent Supabase sessions, and self-service account deletion."
 }

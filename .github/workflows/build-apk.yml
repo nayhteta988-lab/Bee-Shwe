@@ -371,7 +371,8 @@ jobs:
         with:
           api-level: 21
           arch: x86
-          profile: pixel
+          profile: Nexus 5
+          emulator-boot-timeout: 900
           emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim"
           script: |
             adb install app-src/build/outputs/apk/debug/app-src-debug.apk

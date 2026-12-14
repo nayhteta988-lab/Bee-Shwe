@@ -1,6 +1,6 @@
 {
-  "version": "5.8.0",
+  "version": "5.9.0",
   "displayVersion": "0.1",
-  "build": "2026.12.14-complete-equipment-photos-auth-retry",
-  "notes": "Adds product-specific reference photos for all 146 catalog items, full-size photo viewing, and bounded retries plus cached-session preservation for temporary Supabase Auth 526 failures."
+  "build": "2026.12.14-device-compat-and-image-recovery",
+  "notes": "Improves narrow-screen layout and accessibility zoom; retries unavailable equipment photos through an image proxy and provides Google Images search fallback; Android minSdk remains API 21."
 }

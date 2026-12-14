@@ -1,6 +1,6 @@
 {
   "version": "5.8.0",
   "displayVersion": "0.1",
-  "build": "2026.12.14-exact-product-photos-session-resilience",
-  "notes": "Adds verified individual equipment photos across the catalog, retains cached login display during temporary network/TLS failures, and preserves full-size photo viewing."
+  "build": "2026.12.14-complete-equipment-photos-auth-retry",
+  "notes": "Adds product-specific reference photos for all 146 catalog items, full-size photo viewing, and bounded retries plus cached-session preservation for temporary Supabase Auth 526 failures."
 }

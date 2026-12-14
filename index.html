@@ -2,7 +2,7 @@
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>မြန်မာ့ပျား | ပျားလုပ်ငန်း Ecosystem</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -730,6 +730,7 @@
     .equipment-card .equipment-actions button { flex:1; min-width:0; padding:7px 4px; font-size:.72rem; }
     .market-list-image { width:100%; height:auto; max-height:320px; object-fit:contain; object-position:center; background:#fff; border-radius:10px; margin-bottom:9px; cursor:zoom-in; } .equipment-image-modal { background:#fff; border-radius:16px; padding:12px; width:100%; max-width:760px; max-height:94vh; overflow:auto; } .equipment-image-modal img { display:block; width:100%; height:auto; max-height:80vh; object-fit:contain; object-position:center; background:#fff; } .equipment-image-caption { font-weight:700; text-align:center; padding:10px 4px 2px; }
     @media (min-width:640px) { .equipment-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:380px) { .equipment-grid,.grid-2,.btn-grid { grid-template-columns:1fr; } .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } main { padding-left:10px; padding-right:10px; } .equipment-photo-wrap { height:210px; } .header-left { font-size:.96rem; } .icon-btn { padding:6px 7px; font-size:.72rem; } }
   </style>
 </head>
 <body>
@@ -3291,9 +3292,9 @@
       if (sbClient) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.8.0";
+    const APP_VERSION = "5.9.0";
     const APP_DISPLAY_VERSION = "0.1";
-    const APP_BUILD = "2026.12.14-complete-equipment-photos-auth-retry";
+    const APP_BUILD = "2026.12.14-device-compat-and-image-recovery";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -4098,8 +4099,8 @@
       grid.innerHTML = list.map(item => `
         <div class="equipment-card">
           <div class="equipment-photo-wrap">
-            ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onclick="openEquipmentImage('${escapeHtml(item.image)}','${escapeHtml(item.name)}')" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ""}
-            <div class="equipment-no-photo" style="display:${item.image ? "none" : "flex"};">📷<span>မှန်ကန်သောပုံ ထည့်သွင်းနေဆဲ</span></div>
+            ${item.image ? `<img src="${escapeHtml(item.image)}" data-original="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" referrerpolicy="no-referrer" onclick="openEquipmentImage(this.dataset.original,this.alt)" onerror="retryEquipmentImage(this)">` : ""}
+            <div class="equipment-no-photo" style="display:${item.image ? "none" : "flex"};">📷<span>ပုံမရရှိသေးပါ</span><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(item.name + " beekeeping equipment")}" target="_blank" rel="noopener">Google ပုံရှာရန်</a></div>
           </div>
           <div class="equipment-info">
             <div class="badge badge-gold">${escapeHtml(item.categoryName)}</div>
@@ -4114,12 +4115,36 @@
       `).join("") || '<p class="muted">ရှာဖွေမှုနှင့် ကိုက်ညီသောပစ္စည်း မတွေ့ပါ။</p>';
     }
 
+    function retryEquipmentImage(image) {
+      if (!image) return;
+      if (image.dataset.proxyTried !== "1") {
+        image.dataset.proxyTried = "1";
+        const original = image.dataset.original || image.src;
+        image.src = "https://images.weserv.nl/?url=" + encodeURIComponent(original);
+        return;
+      }
+      image.style.display = "none";
+      const fallback = image.nextElementSibling;
+      if (fallback) fallback.style.display = "flex";
+    }
+
     function openEquipmentImage(url, title) {
       if (!url) return;
       const modal = document.getElementById("equipmentImageModal");
       const image = document.getElementById("equipmentImageFull");
       const caption = document.getElementById("equipmentImageCaption");
       if (!modal || !image) return;
+      image.dataset.original = url;
+      image.dataset.proxyTried = "0";
+      image.onerror = function () {
+        if (this.dataset.proxyTried !== "1") {
+          this.dataset.proxyTried = "1";
+          this.src = "https://images.weserv.nl/?url=" + encodeURIComponent(this.dataset.original || url);
+        } else {
+          this.alt = "ဓာတ်ပုံဖွင့်မရပါ";
+          if (caption) caption.textContent = (title || "ပစ္စည်းဓာတ်ပုံ") + " — ပုံဖွင့်မရပါ။ Google ပုံရှာဖွေမှုကို အသုံးပြုပါ။";
+        }
+      };
       image.src = url;
       image.alt = title || "ပစ္စည်းဓာတ်ပုံ";
       if (caption) caption.textContent = title || "";

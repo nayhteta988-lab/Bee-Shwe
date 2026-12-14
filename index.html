@@ -722,13 +722,13 @@
 
     .equipment-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
     .equipment-card { min-width:0; overflow:hidden; border:1px solid var(--border); border-radius:12px; background:#fff; }
-    .equipment-card img { width:100%; height:118px; object-fit:contain; background:#f8f5ed; display:block; }
+    .equipment-photo-wrap { position:relative; width:100%; height:190px; background:#fff; display:flex; align-items:center; justify-content:center; padding:8px; } .equipment-card img { width:100%; height:100%; object-fit:contain; object-position:center; display:block; cursor:zoom-in; } .equipment-no-photo { width:100%; height:190px; background:#f8f5ed; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; text-align:center; font-size:.78rem; padding:12px; }
     .equipment-card .equipment-info { padding:9px; }
     .equipment-card .equipment-name { font-size:.82rem; font-weight:700; line-height:1.4; min-height:42px; }
     .equipment-card .equipment-desc { font-size:.72rem; color:var(--muted); line-height:1.35; min-height:38px; margin-top:4px; }
     .equipment-card .equipment-actions { display:flex; gap:5px; padding:0 8px 8px; }
     .equipment-card .equipment-actions button { flex:1; min-width:0; padding:7px 4px; font-size:.72rem; }
-    .market-list-image { width:100%; max-height:190px; object-fit:contain; background:#f8f5ed; border-radius:10px; margin-bottom:9px; }
+    .market-list-image { width:100%; height:auto; max-height:320px; object-fit:contain; object-position:center; background:#fff; border-radius:10px; margin-bottom:9px; cursor:zoom-in; } .equipment-image-modal { background:#fff; border-radius:16px; padding:12px; width:100%; max-width:760px; max-height:94vh; overflow:auto; } .equipment-image-modal img { display:block; width:100%; height:auto; max-height:80vh; object-fit:contain; object-position:center; background:#fff; } .equipment-image-caption { font-weight:700; text-align:center; padding:10px 4px 2px; }
     @media (min-width:640px) { .equipment-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
   </style>
 </head>
@@ -1112,7 +1112,7 @@
         <div class="row-between">
           <div>
             <strong>🔄 မြန်မာ့ပျား App Update</strong>
-            <div class="muted" id="appUpdateStatus">လက်ရှိဗားရှင်း v4.5.0 — Update အသစ်ရှိ/မရှိ စစ်ဆေးနိုင်ပါသည်။</div>
+            <div class="muted" id="appUpdateStatus">လက်ရှိဗားရှင်း v0.1 — Update အသစ်ရှိ/မရှိ စစ်ဆေးနိုင်ပါသည်။</div>
           </div>
           <span class="badge badge-gold">OTA</span>
         </div>
@@ -1440,8 +1440,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ပျားအုံအပြည့်အစုံ Langstroth Hive Kit",
     "description": "ပျားအုံဘူး၊ ဘောင်၊ အဖုံး၊ အောက်ခံနှင့် အခြေခံအစိတ်အပိုင်းများ ပါဝင်သည်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": "https://tradebe.myshopify.com/cdn/shop/products/kd900white_ecbbfe5a-518d-451c-bfc7-8d1e8def3822.jpg?v=1601482774",
+    "imageSource": "ပစ္စည်းအမည်နှင့်ကိုက်ညီသော ပုံ"
   },
   {
     "id": "bee-eq-2",
@@ -1449,8 +1449,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ပျားအုံဘူး Deep Brood Box",
     "description": "သားပေါက်ခန်းအတွက် အနက်ဘူး။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": "https://www.maybeehives.com/cdn/shop/files/932fe895f3b673a2947400f7d48416d1.jpg?v=1760593642&width=1946",
+    "imageSource": "ပစ္စည်းအမည်နှင့်ကိုက်ညီသော ပုံ"
   },
   {
     "id": "bee-eq-3",
@@ -1458,8 +1458,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ပျားရည်ဘူး Medium Super",
     "description": "ပျားရည်သိုလှောင်ရန် အလယ်အနက်ဘူး။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-4",
@@ -1467,8 +1467,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ပျားရည်ဘူး Shallow Super",
     "description": "ပေါ့ပါးသော ပျားရည်သိုလှောင်ဘူး။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-5",
@@ -1476,8 +1476,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ပျားအုံအောက်ခံ Solid Bottom Board",
     "description": "ပျားအုံအောက်ခြေ အပြား။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": "https://beebuilt.com/cdn/shop/products/IMG_5633-Edit_cbf3824f-7b35-48eb-9d3f-a45504efd645_800x.jpg?v=1623516686",
+    "imageSource": "ပစ္စည်းအမည်နှင့်ကိုက်ညီသော ပုံ"
   },
   {
     "id": "bee-eq-6",
@@ -1485,8 +1485,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "လေဝင်ပေါက်ပါ အောက်ခံ Screened Bottom Board",
     "description": "လေဝင်လေထွက်နှင့် ပိုးမွှားစောင့်ကြည့်ရေးအတွက်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": "https://www.beecastleltd.com/cdn/shop/products/10frame.jpg?v=1752199515&width=720",
+    "imageSource": "ပစ္စည်းအမည်နှင့်ကိုက်ညီသော ပုံ"
   },
   {
     "id": "bee-eq-7",
@@ -1494,8 +1494,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "အတွင်းအဖုံး Inner Cover",
     "description": "အပေါ်ဖုံးနှင့် ပျားအုံကြား အတွင်းအဖုံး။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": "https://blythewoodbeecompany.com/cdn/shop/products/2c09b790abd45faa1f8022e771314fa9_9f5d6b00-d061-48cb-8221-c7fa0d9f866d_750x472.jpg?v=1775102559",
+    "imageSource": "ပစ္စည်းအမည်နှင့်ကိုက်ညီသော ပုံ"
   },
   {
     "id": "bee-eq-8",
@@ -1503,8 +1503,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "အပြင်အဖုံး Telescoping Outer Cover",
     "description": "မိုးရေကာ ပျားအုံအပေါ်ဖုံး။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": "https://galenafarms.com/cdn/shop/products/Telescoping-Top-Cover_2fda4eb5-ea7a-4ad3-8da5-e7e19e97e8a2.png?v=1673637255",
+    "imageSource": "ပစ္စည်းအမည်နှင့်ကိုက်ညီသော ပုံ"
   },
   {
     "id": "bee-eq-9",
@@ -1512,8 +1512,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "Migratory Hive Cover",
     "description": "ရွှေ့ပြောင်းမွေးမြူရေးအတွက် အဖုံး။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-10",
@@ -1521,8 +1521,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "သစ်သားပျားအုံစင် Wooden Hive Stand",
     "description": "ပျားအုံကို မြေပြင်မှ မြှင့်တင်ထားရန်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": "https://dpje47lptjf9w.cloudfront.net/images/standcedar_l.jpg?v=3993368642",
+    "imageSource": "ပစ္စည်းအမည်နှင့်ကိုက်ညီသော ပုံ"
   },
   {
     "id": "bee-eq-11",
@@ -1530,8 +1530,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "သံပျားအုံစင် Metal Hive Stand",
     "description": "ခိုင်ခံ့သော သံပျားအုံစင်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": "https://bienenwagner.de/cdn/shop/files/DD0633A2-C19B-40F7-AFE6-3B21229C55D7.jpg?v=1751384914&width=1500",
+    "imageSource": "ပစ္စည်းအမည်နှင့်ကိုက်ညီသော ပုံ"
   },
   {
     "id": "bee-eq-12",
@@ -1539,8 +1539,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ပျားအုံဝင်ပေါက်ကျဉ်း Entrance Reducer",
     "description": "ဝင်ပေါက်အကျယ်ကို ချိန်ညှိရန်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-13",
@@ -1548,8 +1548,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ပျားဆင်းတက်ခုံ Landing Board",
     "description": "ပျားဝင်ထွက်ရန် ဆင်းတက်ခုံ။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-14",
@@ -1557,8 +1557,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "Deep Frame သားပေါက်ဘောင်",
     "description": "Deep ဘူးအတွက် ဘောင်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-15",
@@ -1566,8 +1566,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "Medium Frame ပျားရည်ဘောင်",
     "description": "Medium ဘူးအတွက် ဘောင်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-16",
@@ -1575,8 +1575,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "Shallow Frame ပျားရည်ဘောင်",
     "description": "Shallow ဘူးအတွက် ဘောင်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-17",
@@ -1584,8 +1584,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ပျားဖယောင်းဖောင်ဒေးရှင်း Beeswax Foundation",
     "description": "ပျားဖယောင်းဖြင့် ပြုလုပ်ထားသော အခြေခံဖယောင်းပြား။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": "https://bienenzucht-profi.de/media/36/4c/fb/1666762627/3537.jpg?ts=1761490040",
+    "imageSource": "ပစ္စည်းအမည်နှင့်ကိုက်ညီသော ပုံ"
   },
   {
     "id": "bee-eq-18",
@@ -1593,8 +1593,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ပလတ်စတစ်ဖောင်ဒေးရှင်း Plastic Foundation",
     "description": "ပြန်လည်အသုံးပြုနိုင်သော ဖောင်ဒေးရှင်းပြား။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-19",
@@ -1602,8 +1602,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ဘောင်ကြိုး Frame Wire",
     "description": "ဖောင်ဒေးရှင်းထောက်ရန် သံကြိုး။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-20",
@@ -1611,8 +1611,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ဘုရင်မပိတ်ဇကာ Metal Queen Excluder",
     "description": "ဘုရင်မကို ပျားရည်ခန်းသို့ မတက်စေရန်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-21",
@@ -1620,8 +1620,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ပလတ်စတစ်ဘုရင်မပိတ်ဇကာ Plastic Queen Excluder",
     "description": "ပလတ်စတစ်ဖြင့် ပြုလုပ်ထားသော ဇကာ။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-22",
@@ -1629,8 +1629,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "Dummy Board / Division Board",
     "description": "ပျားအုံအတွင်း နေရာခွဲရန် ဘုတ်ပြား။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-23",
@@ -1638,8 +1638,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "Slatted Rack",
     "description": "အောက်ခြေ လေဝင်လေထွက်နှင့် နေရာခွဲခြားရေးအတွက်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-24",
@@ -1647,8 +1647,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "၅ ဘောင် Nucleus Box",
     "description": "ပျားအုပ်အသစ်ခွဲရန် အသုံးပြုသော ဘူးငယ်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": "https://www.latiendadelapicultor.com/7046-large_default/nucleo-multifuncional-para-enxames-feglingskasten.jpg",
+    "imageSource": "ပစ္စည်းအမည်နှင့်ကိုက်ညီသော ပုံ"
   },
   {
     "id": "bee-eq-25",
@@ -1656,8 +1656,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ပျားဘုရင်မမွေး Nuc Box",
     "description": "ဘုရင်မမွေးမြူရေးအတွက် ဘူးငယ်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-26",
@@ -1665,8 +1665,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "Observation Hive ကြည့်ရှုနိုင်သော ပျားအုံ",
     "description": "ပျားအုံအတွင်းကို ကြည့်ရှုလေ့လာရန်။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-27",
@@ -1674,8 +1674,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "Top Bar Hive",
     "description": "အပေါ်တန်းဘောင်စနစ် ပျားအုံ။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-28",
@@ -1683,8 +1683,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "Warre Hive",
     "description": "Warre ပုံစံ ပျားအုံ။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-29",
@@ -1692,8 +1692,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ရိုးရာသစ်လုံးပျားအုံ Log Hive",
     "description": "ရိုးရာသစ်လုံးပျားအုံ။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-30",
@@ -1701,8 +1701,8 @@
     "categoryName": "ပျားအုံနှင့် အစိတ်အပိုင်းများ",
     "name": "ဝါး/ခြင်းပျားအုံ Traditional Basket Hive",
     "description": "ရိုးရာဝါးခြင်းပျားအုံ။",
-    "image": "https://m.media-amazon.com/images/I/816GNgRWuCL._AC_SL1500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-31",
@@ -1710,8 +1710,8 @@
     "categoryName": "အကာအကွယ်ဝတ်စုံ",
     "name": "ပျားမွေးဝတ်စုံအပြည့် Full Bee Suit",
     "description": "မျက်နှာကာပါ လက်ရှည်ဝတ်စုံ။",
-    "image": "https://i5.walmartimages.com/seo/Uxcell-Bee-Suit-for-Men-Women-L-Beekeeping-Suit-with-Glove-and-Veil-Hood-White_eab22093-7fc5-401b-b3b2-fcdf94d65821.5d8249ba93a33c487b1323c76fd2b6a3.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": "https://a-static.mlcdn.com.br/800x800/macacao-roupa-apicultor-tirar-abelha-completo-sayro-bota/bbrnet10/16047699755/23fab44f87a4a49dd92d8e5a7cc403a7.jpeg",
+    "imageSource": "ပစ္စည်းအမည်နှင့်ကိုက်ညီသော ပုံ"
   },
   {
     "id": "bee-eq-32",
@@ -1719,8 +1719,8 @@
     "categoryName": "အကာအကွယ်ဝတ်စုံ",
     "name": "ခေါင်းကာ Veil Hood",
     "description": "မျက်နှာနှင့် လည်ပင်းကာ။",
-    "image": "https://i5.walmartimages.com/seo/Uxcell-Bee-Suit-for-Men-Women-L-Beekeeping-Suit-with-Glove-and-Veil-Hood-White_eab22093-7fc5-401b-b3b2-fcdf94d65821.5d8249ba93a33c487b1323c76fd2b6a3.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-33",
@@ -1728,8 +1728,8 @@
     "categoryName": "အကာအကွယ်ဝတ်စုံ",
     "name": "Round Veil ဦးထုပ်ဝိုင်းမျက်နှာကာ",
     "description": "ဦးထုပ်ပုံစံ မျက်နှာကာ။",
-    "image": "https://i5.walmartimages.com/seo/Uxcell-Bee-Suit-for-Men-Women-L-Beekeeping-Suit-with-Glove-and-Veil-Hood-White_eab22093-7fc5-401b-b3b2-fcdf94d65821.5d8249ba93a33c487b1323c76fd2b6a3.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-34",
@@ -1737,8 +1737,8 @@
     "categoryName": "အကာအကွယ်ဝတ်စုံ",
     "name": "Fencing Veil မျက်နှာကာ",
     "description": "ကာကွယ်ရေးမျက်နှာကာ။",
-    "image": "https://i5.walmartimages.com/seo/Uxcell-Bee-Suit-for-Men-Women-L-Beekeeping-Suit-with-Glove-and-Veil-Hood-White_eab22093-7fc5-401b-b3b2-fcdf94d65821.5d8249ba93a33c487b1323c76fd2b6a3.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-35",
@@ -1746,8 +1746,8 @@
     "categoryName": "အကာအကွယ်ဝတ်စုံ",
     "name": "Bee Jacket ပျားမွေးအပေါ်ဝတ်",
     "description": "ကိုယ်အပေါ်ပိုင်းကာကွယ်ရေးဝတ်စုံ။",
-    "image": "https://i5.walmartimages.com/seo/Uxcell-Bee-Suit-for-Men-Women-L-Beekeeping-Suit-with-Glove-and-Veil-Hood-White_eab22093-7fc5-401b-b3b2-fcdf94d65821.5d8249ba93a33c487b1323c76fd2b6a3.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-36",
@@ -1755,8 +1755,8 @@
     "categoryName": "အကာအကွယ်ဝတ်စုံ",
     "name": "ပျားကိုင်လက်အိတ် Leather Gloves",
     "description": "လက်နှင့် လက်မောင်းကာကွယ်ရေး။",
-    "image": "https://i5.walmartimages.com/seo/Uxcell-Bee-Suit-for-Men-Women-L-Beekeeping-Suit-with-Glove-and-Veil-Hood-White_eab22093-7fc5-401b-b3b2-fcdf94d65821.5d8249ba93a33c487b1323c76fd2b6a3.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-37",
@@ -1764,8 +1764,8 @@
     "categoryName": "အကာအကွယ်ဝတ်စုံ",
     "name": "လေဝင်လေထွက်ကောင်း လက်အိတ် Nitrile Gloves",
     "description": "တစ်ခါသုံး လက်အိတ်။",
-    "image": "https://i5.walmartimages.com/seo/Uxcell-Bee-Suit-for-Men-Women-L-Beekeeping-Suit-with-Glove-and-Veil-Hood-White_eab22093-7fc5-401b-b3b2-fcdf94d65821.5d8249ba93a33c487b1323c76fd2b6a3.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-38",
@@ -1773,8 +1773,8 @@
     "categoryName": "အကာအကွယ်ဝတ်စုံ",
     "name": "ပျားမွေးဘွတ်ဖိနပ် Beekeeping Boots",
     "description": "ခြေထောက်နှင့် ခြေကျင်းဝတ်ကာကွယ်ရေး။",
-    "image": "https://i5.walmartimages.com/seo/Uxcell-Bee-Suit-for-Men-Women-L-Beekeeping-Suit-with-Glove-and-Veil-Hood-White_eab22093-7fc5-401b-b3b2-fcdf94d65821.5d8249ba93a33c487b1323c76fd2b6a3.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-39",
@@ -1782,8 +1782,8 @@
     "categoryName": "အကာအကွယ်ဝတ်စုံ",
     "name": "ဝတ်စုံလက်/ခြေ Elastic Cuffs",
     "description": "ပျားဝင်မလာစေရန် အနားကပ်ပစ္စည်း။",
-    "image": "https://i5.walmartimages.com/seo/Uxcell-Bee-Suit-for-Men-Women-L-Beekeeping-Suit-with-Glove-and-Veil-Hood-White_eab22093-7fc5-401b-b3b2-fcdf94d65821.5d8249ba93a33c487b1323c76fd2b6a3.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-40",
@@ -1791,8 +1791,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "ပျားမီးခိုးပေးစက် Bee Smoker",
     "description": "ပျားအုံစစ်ဆေးရာတွင် မီးခိုးပေးရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-41",
@@ -1800,8 +1800,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Smoker Bellows မီးခိုးဖိအားပေးသားရေ",
     "description": "Smoker မှ မီးခိုးထုတ်ရန် လေဖိအားပေးပစ္စည်း။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-42",
@@ -1809,8 +1809,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Smoker Fuel မီးခိုးလောင်စာ",
     "description": "မီးခိုးပေးစက်အတွက် လောင်စာ။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-43",
@@ -1818,8 +1818,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Hive Tool ပျားအုံဖွင့်သံတံ",
     "description": "ဘောင်နှင့် အဖုံးခွာရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-44",
@@ -1827,8 +1827,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "J-Hook Hive Tool",
     "description": "ဘောင်ကို ချိတ်မ၍ ထုတ်ရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-45",
@@ -1836,8 +1836,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "L-Shaped Hive Tool",
     "description": "ပျားအုံအဖုံးနှင့် ဘောင်ခွာရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-46",
@@ -1845,8 +1845,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Frame Grip ဘောင်ညှပ်",
     "description": "ဘောင်ကို ကိုင်မရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-47",
@@ -1854,8 +1854,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Frame Hanger ဘောင်ချိတ်",
     "description": "စစ်ဆေးစဉ် ဘောင်ချိတ်ထားရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-48",
@@ -1863,8 +1863,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Bee Brush ပျားဖယ်တံ",
     "description": "ဘောင်ပေါ်မှ ပျားများကို ညင်သာစွာ ဖယ်ရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-49",
@@ -1872,8 +1872,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Queen Catcher ဘုရင်မဖမ်းကိရိယာ",
     "description": "ဘုရင်မကို မထိခိုက်စေဘဲ ဖမ်းရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-50",
@@ -1881,8 +1881,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Queen Marking Pen ဘုရင်မအမှတ်အသားဘောပင်",
     "description": "ဘုရင်မကို အမှတ်အသားပြုရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-51",
@@ -1890,8 +1890,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Queen Clip ဘုရင်မညှပ်",
     "description": "ဘုရင်မကို ခဏထိန်းထားရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-52",
@@ -1899,8 +1899,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Bee Escape Board ပျားထွက်လမ်းပြား",
     "description": "ပျားရည်ဘူးမှ ပျားများထွက်စေရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-53",
@@ -1908,8 +1908,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Fume Board ပျားဖယ်ဘုတ်",
     "description": "ပျားရည်ဘူးမှ ပျားများကို ဖယ်ရှားရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-54",
@@ -1917,8 +1917,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Uncapping Fork ဖယောင်းအဖုံးခွာခက်ရင်း",
     "description": "ပျားရည်ဆဲလ်အဖုံးခွာရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-55",
@@ -1926,8 +1926,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Uncapping Knife ဖယောင်းအဖုံးဖြတ်ဓား",
     "description": "ပျားရည်ဘောင်ဖယောင်းအဖုံး ဖြတ်ရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-56",
@@ -1935,8 +1935,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Electric Uncapping Knife လျှပ်စစ်အဖုံးဖြတ်ဓား",
     "description": "အဖုံးဖယ်ရှားရာတွင် အပူသုံးကိရိယာ။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-57",
@@ -1944,8 +1944,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Cappings Scratcher ဖယောင်းခြစ်ကိရိယာ",
     "description": "ပိတ်ဆဲလ်ဖယောင်းအဖုံး ဖွင့်ရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-58",
@@ -1953,8 +1953,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Propolis Scraper ပရိုပိုလစ်ခြစ်တံ",
     "description": "ပျားအုံအတွင်း ပရိုပိုလစ်ဖယ်ရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-59",
@@ -1962,8 +1962,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Frame Wire Embedder ဘောင်ကြိုးဖိကိရိယာ",
     "description": "ဖောင်ဒေးရှင်းထဲ ကြိုးမြှုပ်ရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-60",
@@ -1971,8 +1971,8 @@
     "categoryName": "စစ်ဆေးရေးကိရိယာများ",
     "name": "Frame Wiring Board ဘောင်ကြိုးတပ်ခုံ",
     "description": "ဘောင်ကြိုးတပ်ဆင်ရန်။",
-    "image": "https://image.made-in-china.com/2f0j00ITEcNJMKnFua/Beekeeping-Tools-Bee-Farming-Set-of-Bee-Clothes-Smoke-Blower-Scraper-Bee-Sweeping-Brush.webp",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-61",
@@ -1980,8 +1980,8 @@
     "categoryName": "အစာနှင့် ရေပေးကိရိယာများ",
     "name": "Boardman Entrance Feeder ဝင်ပေါက်အစာခွက်",
     "description": "ပျားအုံဝင်ပေါက်မှ အစာကျွေးရန်။",
-    "image": "https://www.beekeepinggear.com.au/cdn/shop/articles/Untitled_design_2.png?v=1782035702&width=1100",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-62",
@@ -1989,8 +1989,8 @@
     "categoryName": "အစာနှင့် ရေပေးကိရိယာများ",
     "name": "Frame Feeder ဘောင်အစာခွက်",
     "description": "ပျားအုံအတွင်း ဘောင်နေရာတွင် ထည့်ရန်။",
-    "image": "https://www.beekeepinggear.com.au/cdn/shop/articles/Untitled_design_2.png?v=1782035702&width=1100",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-63",
@@ -1998,8 +1998,8 @@
     "categoryName": "အစာနှင့် ရေပေးကိရိယာများ",
     "name": "Top Feeder အပေါ်တင်အစာခွက်",
     "description": "ပျားအုံအပေါ်မှ အစာကျွေးရန်။",
-    "image": "https://www.beekeepinggear.com.au/cdn/shop/articles/Untitled_design_2.png?v=1782035702&width=1100",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-64",
@@ -2007,8 +2007,8 @@
     "categoryName": "အစာနှင့် ရေပေးကိရိယာများ",
     "name": "Bucket Feeder ပုံးအစာခွက်",
     "description": "ပုံးငယ်ဖြင့် အစာကျွေးရန်။",
-    "image": "https://www.beekeepinggear.com.au/cdn/shop/articles/Untitled_design_2.png?v=1782035702&width=1100",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-65",
@@ -2016,8 +2016,8 @@
     "categoryName": "အစာနှင့် ရေပေးကိရိယာများ",
     "name": "Rapid Feeder အမြန်အစာကျွေးခွက်",
     "description": "သကြားရည်အစာကျွေးရန်။",
-    "image": "https://www.beekeepinggear.com.au/cdn/shop/articles/Untitled_design_2.png?v=1782035702&width=1100",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-66",
@@ -2025,8 +2025,8 @@
     "categoryName": "အစာနှင့် ရေပေးကိရိယာများ",
     "name": "Division Board Feeder အတွင်းခန်းအစာခွက်",
     "description": "ပျားအုံအတွင်း ဘောင်အစားထိုးတပ်ရန်။",
-    "image": "https://www.beekeepinggear.com.au/cdn/shop/articles/Untitled_design_2.png?v=1782035702&width=1100",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-67",
@@ -2034,8 +2034,8 @@
     "categoryName": "အစာနှင့် ရေပေးကိရိယာများ",
     "name": "Fondant Feeder သကြားခဲအစာခွက်",
     "description": "သကြားခဲအစာကျွေးရန်။",
-    "image": "https://www.beekeepinggear.com.au/cdn/shop/articles/Untitled_design_2.png?v=1782035702&width=1100",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-68",
@@ -2043,8 +2043,8 @@
     "categoryName": "အစာနှင့် ရေပေးကိရိယာများ",
     "name": "Pollen Patty အမှုန့်ဝတ်မှုန်အစာ",
     "description": "ပရိုတင်းဖြည့်စွက်အစာ။",
-    "image": "https://www.beekeepinggear.com.au/cdn/shop/articles/Untitled_design_2.png?v=1782035702&width=1100",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-69",
@@ -2052,8 +2052,8 @@
     "categoryName": "အစာနှင့် ရေပေးကိရိယာများ",
     "name": "Pollen Substitute ဝတ်မှုန်အစားထိုးအစာ",
     "description": "ဝတ်မှုန်မလုံလောက်ချိန် ဖြည့်စွက်ရန်။",
-    "image": "https://www.beekeepinggear.com.au/cdn/shop/articles/Untitled_design_2.png?v=1782035702&width=1100",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-70",
@@ -2061,8 +2061,8 @@
     "categoryName": "အစာနှင့် ရေပေးကိရိယာများ",
     "name": "Feeder Float အစာခွက်ရေမျောပြား",
     "description": "အစာထဲ ပျားမနစ်စေရန်။",
-    "image": "https://www.beekeepinggear.com.au/cdn/shop/articles/Untitled_design_2.png?v=1782035702&width=1100",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-71",
@@ -2070,8 +2070,8 @@
     "categoryName": "အစာနှင့် ရေပေးကိရိယာများ",
     "name": "Bee Water Feeder ပျားရေခွက်",
     "description": "သန့်ရှင်းသောရေ ပေးရန်။",
-    "image": "https://www.beekeepinggear.com.au/cdn/shop/articles/Untitled_design_2.png?v=1782035702&width=1100",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-72",
@@ -2079,8 +2079,8 @@
     "categoryName": "ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး",
     "name": "Queen Cage ဘုရင်မသယ်ဆောင်လှောင်အိမ်",
     "description": "ဘုရင်မပျား သယ်ယူ/မိတ်ဆက်ရန်။",
-    "image": "https://i-uley.pro/upload/iblock/f1e/6m0qnhjmmrgotpy3mas9bz1gag0dg9xj.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-73",
@@ -2088,8 +2088,8 @@
     "categoryName": "ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး",
     "name": "Queen Introduction Cage ဘုရင်မမိတ်ဆက်လှောင်အိမ်",
     "description": "အုံအသစ်ထဲ ဘုရင်မမိတ်ဆက်ရန်။",
-    "image": "https://i-uley.pro/upload/iblock/f1e/6m0qnhjmmrgotpy3mas9bz1gag0dg9xj.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-74",
@@ -2097,8 +2097,8 @@
     "categoryName": "ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး",
     "name": "Queen Shipping Cage ဘုရင်မပို့ဆောင်လှောင်အိမ်",
     "description": "ဘုရင်မ သယ်ယူပို့ဆောင်ရန်။",
-    "image": "https://i-uley.pro/upload/iblock/f1e/6m0qnhjmmrgotpy3mas9bz1gag0dg9xj.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-75",
@@ -2106,8 +2106,8 @@
     "categoryName": "ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး",
     "name": "Queen Cell Cup ဘုရင်မဆဲလ်ခွက်",
     "description": "ဘုရင်မသားလောင်းမွေးမြူရန်။",
-    "image": "https://i-uley.pro/upload/iblock/f1e/6m0qnhjmmrgotpy3mas9bz1gag0dg9xj.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-76",
@@ -2115,8 +2115,8 @@
     "categoryName": "ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး",
     "name": "Queen Cell Protector ဘုရင်မဆဲလ်ကာ",
     "description": "ဘုရင်မဆဲလ်ကာကွယ်ရန်။",
-    "image": "https://i-uley.pro/upload/iblock/f1e/6m0qnhjmmrgotpy3mas9bz1gag0dg9xj.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-77",
@@ -2124,8 +2124,8 @@
     "categoryName": "ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး",
     "name": "Queen Grafting Tool သားလောင်းကူးပြောင်းကိရိယာ",
     "description": "ဘုရင်မမွေးမြူရေးတွင် သားလောင်းကူးရန်။",
-    "image": "https://i-uley.pro/upload/iblock/f1e/6m0qnhjmmrgotpy3mas9bz1gag0dg9xj.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-78",
@@ -2133,8 +2133,8 @@
     "categoryName": "ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး",
     "name": "Queen Rearing Kit ဘုရင်မမွေးမြူရေးအစုံ",
     "description": "ဘုရင်မမွေးမြူရေးကိရိယာအစုံ။",
-    "image": "https://i-uley.pro/upload/iblock/f1e/6m0qnhjmmrgotpy3mas9bz1gag0dg9xj.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": "https://images.nexusapp.co/assets/5e/f9/0c/219163428.jpg",
+    "imageSource": "ပစ္စည်းအမည်နှင့်ကိုက်ညီသော ပုံ"
   },
   {
     "id": "bee-eq-79",
@@ -2142,8 +2142,8 @@
     "categoryName": "ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး",
     "name": "Queen Marking Cage ဘုရင်မအမှတ်အသားပြုလှောင်အိမ်",
     "description": "အမှတ်အသားပြုစဉ် ထိန်းရန်။",
-    "image": "https://i-uley.pro/upload/iblock/f1e/6m0qnhjmmrgotpy3mas9bz1gag0dg9xj.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-80",
@@ -2151,8 +2151,8 @@
     "categoryName": "ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး",
     "name": "Queen Bank Frame ဘုရင်မထိန်းသိမ်းဘောင်",
     "description": "ဘုရင်မများကို ယာယီထိန်းရန်။",
-    "image": "https://i-uley.pro/upload/iblock/f1e/6m0qnhjmmrgotpy3mas9bz1gag0dg9xj.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-81",
@@ -2160,8 +2160,8 @@
     "categoryName": "ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး",
     "name": "Swarm Trap ပျားအုပ်ဖမ်းဘူး",
     "description": "ပျားအုပ်အသစ်ကို ဖမ်းယူရန်။",
-    "image": "https://i-uley.pro/upload/iblock/f1e/6m0qnhjmmrgotpy3mas9bz1gag0dg9xj.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-82",
@@ -2169,8 +2169,8 @@
     "categoryName": "ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး",
     "name": "Swarm Lure ပျားအုပ်ဆွဲဆောင်ဆေး/အနံ့",
     "description": "ပျားအုပ်ကို ဖမ်းဘူးသို့ ဆွဲဆောင်ရန်။",
-    "image": "https://i-uley.pro/upload/iblock/f1e/6m0qnhjmmrgotpy3mas9bz1gag0dg9xj.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-83",
@@ -2178,8 +2178,8 @@
     "categoryName": "ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး",
     "name": "Queen Excluder Gate ဘုရင်မတားဆီးဇကာ",
     "description": "ဘုရင်မဝင်ထွက် ထိန်းချုပ်ရန်။",
-    "image": "https://i-uley.pro/upload/iblock/f1e/6m0qnhjmmrgotpy3mas9bz1gag0dg9xj.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-84",
@@ -2187,8 +2187,8 @@
     "categoryName": "ပိုးမွှားစောင့်ကြည့်ရေး",
     "name": "Varroa Easy Check စမ်းသပ်ခွက်",
     "description": "Varroa ပိုးအရေအတွက် စစ်ဆေးရန်။",
-    "image": "https://m.media-amazon.com/images/I/418P4b7BFUL._SL500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-85",
@@ -2196,8 +2196,8 @@
     "categoryName": "ပိုးမွှားစောင့်ကြည့်ရေး",
     "name": "Varroa Sticky Board ပိုးကျစစ်ဆေးပြား",
     "description": "အောက်ခြေကျလာသော ပိုးမွှားများကို စောင့်ကြည့်ရန်။",
-    "image": "https://m.media-amazon.com/images/I/418P4b7BFUL._SL500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-86",
@@ -2205,8 +2205,8 @@
     "categoryName": "ပိုးမွှားစောင့်ကြည့်ရေး",
     "name": "Screened Bottom Monitoring Tray ပိုးစောင့်ကြည့်ဗန်း",
     "description": "ပျားအုံအောက်ခြေမှ ပိုးစောင့်ကြည့်ရန်။",
-    "image": "https://m.media-amazon.com/images/I/418P4b7BFUL._SL500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-87",
@@ -2214,8 +2214,8 @@
     "categoryName": "ပိုးမွှားစောင့်ကြည့်ရေး",
     "name": "Small Hive Beetle Trap ပိုးတောင်မာထောင်ချောက်",
     "description": "ပျားအုံပိုးတောင်မာ စောင့်ကြည့်/ဖမ်းရန်။",
-    "image": "https://m.media-amazon.com/images/I/418P4b7BFUL._SL500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-88",
@@ -2223,8 +2223,8 @@
     "categoryName": "ပိုးမွှားစောင့်ကြည့်ရေး",
     "name": "Wax Moth Trap ဖယောင်းပိုးထောင်ချောက်",
     "description": "ဖယောင်းပိုး စောင့်ကြည့်ရန်။",
-    "image": "https://m.media-amazon.com/images/I/418P4b7BFUL._SL500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-89",
@@ -2232,8 +2232,8 @@
     "categoryName": "ပိုးမွှားစောင့်ကြည့်ရေး",
     "name": "Mouse Guard ကြွက်ကာဇကာ",
     "description": "ပျားအုံထဲ ကြွက်ဝင်ခြင်းကာကွယ်ရန်။",
-    "image": "https://m.media-amazon.com/images/I/418P4b7BFUL._SL500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-90",
@@ -2241,8 +2241,8 @@
     "categoryName": "ပိုးမွှားစောင့်ကြည့်ရေး",
     "name": "Ant Barrier ပုရွက်ဆိတ်တားဆီးကိရိယာ",
     "description": "ပျားအုံစင်ပေါ် ပုရွက်ဆိတ်တက်ခြင်းကာကွယ်ရန်။",
-    "image": "https://m.media-amazon.com/images/I/418P4b7BFUL._SL500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-91",
@@ -2250,8 +2250,8 @@
     "categoryName": "ပိုးမွှားစောင့်ကြည့်ရေး",
     "name": "Robbing Screen ပျားခိုးဝင်တားဆီးဇကာ",
     "description": "အခြားပျားအုပ် ခိုးဝင်မှုလျှော့ချရန်။",
-    "image": "https://m.media-amazon.com/images/I/418P4b7BFUL._SL500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-92",
@@ -2259,8 +2259,8 @@
     "categoryName": "ပိုးမွှားစောင့်ကြည့်ရေး",
     "name": "Entrance Guard ဝင်ပေါက်ကာ",
     "description": "ပျားအုံဝင်ပေါက် ကာကွယ်ရန်။",
-    "image": "https://m.media-amazon.com/images/I/418P4b7BFUL._SL500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-93",
@@ -2268,8 +2268,8 @@
     "categoryName": "ပိုးမွှားစောင့်ကြည့်ရေး",
     "name": "Hive Thermometer အပူချိန်တိုင်းကိရိယာ",
     "description": "ပျားအုံအတွင်း အပူချိန်စောင့်ကြည့်ရန်။",
-    "image": "https://m.media-amazon.com/images/I/418P4b7BFUL._SL500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-94",
@@ -2277,8 +2277,8 @@
     "categoryName": "ပိုးမွှားစောင့်ကြည့်ရေး",
     "name": "Hive Hygrometer စိုထိုင်းဆတိုင်းကိရိယာ",
     "description": "ပျားအုံစိုထိုင်းဆ စောင့်ကြည့်ရန်။",
-    "image": "https://m.media-amazon.com/images/I/418P4b7BFUL._SL500_.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-95",
@@ -2286,8 +2286,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Manual Honey Extractor လက်လှည့်ပျားရည်စက်",
     "description": "ဘောင်ထဲမှ ပျားရည်ထုတ်ရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-96",
@@ -2295,8 +2295,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "2 Frame Honey Extractor ၂ ဘောင်ပျားရည်စက်",
     "description": "ဘောင် ၂ ခု ထုတ်ယူရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-97",
@@ -2304,8 +2304,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "3 Frame Honey Extractor ၃ ဘောင်ပျားရည်စက်",
     "description": "ဘောင် ၃ ခု ထုတ်ယူရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-98",
@@ -2313,8 +2313,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "4 Frame Honey Extractor ၄ ဘောင်ပျားရည်စက်",
     "description": "ဘောင် ၄ ခု ထုတ်ယူရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-99",
@@ -2322,8 +2322,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Electric Honey Extractor လျှပ်စစ်ပျားရည်စက်",
     "description": "မော်တာဖြင့် ပျားရည်ထုတ်ရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-100",
@@ -2331,8 +2331,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Radial Honey Extractor ရေဒီယယ်ပျားရည်စက်",
     "description": "ဘောင်များကို ရေဒီယယ်ပုံစံထား ထုတ်ယူရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-101",
@@ -2340,8 +2340,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Uncapping Tank ဖယောင်းအဖုံးခွာကန်",
     "description": "ဖယောင်းအဖုံးခွာရာတွင် ပျားရည်စုရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-102",
@@ -2349,8 +2349,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Uncapping Tray ဖယောင်းအဖုံးခွာဗန်း",
     "description": "ဘောင်ဖယောင်းအဖုံးခွာရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-103",
@@ -2358,8 +2358,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Honey Strainer ပျားရည်စစ်ဇကာ",
     "description": "ပျားရည်အတွင်း အညစ်အကြေးစစ်ရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-104",
@@ -2367,8 +2367,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Double Honey Sieve နှစ်ထပ်ပျားရည်စစ်ဇကာ",
     "description": "အမှုန်အမွှားများ ပိုမိုစစ်ထုတ်ရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-105",
@@ -2376,8 +2376,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Honey Settling Tank ပျားရည်အနည်ထိုင်ကန်",
     "description": "ပျားရည်အတွင်း လေပူဖောင်း/အမှုန်များ အနည်ထိုင်ရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-106",
@@ -2385,8 +2385,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Honey Bottling Tank ပျားရည်ဖြည့်ကန်",
     "description": "ပုလင်းထဲ ဖြည့်သွင်းရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-107",
@@ -2394,8 +2394,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Honey Gate ပျားရည်ဖွင့်ပိတ်ခေါင်း",
     "description": "ကန်မှ ပျားရည်ထုတ်ရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-108",
@@ -2403,8 +2403,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Food Grade Honey Bucket အစားအသောက်သုံးပုံး",
     "description": "ပျားရည်သိုလှောင်/သယ်ယူရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-109",
@@ -2412,8 +2412,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Honey Press ပျားရည်ညှစ်စက်",
     "description": "ဖယောင်းပျားရည်ကို ဖိညှစ်ထုတ်ရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-110",
@@ -2421,8 +2421,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Comb Honey Cutter ပျားလပို့ဖြတ်ကိရိယာ",
     "description": "ပျားလပို့အပိုင်းများ ဖြတ်ရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-111",
@@ -2430,8 +2430,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Honey Refractometer ပျားရည်အရည်အသွေးတိုင်းကိရိယာ",
     "description": "ပျားရည်ရေဓာတ်/အရည်အသွေး စစ်ဆေးရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-112",
@@ -2439,8 +2439,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Digital Moisture Meter ရေဓာတ်တိုင်းကိရိယာ",
     "description": "ပျားရည်စိုထိုင်းဆတိုင်းရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-113",
@@ -2448,8 +2448,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Honey Pump ပျားရည်စုပ်စက်",
     "description": "ပျားရည်ကို ကန်တစ်ခုမှ တစ်ခုသို့ ပို့ရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-114",
@@ -2457,8 +2457,8 @@
     "categoryName": "ပျားရည်ထုတ်ယူရေး",
     "name": "Honey Warming Cabinet ပျားရည်အပူပေးဗီရို",
     "description": "ထူခဲနေသော ပျားရည်ကို ထိန်းချုပ်အပူပေးရန်။",
-    "image": "https://cdn.prod.website-files.com/6634a8f8dd9b2a63c9e6be83/6698d0e7217844a9a1c28ff2_470918.image0.jpeg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-115",
@@ -2466,8 +2466,8 @@
     "categoryName": "ဖယောင်းပြုပြင်ထုတ်လုပ်ရေး",
     "name": "Solar Wax Melter နေရောင်ခြည်သုံးဖယောင်းကျိုစက်",
     "description": "နေရောင်ခြည်ဖြင့် ဖယောင်းအရည်ဖျော်ရန်။",
-    "image": "https://i.ytimg.com/vi/Abodt2cnenk/maxresdefault.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-116",
@@ -2475,8 +2475,8 @@
     "categoryName": "ဖယောင်းပြုပြင်ထုတ်လုပ်ရေး",
     "name": "Steam Wax Melter ရေနွေးငွေ့ဖယောင်းကျိုစက်",
     "description": "ရေနွေးငွေ့ဖြင့် ဖယောင်းကျိုရန်။",
-    "image": "https://i.ytimg.com/vi/Abodt2cnenk/maxresdefault.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-117",
@@ -2484,8 +2484,8 @@
     "categoryName": "ဖယောင်းပြုပြင်ထုတ်လုပ်ရေး",
     "name": "Wax Boiler ဖယောင်းကျိုအိုး",
     "description": "ဖယောင်းအရည်ဖျော်ရန်။",
-    "image": "https://i.ytimg.com/vi/Abodt2cnenk/maxresdefault.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-118",
@@ -2493,8 +2493,8 @@
     "categoryName": "ဖယောင်းပြုပြင်ထုတ်လုပ်ရေး",
     "name": "Beeswax Foundation Press ဖောင်ဒေးရှင်းဖိစက်",
     "description": "ဖယောင်းဖောင်ဒေးရှင်းပြား ပြုလုပ်ရန်။",
-    "image": "https://i.ytimg.com/vi/Abodt2cnenk/maxresdefault.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-119",
@@ -2502,8 +2502,8 @@
     "categoryName": "ဖယောင်းပြုပြင်ထုတ်လုပ်ရေး",
     "name": "Wax Foundation Mold ဖယောင်းပြားပုံသွင်းခွက်",
     "description": "ဖောင်ဒေးရှင်းပုံစံ ပြုလုပ်ရန်။",
-    "image": "https://i.ytimg.com/vi/Abodt2cnenk/maxresdefault.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-120",
@@ -2511,8 +2511,8 @@
     "categoryName": "ဖယောင်းပြုပြင်ထုတ်လုပ်ရေး",
     "name": "Beeswax Filter ဖယောင်းစစ်ဇကာ",
     "description": "ဖယောင်းအတွင်း အညစ်အကြေးစစ်ရန်။",
-    "image": "https://i.ytimg.com/vi/Abodt2cnenk/maxresdefault.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-121",
@@ -2520,8 +2520,8 @@
     "categoryName": "ဖယောင်းပြုပြင်ထုတ်လုပ်ရေး",
     "name": "Candle Mold ဖယောင်းတိုင်ပုံသွင်းခွက်",
     "description": "ဖယောင်းတိုင်ပြုလုပ်ရန်။",
-    "image": "https://i.ytimg.com/vi/Abodt2cnenk/maxresdefault.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-122",
@@ -2529,8 +2529,8 @@
     "categoryName": "ဖယောင်းပြုပြင်ထုတ်လုပ်ရေး",
     "name": "Wax Cappings Spinner ဖယောင်းအဖုံးခွာလှည့်စက်",
     "description": "ဖယောင်းအဖုံးမှ ပျားရည်ခွဲထုတ်ရန်။",
-    "image": "https://i.ytimg.com/vi/Abodt2cnenk/maxresdefault.jpg",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "image": null,
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ"
   },
   {
     "id": "bee-eq-123",
@@ -2538,7 +2538,8 @@
     "categoryName": "ထုပ်ပိုးရေးပစ္စည်းများ",
     "name": "Glass Honey Jar 250 ml ဖန်ပုလင်း",
     "description": "ပျားရည်ထည့်သွင်းထုပ်ပိုးရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-124",
@@ -2546,7 +2547,8 @@
     "categoryName": "ထုပ်ပိုးရေးပစ္စည်းများ",
     "name": "Glass Honey Jar 500 ml ဖန်ပုလင်း",
     "description": "ပျားရည်ထည့်သွင်းထုပ်ပိုးရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-125",
@@ -2554,7 +2556,8 @@
     "categoryName": "ထုပ်ပိုးရေးပစ္စည်းများ",
     "name": "Glass Honey Jar 1 L ဖန်ပုလင်း",
     "description": "ပျားရည်ထည့်သွင်းထုပ်ပိုးရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-126",
@@ -2562,7 +2565,8 @@
     "categoryName": "ထုပ်ပိုးရေးပစ္စည်းများ",
     "name": "PET Honey Bottle ပလတ်စတစ်ပုလင်း",
     "description": "ပျားရည်ထုပ်ပိုးရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-127",
@@ -2570,7 +2574,8 @@
     "categoryName": "ထုပ်ပိုးရေးပစ္စည်းများ",
     "name": "Squeeze Honey Bottle ညှစ်ပုလင်း",
     "description": "ပျားရည်ကို ညှစ်ထုတ်အသုံးပြုရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-128",
@@ -2578,7 +2583,8 @@
     "categoryName": "ထုပ်ပိုးရေးပစ္စည်းများ",
     "name": "Honey Jar Cap ပုလင်းအဖုံး",
     "description": "ပုလင်းပိတ်ရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-129",
@@ -2586,7 +2592,8 @@
     "categoryName": "ထုပ်ပိုးရေးပစ္စည်းများ",
     "name": "Tamper Evident Seal လုံခြုံရေးတံဆိပ်",
     "description": "ပုလင်းဖွင့်ထားခြင်း ရှိ/မရှိ သိရှိရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-130",
@@ -2594,7 +2601,8 @@
     "categoryName": "ထုပ်ပိုးရေးပစ္စည်းများ",
     "name": "Honey Product Label ပျားရည်တံဆိပ်",
     "description": "ထုတ်ကုန်အချက်အလက်ကပ်ရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-131",
@@ -2602,7 +2610,8 @@
     "categoryName": "ထုပ်ပိုးရေးပစ္စည်းများ",
     "name": "Shrink Band ပုလင်းလည်ပင်းပတ်တံဆိပ်",
     "description": "အဖုံးလုံခြုံရေးအတွက်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-132",
@@ -2610,7 +2619,8 @@
     "categoryName": "ထုပ်ပိုးရေးပစ္စည်းများ",
     "name": "Honey Carton ပျားရည်ပုံး",
     "description": "ပုလင်းများ ထုပ်ပိုးပို့ဆောင်ရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-133",
@@ -2618,7 +2628,8 @@
     "categoryName": "ထုပ်ပိုးရေးပစ္စည်းများ",
     "name": "Food Grade Storage Drum အစားအသောက်သုံးဒရမ်",
     "description": "ပျားရည်အမြောက်အများ သိုလှောင်ရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-134",
@@ -2626,7 +2637,8 @@
     "categoryName": "ထုပ်ပိုးရေးပစ္စည်းများ",
     "name": "Honey Dispenser ပျားရည်ဖြန့်စက်",
     "description": "ပျားရည်ဖြန့်ဝေရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-135",
@@ -2634,7 +2646,8 @@
     "categoryName": "သယ်ယူ/တိုင်းတာ/အထွေထွေ",
     "name": "Digital Weighing Scale ဒစ်ဂျစ်တယ်ချိန်ခွင်",
     "description": "ပျားရည်နှင့် ပစ္စည်းများ ချိန်ရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-136",
@@ -2642,7 +2655,8 @@
     "categoryName": "သယ်ယူ/တိုင်းတာ/အထွေထွေ",
     "name": "Hive Scale ပျားအုံအလေးချိန်ချိန်ခွင်",
     "description": "ပျားအုံအလေးချိန် ပြောင်းလဲမှုစောင့်ကြည့်ရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-137",
@@ -2650,7 +2664,8 @@
     "categoryName": "သယ်ယူ/တိုင်းတာ/အထွေထွေ",
     "name": "Hive Ratchet Strap ပျားအုံချည်ကြိုး",
     "description": "ရွှေ့ပြောင်းသယ်ယူစဉ် ပျားအုံချည်ရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-138",
@@ -2658,7 +2673,8 @@
     "categoryName": "သယ်ယူ/တိုင်းတာ/အထွေထွေ",
     "name": "Hive Carrier ပျားအုံသယ်လက်ကိုင်",
     "description": "ပျားအုံဘူး သယ်ယူရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-139",
@@ -2666,7 +2682,8 @@
     "categoryName": "သယ်ယူ/တိုင်းတာ/အထွေထွေ",
     "name": "Hive Hand Truck ပျားအုံတွန်းလှည်း",
     "description": "ပျားအုံများ ရွှေ့ရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-140",
@@ -2674,7 +2691,8 @@
     "categoryName": "သယ်ယူ/တိုင်းတာ/အထွေထွေ",
     "name": "Frame Storage Box ဘောင်သိုလှောင်ဘူး",
     "description": "အသုံးမပြုသောဘောင်များ သိမ်းရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-141",
@@ -2682,7 +2700,8 @@
     "categoryName": "သယ်ယူ/တိုင်းတာ/အထွေထွေ",
     "name": "Bee Equipment Tool Bag ကိရိယာအိတ်",
     "description": "ပျားမွေးကိရိယာများ သိမ်းရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-142",
@@ -2690,7 +2709,8 @@
     "categoryName": "သယ်ယူ/တိုင်းတာ/အထွေထွေ",
     "name": "Inspection Notebook စစ်ဆေးမှတ်တမ်းစာအုပ်",
     "description": "ပျားအုံစစ်ဆေးချက် မှတ်တမ်းတင်ရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-143",
@@ -2698,7 +2718,8 @@
     "categoryName": "သယ်ယူ/တိုင်းတာ/အထွေထွေ",
     "name": "Apiary Water Tank ပျားခြံရေသိုလှောင်ကန်",
     "description": "ပျားခြံအတွက် ရေထားရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-144",
@@ -2706,7 +2727,8 @@
     "categoryName": "သယ်ယူ/တိုင်းတာ/အထွေထွေ",
     "name": "Hive Ventilation Screen လေဝင်လေထွက်ဇကာ",
     "description": "ပျားအုံလေဝင်လေထွက် ထိန်းရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-145",
@@ -2714,7 +2736,8 @@
     "categoryName": "သယ်ယူ/တိုင်းတာ/အထွေထွေ",
     "name": "Hive Paint ပျားအုံဆေးသုတ်ဆေး",
     "description": "ပျားအုံအပြင်ဘက် ကာကွယ်သုတ်ရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   },
   {
     "id": "bee-eq-146",
@@ -2722,7 +2745,8 @@
     "categoryName": "သယ်ယူ/တိုင်းတာ/အထွေထွေ",
     "name": "Hive Assembly Nails & Glue ဘူးတပ်သံနှင့်ကော်",
     "description": "ပျားအုံနှင့် ဘောင်တပ်ဆင်ရန်။",
-    "imageSource": "ပစ္စည်းအမျိုးအစားကို ကိုယ်စားပြုသော ရည်ညွှန်းပုံ"
+    "imageSource": "မှန်ကန်သောပုံ မထည့်ရသေးပါ",
+    "image": null
   }
 ];
     const beeEquipmentCategories = {"hive":"ပျားအုံနှင့် အစိတ်အပိုင်းများ","suit":"အကာအကွယ်ဝတ်စုံ","tools":"စစ်ဆေးရေးကိရိယာများ","feeder":"အစာနှင့် ရေပေးကိရိယာများ","queen":"ဘုရင်မနှင့် ပျားအုပ်မွေးမြူရေး","pest":"ပိုးမွှားစောင့်ကြည့်ရေး","harvest":"ပျားရည်ထုတ်ယူရေး","wax":"ဖယောင်းပြုပြင်ထုတ်လုပ်ရေး","pack":"ထုပ်ပိုးရေးပစ္စည်းများ","access":"သယ်ယူ/တိုင်းတာ/အထွေထွေ"};
@@ -3125,7 +3149,8 @@
       if (sbClient) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.6.0";
+    const APP_VERSION = "0.1.0";
+    const APP_DISPLAY_VERSION = "0.1";
     const APP_BUILD = "2026.12.14-equipment-marketplace-auth";
 
     function hashPasswordSimple(pw) {
@@ -3179,15 +3204,15 @@
           state.pendingUpdate = info;
           if (applyButton) applyButton.disabled = false;
           if (banner) banner.classList.add("show");
-          if (desc) desc.textContent = "v" + info.version + " — " + (info.notes || "Update အသစ် ရှိပါသည်");
-          setUpdateStatus("Update အသစ် v" + info.version + " ရရှိပါပြီ။");
+          if (desc) desc.textContent = "v" + (info.displayVersion || APP_DISPLAY_VERSION) + " — " + (info.notes || "Update အသစ် ရှိပါသည်");
+          setUpdateStatus("Update အသစ် v" + (info.displayVersion || APP_DISPLAY_VERSION) + " ရရှိပါပြီ။");
           if (manual) alert("Update အသစ် v" + info.version + " ရရှိပါပြီ။ Update လုပ်နိုင်ပါသည်။");
         } else {
           state.pendingUpdate = null;
           if (applyButton) applyButton.disabled = true;
           if (banner) banner.classList.remove("show");
-          setUpdateStatus("နောက်ဆုံးဗားရှင်း v" + APP_VERSION + " ဖြစ်ပါသည်။");
-          if (manual) alert("သင့် App သည် နောက်ဆုံးဗားရှင်း v" + APP_VERSION + " ဖြစ်ပါသည်။");
+          setUpdateStatus("နောက်ဆုံးဗားရှင်း v" + APP_DISPLAY_VERSION + " ဖြစ်ပါသည်။");
+          if (manual) alert("သင့် App သည် နောက်ဆုံးဗားရှင်း v" + APP_DISPLAY_VERSION + " ဖြစ်ပါသည်။");
         }
       } catch (e) {
         setUpdateStatus("Update Server ကို မချိတ်ဆက်နိုင်ပါ။ အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ။");
@@ -3912,7 +3937,10 @@
       if (count) count.textContent = list.length + " မျိုး ပြသထားသည် / စုစုပေါင်း " + beeEquipmentCatalog.length + " မျိုး";
       grid.innerHTML = list.map(item => `
         <div class="equipment-card">
-          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.onerror=null;this.src='https://buzzbee.com.au/cdn/shop/files/beehive-kits-supreme-2048x2048-New-accessories-001_grande.jpg?v=1712711586'">
+          <div class="equipment-photo-wrap">
+            ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onclick="openEquipmentImage('${escapeHtml(item.image)}','${escapeHtml(item.name)}')" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ""}
+            <div class="equipment-no-photo" style="display:${item.image ? "none" : "flex"};">📷<span>မှန်ကန်သောပုံ ထည့်သွင်းနေဆဲ</span></div>
+          </div>
           <div class="equipment-info">
             <div class="badge badge-gold">${escapeHtml(item.categoryName)}</div>
             <div class="equipment-name">${escapeHtml(item.name)}</div>
@@ -3924,6 +3952,25 @@
           </div>
         </div>
       `).join("") || '<p class="muted">ရှာဖွေမှုနှင့် ကိုက်ညီသောပစ္စည်း မတွေ့ပါ။</p>';
+    }
+
+    function openEquipmentImage(url, title) {
+      if (!url) return;
+      const modal = document.getElementById("equipmentImageModal");
+      const image = document.getElementById("equipmentImageFull");
+      const caption = document.getElementById("equipmentImageCaption");
+      if (!modal || !image) return;
+      image.src = url;
+      image.alt = title || "ပစ္စည်းဓာတ်ပုံ";
+      if (caption) caption.textContent = title || "";
+      modal.classList.add("open");
+    }
+
+    function closeEquipmentImage() {
+      const modal = document.getElementById("equipmentImageModal");
+      const image = document.getElementById("equipmentImageFull");
+      if (modal) modal.classList.remove("open");
+      if (image) image.src = "";
     }
 
     function selectEquipmentForListing(id, mode) {
@@ -4469,5 +4516,12 @@
     restoreAuthSession();
     checkForAppUpdate(false);
   </script>
+  <div id="equipmentImageModal" class="modal-backdrop" onclick="closeEquipmentImage()">
+    <div class="equipment-image-modal" onclick="event.stopPropagation()">
+      <div class="row-between"><strong>ပစ္စည်းဓာတ်ပုံ</strong><button class="btn btn-outline btn-sm" onclick="closeEquipmentImage()">ပိတ်ရန် ✕</button></div>
+      <img id="equipmentImageFull" src="" alt="ပစ္စည်းဓာတ်ပုံ အပြည့်အစုံ" />
+      <div id="equipmentImageCaption" class="equipment-image-caption"></div>
+    </div>
+  </div>
 </body>
 </html>

@@ -2961,12 +2961,15 @@
           }
         });
         const authListener = sbClient.auth.onAuthStateChange((event) => {
+          // A transient token-refresh/network failure can emit SIGNED_OUT.
+          // Keep the locally cached profile visible; explicit app logout clears it in logoutAccount().
           if (event === "SIGNED_OUT") {
-            state.currentUser = { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true };
-            state.users = [];
-            state.role = "member";
-            state.apiaries = []; state.harvests = []; state.hiveInspections = [];
-            try { localStorage.setItem(DB_KEY, JSON.stringify({ ...state, users: [], currentUser: state.currentUser, role: "member" })); } catch (e) {}
+            if (state.currentUser && state.currentUser.id && state.currentUser.id !== "guest") {
+              state.authConnectionStatus = "offline";
+              renderAll();
+            }
+          } else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+            state.authConnectionStatus = "online";
             renderAll();
           }
         });

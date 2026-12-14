@@ -4115,6 +4115,27 @@
       `).join("") || '<p class="muted">ရှာဖွေမှုနှင့် ကိုက်ညီသောပစ္စည်း မတွေ့ပါ။</p>';
     }
 
+    function retryMarketplaceImage(image) {
+      if (!image) return;
+      if (image.dataset.proxyTried !== "1") {
+        image.dataset.proxyTried = "1";
+        const original = image.dataset.original || image.src;
+        image.src = "https://images.weserv.nl/?url=" + encodeURIComponent(original);
+        return;
+      }
+      const fallback = document.createElement("div");
+      fallback.className = "market-list-image";
+      fallback.style.cssText = "min-height:90px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#f8f5ed;";
+      fallback.appendChild(document.createTextNode("📷 ပုံမပေါ်ပါ "));
+      const link = document.createElement("a");
+      link.href = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent((image.alt || "beekeeping equipment") + " beekeeping equipment");
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "Google ပုံရှာရန်";
+      fallback.appendChild(link);
+      image.replaceWith(fallback);
+    }
+
     function retryEquipmentImage(image) {
       if (!image) return;
       if (image.dataset.proxyTried !== "1") {
@@ -4201,7 +4222,7 @@
         return `
           <div class="feed-item">
             <div class="feed-body">
-              ${photo ? '<img class="market-list-image" src="'+escapeHtml(photo)+'" alt="'+escapeHtml(m.title)+'" loading="lazy" onerror="this.style.display=\'none\'">' : '<div class="market-list-image" style="height:100px;display:flex;align-items:center;justify-content:center;font-size:2rem;">🐝</div>'}
+              ${photo ? '<img class="market-list-image" src="'+escapeHtml(photo)+'" data-original="'+escapeHtml(photo)+'" alt="'+escapeHtml(m.title)+'" loading="lazy" referrerpolicy="no-referrer" onerror="retryMarketplaceImage(this)">' : '<div class="market-list-image" style="height:100px;display:flex;align-items:center;justify-content:center;font-size:2rem;">🐝</div>'}
               <div class="row-between">
                 <div style="font-weight:700;">${escapeHtml(m.title)}</div>
                 <span class="badge ${isBuy ? 'badge-gold' : ''}">${isBuy ? 'ဝယ်လိုသည်' : 'ရောင်းရန်'}</span>

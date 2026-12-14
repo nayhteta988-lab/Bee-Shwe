@@ -2,5 +2,5 @@
   "version": "5.9.0",
   "displayVersion": "0.1",
   "build": "2026.12.14-device-compat-and-image-recovery",
-  "notes": "Improves narrow-screen layout and accessibility zoom; retries unavailable equipment photos through an image proxy and provides Google Images search fallback; Android minSdk remains API 21."
+  "notes": "Improves narrow-screen layout and accessibility zoom; replaces 11 mismatched equipment photos with product-specific images found through Google Images; retries unavailable photos through an image proxy and provides Google Images search fallback; Android minSdk remains API 21."
 }

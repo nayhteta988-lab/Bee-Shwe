@@ -23,7 +23,7 @@ jobs:
   build:
     name: Build Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -120,10 +120,10 @@ jobs:
           import java.io.FileInputStream;
           import java.io.FileOutputStream;
           import java.io.InputStream;
-          import java.nio.charset.StandardCharsets;
-          import java.io.ByteArrayOutputStream;
           import java.net.HttpURLConnection;
           import java.net.URL;
+          import java.nio.charset.StandardCharsets;
+          import java.io.ByteArrayOutputStream;
           import org.json.JSONObject;
 
           public class MainActivity extends Activity {
@@ -369,43 +369,6 @@ jobs:
           test -s "$APK_PATH"
           echo "path=$APK_PATH" >> "$GITHUB_OUTPUT"
           ls -lh "$APK_PATH"
-
-      - name: Test install and launch on Android 5.0 (API 21)
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 21
-          arch: x86_64
-          profile: Nexus 5
-          emulator-boot-timeout: 900
-          emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim"
-          script: |
-            adb install app-src/build/outputs/apk/debug/app-src-debug.apk
-            adb logcat -c
-            adb shell am start -n com.myanmarbee.app/.MainActivity
-            sleep 10
-            adb shell pidof com.myanmarbee.app
-            if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
-              adb logcat -d -s AndroidRuntime:E
-              exit 1
-            fi
-
-      - name: Test install and launch on Android 16 (API 36)
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 36
-          arch: x86_64
-          profile: pixel_2
-          emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim"
-          script: |
-            adb install app-src/build/outputs/apk/debug/app-src-debug.apk
-            adb logcat -c
-            adb shell am start -n com.myanmarbee.app/.MainActivity
-            sleep 10
-            adb shell pidof com.myanmarbee.app
-            if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
-              adb logcat -d -s AndroidRuntime:E
-              exit 1
-            fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

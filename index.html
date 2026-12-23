@@ -969,6 +969,10 @@
     .account-section .divider{height:1px;background:var(--border);margin:16px 0}
     .account-section .switch-row{padding:12px 0}
     body.auth-required #accountModal .modal-box{max-height:90vh;overflow-y:auto}
+    .kyc-approved{background:#e8f7ed;border:1px solid #86d6a1;color:#14532d;border-radius:10px;padding:10px 12px;font-size:.84rem;margin:8px 0;line-height:1.5}
+    .kyc-pending{background:#fff7df;border:1px solid #f3cf72;color:#704b00;border-radius:10px;padding:10px 12px;font-size:.84rem;margin:8px 0;line-height:1.5}
+    #supportThreadMessages{max-height:300px;overflow:auto}
+    #kycSubmitForm .form-group{margin-top:10px}
   </style>
 </head>
 <body>
@@ -1283,6 +1287,8 @@
 
       <div class="account-section-nav">
         <button class="btn btn-outline btn-sm" onclick="scrollAccountSection('profile-edit')">👤 Profile</button>
+        <button class="btn btn-outline btn-sm" onclick="scrollAccountSection('kyc-section')">🛡️ KYC</button>
+        <button class="btn btn-outline btn-sm" onclick="scrollAccountSection('support-section')">🎧 Support</button>
         <button class="btn btn-outline btn-sm" onclick="scrollAccountSection('personal-settings')">⚙️ Personal Settings</button>
         <button class="btn btn-outline btn-sm" onclick="scrollAccountSection('account-security')">🔐 Security</button>
       </div>
@@ -1310,6 +1316,23 @@
           <input type="text" id="profileRegionInput" class="form-input" autocomplete="address-level2" placeholder="ဥပမာ - နောင်ချို၊ မန္တလေး" />
         </div>
         <button class="btn btn-primary" style="width:100%;" onclick="saveProfileInfo()">💾 Profile အချက်အလက် သိမ်းမယ်</button>
+      </section>
+
+      <section id="kyc-section" class="card-box account-section">
+        <div class="account-section-heading">🛡️ KYC အထောက်အထား အတည်ပြုခြင်း</div>
+        <p class="muted">အကောင့်ပိုင်ရှင်အစစ်ဖြစ်ကြောင်း စစ်ဆေးရန် အထောက်အထားတင်ပါ။ KYC မအတည်ပြုရသေးသူများသည် ဈေးကွက်တွင် ရောင်းချသူစာရင်း မတင်နိုင်ပါ။ ဝယ်ယူလိုသူစာရင်းတင်ခြင်းနှင့် App ၏ အခြားလုပ်ဆောင်ချက်များကို ဆက်သုံးနိုင်ပါသည်။</p>
+        <div id="kycStatusPanel" class="security-banner">KYC အခြေအနေကို စစ်ဆေးနေပါသည်...</div>
+        <div id="kycSubmitForm">
+          <div class="form-group"><label class="form-label" for="kycLegalName">မှတ်ပုံတင် / Passport ပေါ်ရှိ အမည်အပြည့်အစုံ</label><input id="kycLegalName" class="form-input" maxlength="120" placeholder="အမည်အပြည့်အစုံ" /></div>
+          <div class="form-group"><label class="form-label" for="kycDocumentType">အထောက်အထားအမျိုးအစား</label><select id="kycDocumentType" class="form-input"><option value="myanmar_nrc">နိုင်ငံသားစိစစ်ရေးကတ် (NRC)</option><option value="passport">Passport</option><option value="other">အခြားအစိုးရထုတ် ID</option></select></div>
+          <div class="form-group"><label class="form-label" for="kycLast4">ID နံပါတ်၏ နောက်ဆုံး ၄ လုံး (ရွေးချယ်နိုင်)</label><input id="kycLast4" class="form-input" maxlength="4" placeholder="နောက်ဆုံး ၄ လုံးသာ" /></div>
+          <div class="form-group"><label class="form-label" for="kycFrontFile">ID ကတ် / Passport ရှေ့ဘက်ဓာတ်ပုံ (မဖြစ်မနေ)</label><input id="kycFrontFile" class="form-input" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" /></div>
+          <div class="form-group"><label class="form-label" for="kycBackFile">နောက်ဘက်ဓာတ်ပုံ (ရှိပါက)</label><input id="kycBackFile" class="form-input" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" /></div>
+          <div class="form-group"><label class="form-label" for="kycSelfieFile">ID ကိုင်ထားသော Selfie (ရွေးချယ်နိုင်)</label><input id="kycSelfieFile" class="form-input" type="file" accept="image/jpeg,image/png,image/webp" /></div>
+          <label class="switch-row"><input type="checkbox" id="kycConsent" /> <span>ကျွန်ုပ်၏ အထောက်အထားများကို အကောင့်အတည်ပြုရေးအတွက်သာ အသုံးပြုရန် သဘောတူပါသည်။</span></label>
+          <button class="btn btn-primary" style="width:100%;" onclick="submitKyc()">📤 KYC တင်သွင်းမယ်</button>
+          <p class="muted">အရေးကြီး: ID နံပါတ်အပြည့်အစုံကို App က မသိမ်းပါ။ ဓာတ်ပုံများကို Private Storage တွင် သိမ်းပြီး Owner/Admin သာ စစ်ဆေးနိုင်ပါသည်။ အတည်ပြုရန် လူကိုယ်တိုင် စစ်ဆေးမှုလိုအပ်သည်။</p>
+        </div>
       </section>
 
       <section id="personal-settings" class="card-box account-section">
@@ -1357,6 +1380,23 @@
           <input type="password" id="confirmNewPasswordInput" class="form-input" autocomplete="new-password" placeholder="Password အသစ် အတည်ပြုရန်" />
         </div>
         <button class="btn btn-primary" style="width:100%;" onclick="changeAccountPassword()">🔒 Password အသစ် သိမ်းမယ်</button>
+      </section>
+
+      <section id="support-section" class="card-box account-section">
+        <div class="account-section-heading">🎧 Customer Support</div>
+        <p class="muted">App အသုံးပြုရာတွင် အခက်အခဲ၊ ငွေပေးချေမှု၊ KYC သို့မဟုတ် လိမ်လည်မှုသံသယများကို Support သို့ တင်ပြနိုင်ပါသည်။</p>
+        <div class="form-group"><label class="form-label" for="supportCategory">ပြဿနာအမျိုးအစား</label><select id="supportCategory" class="form-input"><option value="general">အထွေထွေ</option><option value="account">အကောင့် / Login</option><option value="kyc">KYC အတည်ပြုခြင်း</option><option value="marketplace">ဈေးကွက် / ရောင်းဝယ်မှု</option><option value="payment">ငွေပေးချေမှု</option><option value="technical">နည်းပညာပြဿနာ</option><option value="report">လိမ်လည်မှု တိုင်ကြားခြင်း</option></select></div>
+        <div class="form-group"><label class="form-label" for="supportSubject">ခေါင်းစဉ်</label><input id="supportSubject" class="form-input" maxlength="120" placeholder="ပြဿနာအကျဉ်းချုပ်" /></div>
+        <div class="form-group"><label class="form-label" for="supportMessage">အသေးစိတ်</label><textarea id="supportMessage" class="form-textarea" rows="4" maxlength="5000" placeholder="ဖြစ်ပွားပုံနှင့် လိုအပ်သောအကူအညီကို ရေးပါ..."></textarea></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="createSupportTicket()">တိုင်ကြားချက် / အကူအညီတောင်းခံမှု ပို့မယ်</button>
+        <div class="account-section-heading" style="margin-top:16px;">သင့် Support တောင်းဆိုချက်များ</div>
+        <div id="supportTicketList"></div>
+        <div id="supportThreadPanel" style="display:none;margin-top:12px;" class="card-box">
+          <div class="row-between"><strong id="supportThreadTitle">စကားပြောမှတ်တမ်း</strong><button class="btn btn-outline btn-sm" onclick="closeSupportThread()">ပိတ်မယ်</button></div>
+          <div id="supportThreadMessages" style="margin:10px 0;"></div>
+          <textarea id="supportReplyInput" class="form-textarea" rows="3" maxlength="5000" placeholder="ပြန်စာရေးပါ..."></textarea>
+          <button id="supportReplyButton" class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="sendSupportReply()">ပြန်စာပို့မယ်</button>
+        </div>
       </section>
 
       <section class="card-box account-section">
@@ -1460,6 +1500,15 @@
         <div id="adminReportsContainer" style="margin-top:8px;"></div>
       </div>
 
+      <div class="card-box">
+        <div class="row-between"><strong>🛡️ KYC စစ်ဆေးရန်</strong><button class="btn btn-outline btn-sm" onclick="refreshAdminQueues()">ပြန်စစ်မယ်</button></div>
+        <div class="muted">တင်သွင်းထားသော အထောက်အထားများကို Private Link ဖြင့်သာ ကြည့်ရှုနိုင်သည်။ အတည်ပြု / ပြန်တင်ခိုင်း / ငြင်းပယ် ဆောင်ရွက်ပါ။</div>
+        <div id="adminKycQueue" style="margin-top:8px;"></div>
+      </div>
+      <div class="card-box">
+        <div class="row-between"><strong>🎧 Customer Support စီမံခန့်ခွဲမှု</strong><button class="btn btn-outline btn-sm" onclick="refreshAdminQueues()">ပြန်စစ်မယ်</button></div>
+        <div id="adminSupportQueue" style="margin-top:8px;"></div>
+      </div>
       <div class="card-box">
         <strong>📢 အရေးကြီး ကြေညာချက် တင်ရန်</strong>
         <div class="form-group" style="margin-top: 8px;">
@@ -3167,6 +3216,12 @@
     let searchQueryText = "";
     let marketplaceFilter = "all";
     let authStateSubscription = null;
+    let currentKycSubmission = null;
+    let supportTickets = [];
+    let supportMessages = [];
+    let activeSupportTicketId = null;
+    let adminKycQueue = [];
+    let adminSupportQueue = [];
 
     function loadState() {
       try {
@@ -3405,6 +3460,164 @@
       if (state.notifications.length > 30) state.notifications.pop();
     }
 
+
+    function kycStatusText(status) {
+      return ({pending:"စစ်ဆေးဆဲ",approved:"အတည်ပြုပြီး",rejected:"ငြင်းပယ်ထားသည်",resubmit:"ပြန်လည်တင်ရန်"})[status] || "မတင်ရသေးပါ";
+    }
+    function supportStatusText(status) {
+      return ({open:"ဖွင့်ထားသည်",in_progress:"စစ်ဆေးနေသည်",waiting_user:"အသုံးပြုသူအကြောင်းပြန်ရန်",resolved:"ဖြေရှင်းပြီး",closed:"ပိတ်ပြီး"})[status] || status;
+    }
+    async function loadKycAndSupport() {
+      if (!sbClient || isGuestUser()) return;
+      const uid=state.currentUser.id;
+      const [k,s]=await Promise.all([
+        sbClient.from("kyc_submissions").select("*").eq("user_id",uid).maybeSingle(),
+        sbClient.from("support_tickets").select("id,subject,category,status,priority,created_at,updated_at").eq("user_id",uid).order("updated_at",{ascending:false})
+      ]);
+      if(k.error) console.error("KYC load:",k.error.message); else currentKycSubmission=k.data||null;
+      if(s.error) console.error("Support load:",s.error.message); else supportTickets=s.data||[];
+      if(canManage()) await refreshAdminQueues();
+      renderKycPanel(); renderSupportTickets();
+    }
+    function renderKycPanel() {
+      const box=document.getElementById("kycStatusPanel"), form=document.getElementById("kycSubmitForm");
+      if(!box) return;
+      const k=currentKycSubmission;
+      if(!k){box.textContent="KYC မတင်ရသေးပါ။ ရောင်းချသူအဖြစ် စာရင်းတင်ရန် အတည်ပြုချက်လိုအပ်ပါသည်။";box.className="security-banner";if(form)form.style.display="block";return;}
+      box.textContent="KYC အခြေအနေ: "+kycStatusText(k.status)+(k.review_note?" — "+k.review_note:"")+(k.reviewed_at?" • "+new Date(k.reviewed_at).toLocaleDateString("my-MM"):"");
+      box.className=k.status==="approved"?"kyc-approved":(k.status==="rejected"?"security-banner":"kyc-pending");
+      if(form)form.style.display=k.status==="approved"?"none":"block";
+    }
+    async function submitKyc() {
+      if(!sbClient||isGuestUser()) return alert("KYC တင်ရန် Login ဝင်ပါ။");
+      const name=document.getElementById("kycLegalName").value.trim();
+      const docType=document.getElementById("kycDocumentType").value;
+      const last4=document.getElementById("kycLast4").value.trim();
+      const front=document.getElementById("kycFrontFile").files[0];
+      const back=document.getElementById("kycBackFile").files[0];
+      const selfie=document.getElementById("kycSelfieFile").files[0];
+      if(name.length<3||!front) return alert("အမည်အပြည့်အစုံနှင့် ID ရှေ့ဘက်ဓာတ်ပုံ ထည့်ပါ။");
+      if(!document.getElementById("kycConsent").checked) return alert("KYC အချက်အလက်အသုံးပြုမှု သဘောတူညီချက်ကို အမှန်ခြစ်ပါ။");
+      if(last4 && !/^[0-9A-Za-z]{4}$/.test(last4)) return alert("ID နောက်ဆုံး ၄ လုံးသာ ထည့်ပါ။");
+      const files=[front,back,selfie].filter(Boolean);
+      if(files.some(x=>x.size>10*1024*1024)) return alert("ဖိုင်တစ်ခုချင်းစီ 10MB ထက် မကျော်ရပါ။");
+      const allowed=["image/jpeg","image/png","image/webp","application/pdf"];
+      if(files.some(x=>!allowed.includes(x.type))) return alert("JPG, PNG, WEBP သို့မဟုတ် PDF ဖိုင်သာ တင်နိုင်ပါသည်။");
+      const uploaded=[];
+      async function uploadKycFile(file,label){
+        if(!file) return null;
+        const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+        const path=state.currentUser.id+"/"+Date.now()+"_"+label+"."+ext;
+        const result=await sbClient.storage.from("kyc-documents").upload(path,file,{contentType:file.type,upsert:false});
+        if(result.error) throw result.error;
+        uploaded.push(path); return path;
+      }
+      try {
+        const frontPath=await uploadKycFile(front,"front");
+        const backPath=await uploadKycFile(back,"back");
+        const selfiePath=await uploadKycFile(selfie,"selfie");
+        const payload={user_id:state.currentUser.id,legal_name:name,document_type:docType,document_last4:last4||null,front_path:frontPath,back_path:backPath,selfie_path:selfiePath};
+        const {data,error}=await sbClient.from("kyc_submissions").upsert(payload,{onConflict:"user_id"}).select().single();
+        if(error) throw error;
+        currentKycSubmission=data;
+        document.getElementById("kycFrontFile").value="";
+        document.getElementById("kycBackFile").value="";
+        document.getElementById("kycSelfieFile").value="";
+        document.getElementById("kycConsent").checked=false;
+        renderKycPanel();
+        alert("KYC တင်သွင်းပြီးပါပြီ။ Owner/Admin မှ စစ်ဆေးပြီး အခြေအနေပြောင်းပေးပါမည်။");
+        if(canManage()) await refreshAdminQueues();
+      } catch(e) {
+        if(uploaded.length) await sbClient.storage.from("kyc-documents").remove(uploaded);
+        alert("KYC တင်သွင်းမအောင်မြင်ပါ: "+(e.message||"ပြန်ကြိုးစားပါ။"));
+      }
+    }
+    async function refreshAdminQueues() {
+      if(!canManage()||!sbClient) return;
+      const [k,s]=await Promise.all([
+        sbClient.from("kyc_submissions").select("*").order("submitted_at",{ascending:false}).limit(100),
+        sbClient.from("support_tickets").select("id,user_id,subject,category,status,priority,created_at,updated_at").order("updated_at",{ascending:false}).limit(100)
+      ]);
+      if(!k.error) adminKycQueue=k.data||[];
+      if(!s.error) adminSupportQueue=s.data||[];
+      renderAdminKycQueue(); renderAdminSupportQueue();
+    }
+    async function renderAdminKycQueue() {
+      const el=document.getElementById("adminKycQueue"); if(!el||!canManage()) return;
+      if(!adminKycQueue.length){el.innerHTML='<p class="muted">KYC တင်သွင်းထားသူ မရှိသေးပါ။</p>';return;}
+      const rows=[];
+      for(const k of adminKycQueue){
+        const paths=[["ရှေ့ဘက်",k.front_path],["နောက်ဘက်",k.back_path],["Selfie",k.selfie_path]].filter(x=>x[1]);
+        const links=[];
+        for(const pair of paths){const r=await sbClient.storage.from("kyc-documents").createSignedUrl(pair[1],300);if(!r.error&&r.data?.signedUrl)links.push('<a target="_blank" rel="noopener" href="'+escapeHtml(r.data.signedUrl)+'">'+pair[0]+' ကြည့်ရန်</a>');}
+        rows.push('<div class="card-box"><strong>'+escapeHtml(k.legal_name)+'</strong><div class="muted">'+escapeHtml(k.user_id)+' • '+escapeHtml(kycStatusText(k.status))+' • '+escapeHtml(k.document_type)+'</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;">'+links.join(" ")+'</div><div class="muted">'+(k.document_last4?"ID နောက်ဆုံး ၄ လုံး: "+escapeHtml(k.document_last4):"ID နံပါတ် မသိမ်းထားပါ")+'</div><input class="form-input" id="kycReviewNote_'+k.id+'" maxlength="500" placeholder="စစ်ဆေးချက် / ပြန်တင်ရန် အကြောင်းပြချက်" value="'+escapeHtml(k.review_note||"")+'" /><div class="btn-grid" style="margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="reviewKyc(\''+k.id+'\',\'approved\')">အတည်ပြုမယ်</button><button class="btn btn-outline btn-sm" onclick="reviewKyc(\''+k.id+'\',\'resubmit\')">ပြန်တင်ခိုင်းမယ်</button><button class="btn btn-danger btn-sm" onclick="reviewKyc(\''+k.id+'\',\'rejected\')">ငြင်းပယ်မယ်</button></div></div>');
+      }
+      el.innerHTML=rows.join("");
+    }
+    async function reviewKyc(id,status) {
+      if(!canManage()) return alert("ခွင့်ပြုချက်မရှိပါ။");
+      const note=document.getElementById("kycReviewNote_"+id)?.value.trim()||null;
+      const {error}=await sbClient.from("kyc_submissions").update({status,review_note:note,reviewed_at:new Date().toISOString(),reviewed_by:state.currentUser.id}).eq("id",id);
+      if(error) return alert("KYC အခြေအနေ မပြောင်းနိုင်ပါ: "+error.message);
+      await refreshAdminQueues();
+      if(currentKycSubmission?.id===id){currentKycSubmission.status=status;currentKycSubmission.review_note=note;renderKycPanel();}
+      alert("KYC အခြေအနေ ပြောင်းလဲပြီးပါပြီ။");
+    }
+    async function createSupportTicket() {
+      if(!sbClient||isGuestUser()) return alert("Support တောင်းဆိုရန် Login ဝင်ပါ။");
+      const subject=document.getElementById("supportSubject").value.trim();
+      const body=document.getElementById("supportMessage").value.trim();
+      const category=document.getElementById("supportCategory").value;
+      if(subject.length<4||!body) return alert("ခေါင်းစဉ်နှင့် အသေးစိတ်ကို ဖြည့်ပါ။");
+      const {data:ticket,error}=await sbClient.from("support_tickets").insert({user_id:state.currentUser.id,subject,category}).select().single();
+      if(error) return alert("Support တောင်းဆိုမှု မပို့နိုင်ပါ: "+error.message);
+      const {error:msgError}=await sbClient.from("support_messages").insert({ticket_id:ticket.id,sender_id:state.currentUser.id,body});
+      if(msgError) return alert("Ticket ဖွင့်ပြီးပါပြီ၊ သို့သော် စာပို့မှု မအောင်မြင်ပါ။ Ticket ID: "+ticket.id);
+      document.getElementById("supportSubject").value="";document.getElementById("supportMessage").value="";
+      await loadKycAndSupport();await openSupportTicket(ticket.id);
+      alert("Customer Support သို့ ပို့ပြီးပါပြီ။");
+    }
+    function renderSupportTickets() {
+      const el=document.getElementById("supportTicketList");if(!el)return;
+      el.innerHTML=supportTickets.length?supportTickets.map(t=>'<button class="btn btn-outline" style="width:100%;text-align:left;margin:4px 0;" onclick="openSupportTicket(\''+t.id+'\')"><strong>'+escapeHtml(t.subject)+'</strong><div class="muted">'+escapeHtml(supportStatusText(t.status))+' • '+escapeHtml(new Date(t.updated_at||t.created_at).toLocaleString("my-MM"))+'</div></button>').join(""):'<p class="muted">Support တောင်းဆိုချက် မရှိသေးပါ။</p>';
+    }
+    async function openSupportTicket(id) {
+      if(!sbClient)return;
+      const ticket=supportTickets.find(t=>t.id===id)||adminSupportQueue.find(t=>t.id===id);
+      if(!ticket&&!canManage())return;
+      activeSupportTicketId=id;
+      const {data,error}=await sbClient.from("support_messages").select("id,sender_id,body,created_at").eq("ticket_id",id).order("created_at",{ascending:true});
+      if(error)return alert("စာများ ရယူမရပါ: "+error.message);
+      supportMessages=data||[];
+      const panel=document.getElementById("supportThreadPanel");if(panel)panel.style.display="block";
+      const title=document.getElementById("supportThreadTitle");if(title)title.textContent=(ticket?.subject||"Support Ticket")+" • "+(ticket?supportStatusText(ticket.status):"");
+      const reply=document.getElementById("supportReplyButton");
+      if(reply)reply.style.display=ticket&&["resolved","closed"].includes(ticket.status)?"none":"block";
+      const box=document.getElementById("supportThreadMessages");
+      if(box)box.innerHTML=supportMessages.map(m=>'<div class="card-box" style="margin:5px 0;"><strong>'+(m.sender_id===state.currentUser.id?"သင်":"Support / Admin")+'</strong><div style="white-space:pre-wrap;">'+escapeHtml(m.body)+'</div><div class="muted">'+escapeHtml(new Date(m.created_at).toLocaleString("my-MM"))+'</div></div>').join("");
+      if(panel)panel.scrollIntoView({behavior:"smooth",block:"center"});
+    }
+    function closeSupportThread(){activeSupportTicketId=null;const p=document.getElementById("supportThreadPanel");if(p)p.style.display="none";}
+    async function sendSupportReply() {
+      if(!activeSupportTicketId||!sbClient)return;
+      const body=document.getElementById("supportReplyInput").value.trim();if(!body)return;
+      const {error}=await sbClient.from("support_messages").insert({ticket_id:activeSupportTicketId,sender_id:state.currentUser.id,body});
+      if(error)return alert("ပြန်စာပို့မရပါ: "+error.message);
+      document.getElementById("supportReplyInput").value="";
+      await openSupportTicket(activeSupportTicketId);
+      await loadKycAndSupport();
+    }
+    async function renderAdminSupportQueue() {
+      const el=document.getElementById("adminSupportQueue");if(!el||!canManage())return;
+      el.innerHTML=adminSupportQueue.length?adminSupportQueue.map(t=>'<div class="card-box"><strong>'+escapeHtml(t.subject)+'</strong><div class="muted">User: '+escapeHtml(t.user_id)+' • '+escapeHtml(supportStatusText(t.status))+' • '+escapeHtml(t.category)+'</div><div class="btn-grid" style="margin-top:8px;"><button class="btn btn-outline btn-sm" onclick="switchTab(\'settings\');openSupportTicket(\''+t.id+'\')">စာဖတ် / ပြန်စာ</button><button class="btn btn-primary btn-sm" onclick="setSupportStatus(\''+t.id+'\',\'in_progress\')">စစ်ဆေးနေသည်</button><button class="btn btn-gold btn-sm" onclick="setSupportStatus(\''+t.id+'\',\'resolved\')">ဖြေရှင်းပြီး</button></div></div>').join(""):'<p class="muted">Support တောင်းဆိုချက် မရှိသေးပါ။</p>';
+    }
+    async function setSupportStatus(id,status) {
+      if(!canManage())return;
+      const {error}=await sbClient.from("support_tickets").update({status,updated_at:new Date().toISOString(),closed_at:status==="resolved"||status==="closed"?new Date().toISOString():null}).eq("id",id);
+      if(error)return alert("Ticket အခြေအနေ မပြောင်းနိုင်ပါ: "+error.message);
+      await refreshAdminQueues();
+    }
+
     function scrollAccountSection(sectionId) {
       document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -3562,9 +3775,9 @@
       if (sbClient && canManage()) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.9.7";
-    const APP_DISPLAY_VERSION = "5.9.7";
-    const APP_BUILD = "2026.12.23-user-profile-personal-settings";
+    const APP_VERSION = "5.9.8";
+    const APP_DISPLAY_VERSION = "5.9.8";
+    const APP_BUILD = "2026.12.23-kyc-customer-support";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -3774,6 +3987,7 @@
       };
       state.role = owner ? "owner" : (admin ? "admin" : "member");
       await loadUserPreferences(authUser.id);
+      await loadKycAndSupport();
       if (owner || admin) {
         const { data: profiles, error } = await sbClient.from("profiles")
           .select("id,phone,email,display_name,location,role,account_status")
@@ -4640,6 +4854,7 @@
       const catalogItemId = document.getElementById("marketTitle").dataset.catalogItemId || null;
       if (!title || !rawPrice || !Number.isFinite(amount) || amount < 0) return alert("ပစ္စည်းအမည်နှင့် မှန်ကန်သော ဈေးနှုန်း/ဘတ်ဂျက် ထည့်ပါ။");
       if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") return alert("ဝယ်/ရောင်းစာရင်းတင်ရန် အရင် Login ဝင်ပါ။");
+      if (listingType !== "buy" && currentKycSubmission?.status !== "approved") return alert("ရောင်းချသူစာရင်းတင်ရန် KYC အတည်ပြုချက် လိုအပ်ပါသည်။ အကောင့် > KYC မှ အထောက်အထားတင်ပါ။");
       if (imageUrl && !/^https?:\/\//i.test(imageUrl)) return alert("ဓာတ်ပုံ URL သည် http သို့မဟုတ် https ဖြင့် စရပါမည်။");
       try {
         const { error } = await sbClient.from("marketplace").insert({
@@ -4894,6 +5109,9 @@
       setText("profileRoleDetail", u.role === "owner" ? "စနစ်ပိုင်ရှင်" : (u.role === "admin" ? "စီမံခန့်ခွဲသူ" : "အသုံးပြုသူ"));
       setText("profileCreatedDisplay", u.createdAt ? new Date(u.createdAt).toLocaleDateString("my-MM") : "-");
       setText("profilePendingEmailDisplay", u.pendingEmail ? "အတည်ပြုရန်: " + u.pendingEmail : "");
+      renderKycPanel();
+      renderSupportTickets();
+      if (canManage()) { renderAdminKycQueue(); renderAdminSupportQueue(); }
       const adminShortcut = document.getElementById("accountAdminShortcut");
       if (adminShortcut) adminShortcut.style.display = canManage() ? "inline-flex" : "none";
       const nameInput = document.getElementById("profileNameInput"); if (nameInput && document.activeElement !== nameInput) nameInput.value = u.name || "";

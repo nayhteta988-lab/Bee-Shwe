@@ -1,6 +1,6 @@
 {
-  "version": "5.9.2",
-  "displayVersion": "5.9.2",
-  "build": "2026.12.23-version-display-correction",
-  "notes": "Displays the actual semantic app version 5.9.2 instead of the temporary public label 0.1."
+  "version": "5.9.3",
+  "displayVersion": "5.9.3",
+  "build": "2026.12.23-visual-refresh-ota",
+  "notes": "Delivers the Bee-Shwe visual refresh and information-display improvements through in-app OTA."
 }

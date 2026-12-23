@@ -2,5 +2,5 @@
   "version": "5.9.8",
   "displayVersion": "5.9.8",
   "build": "2026.12.23-kyc-customer-support",
-  "notes": "KYC identity verification for marketplace sellers, private ID document storage, admin review queue, customer support tickets and replies."
+  "notes": "KYC identity verification for marketplace sellers, private ID document storage, verified seller badges, admin review queue, customer support tickets and replies."
 }

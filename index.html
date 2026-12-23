@@ -732,6 +732,36 @@
     @media (min-width:640px) { .equipment-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media (max-width:380px) { .equipment-grid,.grid-2,.btn-grid { grid-template-columns:1fr; } .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } main { padding-left:10px; padding-right:10px; } .equipment-photo-wrap { height:210px; } .header-left { font-size:.96rem; } .icon-btn { padding:6px 7px; font-size:.72rem; } }
   
+
+    /* Structured information layouts: actual data presentation refresh */
+    .data-card{background:#fff;border:1px solid #e1e9e1;border-radius:16px;padding:14px;margin:0 0 11px;box-shadow:0 4px 14px rgba(32,66,43,.055);min-width:0}
+    .data-card-top,.data-footer,.data-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .data-title{font-size:1rem;font-weight:800;line-height:1.4;margin:8px 0;color:#263f30;overflow-wrap:anywhere}
+    .data-tag{display:inline-flex;align-items:center;background:#edf5ed;color:#315d42;border:1px solid #dceadd;border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:800}
+    .data-index{font-size:.72rem;color:#718075;font-weight:800}
+    .data-price{font-size:1.55rem;font-weight:900;color:#246442;line-height:1.25;margin:9px 0}
+    .data-price small{font-size:.78rem;font-weight:600;color:#718075}
+    .data-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+    .data-detail-grid>div{background:#f6f9f6;border:1px solid #e8eee8;border-radius:11px;padding:9px;min-width:0}
+    .data-detail-grid small{display:block;color:#718075;font-size:.7rem;margin-bottom:3px}
+    .data-detail-grid strong{display:block;font-size:.85rem;overflow-wrap:anywhere}
+    .data-note{margin:10px 0 0;padding:9px 10px;background:#f8faf8;border-left:3px solid #8eae91;border-radius:7px;color:#58685d;font-size:.8rem;line-height:1.5;white-space:pre-line}
+    .apiary-hive-total{display:flex;align-items:baseline;gap:7px;margin:8px 0;color:#718075}
+    .apiary-hive-total strong{font-size:2rem;line-height:1;color:#286246}
+    .apiary-hive-total span{font-size:.82rem;font-weight:700}
+    .data-author{display:flex;align-items:center;gap:9px;min-width:0}
+    .avatar-dot{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:#e8f2e9;color:#285b45;font-weight:900;font-size:1rem}
+    .community-message{font-size:.94rem;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere;margin:13px 0;padding:12px;background:#f8faf8;border-radius:11px}
+    .data-actions{justify-content:flex-start;margin:8px 0}
+    .price-data-card{border-left:4px solid #4e8a62}
+    .harvest-data-card{border-left:4px solid #d0a044}
+    .inspection-data-card{border-left:4px solid #759b77}
+    .apiary-data-card{border-left:4px solid #3d7655}
+    .admin-user-card{padding:12px}
+    #priceListContainer,#apiaryListContainer,#harvestListContainer,#hiveInspectionListContainer,#communityListContainer,#adminUsersContainer{display:grid;grid-template-columns:1fr;gap:0}
+    @media(min-width:640px){#priceListContainer,#apiaryListContainer,#harvestListContainer,#hiveInspectionListContainer,#communityListContainer,#adminUsersContainer{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.data-card{margin-bottom:0}}
+    @media(max-width:360px){.data-card{padding:11px}.data-price{font-size:1.35rem}.data-detail-grid{gap:6px}}
+
     /* Bee-Shwe visual refresh: presentation-only CSS; app logic and brand assets remain untouched. */
     :root {
       --primary: #285b45;
@@ -3397,9 +3427,9 @@
       if (sbClient) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.9.3";
-    const APP_DISPLAY_VERSION = "5.9.3";
-    const APP_BUILD = "2026.12.23-visual-refresh-ota";
+    const APP_VERSION = "5.9.4";
+    const APP_DISPLAY_VERSION = "5.9.4";
+    const APP_BUILD = "2026.12.23-information-layout-refresh";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -4643,14 +4673,12 @@
       renderHoneyPriceChart();
       const orderedPrices = getSortedPrices(state.prices);
       document.getElementById("priceListContainer").innerHTML = orderedPrices.length ? orderedPrices.map((p, idx) => `
-        <div class="price-item">
-          <div>
-            <div style="font-weight: 700;">#${idx + 1} ${escapeHtml(p.region)} — ${escapeHtml(p.type)}</div>
-            <div class="price-val">${escapeHtml(p.price)}</div>
-            <span class="badge badge-gold">${escapeHtml(p.source || "မှတ်တမ်းတင်ထားသောဈေး")}</span>
-          </div>
-          ${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deletePriceItem('${p.id}')">ဖျက်မယ်</button>` : ""}
-        </div>
+        <article class="data-card price-data-card">
+          <div class="data-card-top"><span class="data-index">#${idx + 1}</span><span class="data-tag">${escapeHtml(p.region)}</span></div>
+          <div class="data-title">${escapeHtml(p.type)}</div>
+          <div class="data-price">${escapeHtml(p.price)} <small>ကျပ် / ပိဿာ</small></div>
+          <div class="data-footer"><span class="muted">တင်သူ: ${escapeHtml(p.source || "မှတ်တမ်းတင်ထားသောဈေး")}</span>${canManage() ? `<button class="btn btn-danger btn-sm" onclick="deletePriceItem('${p.id}')">ဖျက်မယ်</button>` : ""}</div>
+        </article>
       `).join("") : '<p class="muted">ဈေးနှုန်းမှတ်တမ်း မရှိသေးပါ။</p>';
 
       const mediaContainer = document.getElementById("mediaFeed");
@@ -4698,40 +4726,34 @@
       `).join("");
 
       document.getElementById("communityListContainer").innerHTML = state.community.map(post => `
-        <div class="card-box">
-          <div class="row-between">
-            <div>
-              <strong>${escapeHtml(post.author)}</strong>
-              <span class="badge" style="margin-left: 4px;">${escapeHtml(post.type || "ဆွေးနွေးချက်")}</span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <span class="muted">${escapeHtml(post.time)}</span>
-              ${isOwner() ? `<button class="btn btn-outline btn-sm" onclick="moderateCommunityPost('${post.id}','${post.status === "hidden" ? "published" : "hidden"}')">${post.status === "hidden" ? "ပြန်ဖော်မယ်" : "ဖျောက်မယ်"}</button>` : ""}
-              ${state.currentUser?.id !== post.authorId ? `<button class="btn btn-outline btn-sm" onclick="reportCommunityPost('${post.id}')">တိုင်ကြားမယ်</button>` : ""}
-              ${(canManage() || post.authorId === state.currentUser?.id) ? `<button class="btn btn-danger btn-sm" onclick="deleteCommunityPost('${post.id}')">ဖျက်မယ်</button>` : ""}
-            </div>
+        <article class="data-card community-data-card">
+          <div class="data-card-top"><div class="data-author"><span class="avatar-dot">${escapeHtml((post.author||"ပ").slice(0,1))}</span><div><strong>${escapeHtml(post.author)}</strong><div class="muted">${escapeHtml(post.time)}</div></div></div><span class="data-tag">${escapeHtml(post.type || "ဆွေးနွေးချက်")}</span></div>
+          <p class="community-message">${escapeHtml(post.text)}</p>
+          <div class="data-actions">
+            ${isOwner() ? `<button class="btn btn-outline btn-sm" onclick="moderateCommunityPost('${post.id}','${post.status === "hidden" ? "published" : "hidden"}')">${post.status === "hidden" ? "ပြန်ဖော်မယ်" : "ဖျောက်မယ်"}</button>` : ""}
+            ${state.currentUser?.id !== post.authorId ? `<button class="btn btn-outline btn-sm" onclick="reportCommunityPost('${post.id}')">တိုင်ကြားမယ်</button>` : ""}
+            ${(canManage() || post.authorId === state.currentUser?.id) ? `<button class="btn btn-danger btn-sm" onclick="deleteCommunityPost('${post.id}')">ဖျက်မယ်</button>` : ""}
           </div>
-          <p style="margin: 8px 0 0; font-size: 0.9rem; line-height: 1.45;">${escapeHtml(post.text)}</p>
           ${renderHeartAndCommentBox("community", post, `commCommentInput_${post.id}`)}
-        </div>
+        </article>
       `).join("");
 
       const apiaryEl=document.getElementById("apiaryListContainer");
       if(apiaryEl) apiaryEl.innerHTML=(state.apiaries||[]).length ? state.apiaries.map(a=>`
-        <div class="card-box"><div class="row-between"><strong>${escapeHtml(a.apiary_name)}</strong><button class="btn btn-danger btn-sm" onclick="deleteApiary('${a.id}')">ဖျက်မယ်</button></div>
-        <div class="muted">ပျားအမျိုးအစား: ${escapeHtml(a.bee_type||"-")} • ပျားအုံ: ${Number(a.hive_count||0)} အုံ</div>
-        <div class="muted">တည်နေရာ: ${escapeHtml(a.location||"-")}</div><p class="muted" style="white-space:pre-line;">${escapeHtml(a.notes||"")}</p></div>`).join("") : '<p class="muted">ပျားခြံစာရင်း မရှိသေးပါ။</p>';
+        <article class="data-card apiary-data-card">
+          <div class="data-card-top"><span class="data-tag">ပျားခြံ</span><button class="btn btn-danger btn-sm" onclick="deleteApiary('${a.id}')">ဖျက်မယ်</button></div>
+          <div class="data-title">${escapeHtml(a.apiary_name)}</div>
+          <div class="apiary-hive-total"><strong>${Number(a.hive_count||0)}</strong><span>ပျားအုံ</span></div>
+          <div class="data-detail-grid"><div><small>ပျားအမျိုးအစား</small><strong>${escapeHtml(a.bee_type||"-")}</strong></div><div><small>တည်နေရာ</small><strong>${escapeHtml(a.location||"-")}</strong></div></div>
+          ${a.notes ? `<p class="data-note">${escapeHtml(a.notes)}</p>` : ""}
+        </article>`).join("") : '<p class="muted">ပျားခြံစာရင်း မရှိသေးပါ။</p>';
       const sel=document.getElementById("inspectionApiary");
       if(sel) sel.innerHTML='<option value="">ပျားခြံရွေးပါ</option>'+(state.apiaries||[]).map(a=>'<option value="'+a.id+'">'+escapeHtml(a.apiary_name)+'</option>').join("");
       const il=document.getElementById("hiveInspectionListContainer");
-      if(il) il.innerHTML=(state.hiveInspections||[]).map(x=>{const a=(state.apiaries||[]).find(y=>y.id===x.apiary_id);return '<div class="card-box"><strong>'+escapeHtml(a?.apiary_name||"ပျားခြံ")+'</strong><div class="muted">'+escapeHtml(x.inspected_on||"")+' | အင်အား '+escapeHtml(x.colony_strength||"-")+' | ဘုရင်မ '+escapeHtml(x.queen_status||"-")+'</div><div class="muted">သားလောင်းဘောင် '+Number(x.brood_frames||0)+' | အစာဘောင် '+Number(x.food_frames||0)+'</div><div class="muted">'+escapeHtml(x.pest_disease||"")+' '+escapeHtml(x.action_taken||"")+' '+escapeHtml(x.notes||"")+'</div></div>';}).join("")||'<p class="muted">စစ်ဆေးမှတ်တမ်း မရှိသေးပါ။</p>';
+      if(il) il.innerHTML=(state.hiveInspections||[]).map(x=>{const a=(state.apiaries||[]).find(y=>y.id===x.apiary_id);return '<article class="data-card inspection-data-card"><div class="data-card-top"><span class="data-tag">စစ်ဆေးမှတ်တမ်း</span><span class="muted">'+escapeHtml(x.inspected_on||"")+'</span></div><div class="data-title">'+escapeHtml(a?.apiary_name||"ပျားခြံ")+'</div><div class="data-detail-grid"><div><small>ကိုလိုနီအင်အား</small><strong>'+escapeHtml(x.colony_strength||"-")+'</strong></div><div><small>ဘုရင်မ</small><strong>'+escapeHtml(x.queen_status||"-")+'</strong></div><div><small>သားလောင်းဘောင်</small><strong>'+Number(x.brood_frames||0)+'</strong></div><div><small>အစာဘောင်</small><strong>'+Number(x.food_frames||0)+'</strong></div></div><p class="data-note">'+escapeHtml([x.pest_disease,x.action_taken,x.notes].filter(Boolean).join(" • "))+'</p></article>';}).join("")||'<p class="muted">စစ်ဆေးမှတ်တမ်း မရှိသေးပါ။</p>';
       const harvestEl=document.getElementById("harvestListContainer");
       if(harvestEl) harvestEl.innerHTML=(state.harvests||[]).length ? state.harvests.map(h=>`
-        <div class="price-item"><div><strong>${escapeHtml(h.honey_type||"ပျားရည်")}</strong>
-        <div class="price-val">${Number(h.quantity).toLocaleString("en-US")} ${escapeHtml(h.unit==="liter"?"လီတာ":h.unit||"")}</div>
-        <div class="muted">${escapeHtml(h.harvest_date||"")} • ${escapeHtml(h.location||"-")}</div>
-        <div class="muted">${escapeHtml(h.notes||"")}</div></div>
-        <button class="btn btn-danger btn-sm" onclick="deleteHarvest('${h.id}')">ဖျက်မယ်</button></div>`).join("") : '<p class="muted">ပျားရည်ထွက်ရှိမှု မှတ်တမ်း မရှိသေးပါ။</p>';
+        <article class="data-card harvest-data-card"><div class="data-card-top"><span class="data-tag">ထွက်ရှိမှု</span><button class="btn btn-danger btn-sm" onclick="deleteHarvest('${h.id}')">ဖျက်မယ်</button></div><div class="data-title">${escapeHtml(h.honey_type||"ပျားရည်")}</div><div class="data-price">${Number(h.quantity).toLocaleString("en-US")} <small>${escapeHtml(h.unit==="liter"?"လီတာ":h.unit||"")}</small></div><div class="data-footer"><span class="muted">📅 ${escapeHtml(h.harvest_date||"ရက်စွဲမရှိ")}</span><span class="muted">📍 ${escapeHtml(h.location||"-")}</span></div>${h.notes ? `<p class="data-note">${escapeHtml(h.notes)}</p>` : ""}</article>`).join("") : '<p class="muted">ပျားရည်ထွက်ရှိမှု မှတ်တမ်း မရှိသေးပါ။</p>';
 
       const notifEl = document.getElementById("notificationListContainer");
       const cloudItems=(state.cloudAnnouncements||[]).map(a=>{
@@ -4747,17 +4769,7 @@
       notifEl.innerHTML=cloudItems.concat(localItems).join("") || '<p class="muted">အသိပေးချက် မရှိသေးပါ။ Login ဝင်ပြီး Cloud ကြေညာချက်များကို ရယူနိုင်ပါသည်။</p>';
 
       document.getElementById("adminUsersContainer").innerHTML = state.users.map(user => `
-        <div class="price-item">
-          <div>
-            <div style="font-weight: 700;">${escapeHtml(user.name)} <span class="badge">${escapeHtml(user.role)}</span></div>
-            <div class="muted">ဖုန်း: ${escapeHtml(user.phone)} • ${user.active === false ? '<span class="badge badge-red">ပိတ်ထားသည်</span>' : '<span class="badge">Active</span>'}</div>
-          </div>
-          ${user.role !== "owner" && isOwner() ? `
-            <button class="btn ${user.active === false ? "btn-primary" : "btn-danger"} btn-sm" onclick="toggleUserActive('${user.id}')">
-              ${user.active === false ? "ပြန်ဖွင့်မယ်" : "ပိတ်မယ်"}
-            </button>
-          ` : ""}
-        </div>
+        <article class="data-card admin-user-card"><div class="data-card-top"><div class="data-author"><span class="avatar-dot">${escapeHtml((user.name||"U").slice(0,1))}</span><div><div class="data-title">${escapeHtml(user.name)}</div><div class="muted">${escapeHtml(user.phone||"-")}</div></div></div><span class="badge">${escapeHtml(user.role)}</span></div><div class="data-footer"><span class="badge ${user.active === false ? "badge-red" : ""}">${user.active === false ? "ပိတ်ထားသည်" : "Active"}</span>${user.role !== "owner" && isOwner() ? `<button class="btn ${user.active === false ? "btn-primary" : "btn-danger"} btn-sm" onclick="toggleUserActive('${user.id}')">${user.active === false ? "ပြန်ဖွင့်မယ်" : "ပိတ်မယ်"}</button>` : ""}</div></article>
       `).join("");
 
       const reportsEl=document.getElementById("adminReportsContainer");

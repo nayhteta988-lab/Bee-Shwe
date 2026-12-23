@@ -950,6 +950,25 @@
     body.auth-required #accountModal .account-close { display:none !important; }
     #authGateNotice { display:none; margin:4px 0 14px; padding:12px; border-radius:12px; background:#fff8e6; border:1px solid #f1d58a; color:#62440b; font-size:.86rem; line-height:1.55; }
     body.auth-required #authGateNotice { display:block; }
+
+    .account-profile-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:18px;background:linear-gradient(135deg,#123b2b,#245c40);color:#fff;margin-bottom:12px;box-shadow:0 8px 22px rgba(18,59,43,.16)}
+    .account-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:grid;place-items:center;background:#f7c64a;color:#38260b;font-size:1.45rem;font-weight:900;border:3px solid rgba(255,255,255,.75)}
+    .account-profile-main{min-width:0;flex:1}
+    .account-profile-name{font-size:1.12rem;font-weight:800;overflow-wrap:anywhere}
+    .account-profile-email{font-size:.82rem;opacity:.88;overflow-wrap:anywhere;margin:3px 0 8px}
+    .account-profile-tags{display:flex;gap:6px;flex-wrap:wrap}
+    .account-profile-tags .badge{background:#e8f5e9;color:#175333}
+    .account-profile-tags .badge-gold{background:#fff0bd;color:#704b00}
+    .account-section-nav{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px}
+    .account-section-nav button{white-space:nowrap;flex:0 0 auto}
+    .account-section{scroll-margin-top:14px}
+    .account-section-heading{font-size:1.02rem;font-weight:800;margin-bottom:5px;color:var(--primary)}
+    .account-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 16px}
+    .account-info-grid>div{padding:10px;border:1px solid var(--border);border-radius:11px;background:var(--card);display:flex;flex-direction:column;gap:4px;min-width:0}
+    .account-info-grid strong{font-size:.86rem;overflow-wrap:anywhere}
+    .account-section .divider{height:1px;background:var(--border);margin:16px 0}
+    .account-section .switch-row{padding:12px 0}
+    body.auth-required #accountModal .modal-box{max-height:90vh;overflow-y:auto}
   </style>
 </head>
 <body>
@@ -1245,91 +1264,125 @@
     <!-- 7. SETTINGS -->
     <div id="page-settings" class="page">
       <div class="section-title">
-        <span>⚙️ Setting</span>
-        <button class="btn btn-outline btn-sm" onclick="switchTab('admin')">👑 Admin သို့ ပြန်သွားရန်</button>
+        <span>👤 ကိုယ်ပိုင်အကောင့်</span>
+        <button id="accountAdminShortcut" class="btn btn-outline btn-sm" style="display:none;" onclick="switchTab('admin')">👑 Admin Panel</button>
       </div>
 
-      <div class="card-box">
-        <div class="row-between" style="margin-bottom: 8px;">
-          <strong>👤 အကောင့် Setting</strong>
-        </div>
-        <div style="font-weight: 700; font-size: 1rem;" id="profileDisplayName">စနစ်ပိုင်ရှင်</div>
-        <div class="muted" id="profilePhoneDisplay">ဖုန်းနံပါတ်: -</div>
-        <div class="muted" id="profileStatusDisplay">အကောင့်အခြေအနေ: Active</div>
-
-        <div class="btn-grid" style="margin-top: 10px;">
-          <button class="btn btn-primary" onclick="openAccountModal('login')">🔑 Login / Register</button>
-          <button class="btn btn-outline" onclick="logoutAccount()">🚪 Logout</button>
-        </div>
-        <button id="deleteAccountBtn" class="btn btn-danger" style="width:100%;margin-bottom:10px;display:none;" onclick="deleteMyAccount()">🗑️ မိမိအကောင့်နှင့် ကိုယ်ရေးဒေတာ ဖျက်မယ်</button>
-
-        <div class="form-group">
-          <label class="form-label">အမည်</label>
-          <input type="text" id="profileNameInput" class="form-input" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">ဖုန်းနံပါတ်</label>
-          <input type="text" id="profilePhoneInput" class="form-input" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">ဒေသ / မွေးမြူရေးအမျိုးအစား</label>
-          <input type="text" id="profileRegionInput" class="form-input" />
-        </div>
-        <button class="btn btn-primary" style="width: 100%;" onclick="saveProfileInfo()">💾 အကောင့် Profile သိမ်းမယ်</button>
-      </div>
-
-      <div class="card-box" style="border: 1px solid #edcf87; background: linear-gradient(135deg,#fff8e6,#ffffff);">
-        <div class="row-between">
-          <div>
-            <strong>🔄 မြန်မာ့ပျား App Update</strong>
-            <div class="muted" id="appUpdateStatus">လက်ရှိဗားရှင်း v5.9.5 — Update အသစ်ရှိ/မရှိ စစ်ဆေးနိုင်ပါသည်။</div>
+      <div class="account-profile-hero">
+        <div class="account-avatar" id="profileAvatarInitials">🐝</div>
+        <div class="account-profile-main">
+          <div class="account-profile-name" id="profileDisplayName">အသုံးပြုသူ</div>
+          <div class="account-profile-email" id="profileEmailDisplay">Email မရှိသေးပါ</div>
+          <div class="account-profile-tags">
+            <span class="badge" id="profileRoleDisplay">Member</span>
+            <span class="badge badge-gold" id="profileStatusDisplay">Active</span>
           </div>
-          <span class="badge badge-gold">OTA</span>
         </div>
-        <div class="btn-grid" style="margin-top:10px;">
-          <button class="btn btn-outline" onclick="checkForAppUpdate(true)">🔍 Update စစ်မယ်</button>
-          <button class="btn btn-gold" id="appUpdateApplyButton" onclick="applyAppUpdate()" disabled>⬇️ Update လုပ်မယ်</button>
-        </div>
-        <div class="muted" style="margin-top:7px;">UI နှင့် Feature Update များကို ဒီနေရာမှ ရယူနိုင်မည်။ Android အခြေခံ System ပြောင်းလဲမှုများအတွက် APK အသစ် လိုအပ်နိုင်သည်။</div>
       </div>
 
-      <div class="card-box">
-        <strong>🔔 အသိပေးချက် (Notification) ခလုတ်များ</strong>
+      <div class="account-section-nav">
+        <button class="btn btn-outline btn-sm" onclick="scrollAccountSection('profile-edit')">👤 Profile</button>
+        <button class="btn btn-outline btn-sm" onclick="scrollAccountSection('personal-settings')">⚙️ Personal Settings</button>
+        <button class="btn btn-outline btn-sm" onclick="scrollAccountSection('account-security')">🔐 Security</button>
+      </div>
+
+      <section id="profile-edit" class="card-box account-section">
+        <div class="account-section-heading">👤 User Profile</div>
+        <p class="muted">သင့်ကိုယ်ပိုင်အချက်အလက်များကို ကြည့်ရှု၊ ပြင်ဆင်ပြီး Server ပေါ်တွင် သိမ်းဆည်းနိုင်ပါသည်။</p>
+        <div class="account-info-grid">
+          <div><span class="muted">အကောင့်အခြေအနေ</span><strong id="profileStatusDetail">Active</strong></div>
+          <div><span class="muted">အကောင့်အမျိုးအစား</span><strong id="profileRoleDetail">Member</strong></div>
+          <div><span class="muted">စတင်အသုံးပြုသည့်နေ့</span><strong id="profileCreatedDisplay">-</strong></div>
+          <div><span class="muted">Login Email</span><strong id="profileLoginEmailDisplay">-</strong></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profileNameInput">အမည်</label>
+          <input type="text" id="profileNameInput" class="form-input" autocomplete="name" placeholder="သင့်အမည်" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profilePhoneInput">ဆက်သွယ်ရန် ဖုန်းနံပါတ်</label>
+          <input type="tel" id="profilePhoneInput" class="form-input" autocomplete="tel" placeholder="09xxxxxxxxx" />
+          <div class="muted">ဤဖုန်းနံပါတ်သည် Profile ဆက်သွယ်ရန်အတွက်ဖြစ်ပြီး Login ဖုန်းနံပါတ်ကို မပြောင်းပါ။</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profileRegionInput">မြို့နယ် / ဒေသ</label>
+          <input type="text" id="profileRegionInput" class="form-input" autocomplete="address-level2" placeholder="ဥပမာ - နောင်ချို၊ မန္တလေး" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="saveProfileInfo()">💾 Profile အချက်အလက် သိမ်းမယ်</button>
+      </section>
+
+      <section id="personal-settings" class="card-box account-section">
+        <div class="account-section-heading">⚙️ Personal Settings</div>
+        <p class="muted">အောက်ပါရွေးချယ်မှုများကို သင့်အကောင့်နှင့် Server ပေါ်တွင် သီးသန့်သိမ်းဆည်းပေးပါမည်။ ဖုန်းပြောင်းသုံးလည်း ပြန်ရယူနိုင်ပါသည်။</p>
         <div class="switch-row">
-          <div>
-            <div style="font-weight: 700; font-size: 0.9rem;">ပျားရည်ဈေးနှုန်း အသိပေးချက်</div>
-            <div class="muted">ဈေးနှုန်းအသစ်တင်တိုင်း Notification ပြရန်</div>
-          </div>
+          <div><strong>ပျားရည်ဈေးနှုန်း အသိပေးချက်</strong><div class="muted">ဈေးနှုန်းအသစ်များကို အသိပေးရန်</div></div>
           <input type="checkbox" id="notifPriceToggle" class="switch-input" onchange="updateSettingsToggles()" />
         </div>
         <div class="switch-row">
-          <div>
-            <div style="font-weight: 700; font-size: 0.9rem;">ဈေးကွက်နှင့် ဗီဒီယို အသိပေးချက်</div>
-            <div class="muted">ထုတ်ကုန်နှင့် မီဒီယာအသစ်များ အသိပေးရန်</div>
-          </div>
+          <div><strong>ဈေးကွက်နှင့် ဗီဒီယို အသိပေးချက်</strong><div class="muted">ထုတ်ကုန်နှင့် မီဒီယာအသစ်များကို အသိပေးရန်</div></div>
           <input type="checkbox" id="notifMarketToggle" class="switch-input" onchange="updateSettingsToggles()" />
         </div>
         <div class="switch-row">
-          <div>
-            <div style="font-weight: 700; font-size: 0.9rem;">အသိုင်းအဝိုင်းနှင့် စနစ် အသိပေးချက်</div>
-            <div class="muted">ပို့စ်အသစ်နှင့် ကြေညာချက်များ အသိပေးရန်</div>
-          </div>
+          <div><strong>Community အသိပေးချက်</strong><div class="muted">ပို့စ်အသစ်နှင့် ကြေညာချက်များကို အသိပေးရန်</div></div>
           <input type="checkbox" id="notifCommunityToggle" class="switch-input" onchange="updateSettingsToggles()" />
         </div>
-      </div>
+        <div class="switch-row">
+          <div><strong>ဈေးနှုန်းစီစဉ်ပုံ</strong><div class="muted">ဈေးအမြင့်မှ အနိမ့်သို့ ပြရန်</div></div>
+          <input type="checkbox" id="sortPriceDescToggle" class="switch-input" onchange="updateSettingsToggles()" />
+        </div>
+        <div class="muted" id="personalSettingsSaveStatus" style="margin-top:10px;">ပြောင်းလဲမှုများကို အလိုအလျောက် Server သို့ သိမ်းဆည်းပေးပါမည်။</div>
+      </section>
+
+      <section id="account-security" class="card-box account-section">
+        <div class="account-section-heading">🔐 အကောင့်လုံခြုံရေး</div>
+        <div class="form-group">
+          <label class="form-label" for="profileNewEmailInput">Login Email အသစ်</label>
+          <input type="email" id="profileNewEmailInput" class="form-input" autocomplete="email" placeholder="new-email@example.com" />
+        </div>
+        <button class="btn btn-outline" style="width:100%;" onclick="changeAccountEmail()">📧 Email ပြောင်းရန်</button>
+        <p class="muted">Email ပြောင်းလဲရန် တောင်းဆိုပြီးနောက် Supabase က အတည်ပြု Email ပို့နိုင်ပါသည်။ Inbox မှ အတည်ပြုပြီးမှ Email အသစ် အသက်ဝင်ပါမည်။</p>
+        <div class="divider"></div>
+        <strong>🔑 Password ပြောင်းရန်</strong>
+        <div class="form-group">
+          <label class="form-label" for="currentPasswordInput">လက်ရှိ Password</label>
+          <input type="password" id="currentPasswordInput" class="form-input" autocomplete="current-password" placeholder="လက်ရှိ Password" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newPasswordInput">Password အသစ်</label>
+          <input type="password" id="newPasswordInput" class="form-input" autocomplete="new-password" placeholder="အနည်းဆုံး ၈ လုံး" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirmNewPasswordInput">Password အသစ် ထပ်ထည့်ပါ</label>
+          <input type="password" id="confirmNewPasswordInput" class="form-input" autocomplete="new-password" placeholder="Password အသစ် အတည်ပြုရန်" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="changeAccountPassword()">🔒 Password အသစ် သိမ်းမယ်</button>
+      </section>
+
+      <section class="card-box account-section">
+        <div class="account-section-heading">📱 App နှင့် အကောင့် စီမံခန့်ခွဲမှု</div>
+        <div class="row-between" style="margin-bottom:10px;">
+          <div><strong>မြန်မာ့ပျား App</strong><div class="muted" id="appUpdateStatus">လက်ရှိဗားရှင်း v5.9.7</div></div>
+          <span class="badge badge-gold">OTA</span>
+        </div>
+        <div class="btn-grid">
+          <button class="btn btn-outline" onclick="checkForAppUpdate(true)">🔍 Update စစ်မယ်</button>
+          <button class="btn btn-gold" id="appUpdateApplyButton" onclick="applyAppUpdate()" disabled>⬇️ Update လုပ်မယ်</button>
+        </div>
+        <div class="muted">UI နှင့် Feature Update များကို ဒီနေရာမှ ရယူနိုင်သည်။ Android System ပြောင်းလဲမှုများအတွက် APK အသစ် လိုအပ်နိုင်သည်။</div>
+        <div class="divider"></div>
+        <div class="btn-grid">
+          <button class="btn btn-outline" onclick="logoutAccount()">🚪 Logout</button>
+          <button id="deleteAccountBtn" class="btn btn-danger" onclick="deleteMyAccount()">🗑️ အကောင့်ဖျက်မယ်</button>
+        </div>
+        <p class="muted">အကောင့်ဖျက်ခြင်းသည် အပြီးတိုင်ဖြစ်ပြီး ပြန်ယူ၍မရပါ။ ဖျက်မီ အတည်ပြုချက် ထပ်မံတောင်းပါမည်။</p>
+      </section>
 
       <div class="card-box">
         <div class="row-between">
-          <div>
-            <strong>🌐 Google Search ပျားဒေတာ</strong>
-            <div class="muted">ပျားမွေးမြူရေးလမ်းညွှန်နှင့် ပန်းပြက္ခဒိန် ဒေတာပြန်ဖြည့်ရန်</div>
-          </div>
+          <div><strong>🌐 ပျားမွေးမြူရေးလမ်းညွှန် ဒေတာ</strong><div class="muted">လမ်းညွှန်နှင့် ပန်းပြက္ခဒိန် ဒေတာ ပြန်ဖြည့်ရန်</div></div>
           <button class="btn btn-gold btn-sm" onclick="restoreGoogleBeeData()">ပြန်ဖြည့်မယ်</button>
         </div>
       </div>
-
-    </div>
-
     </div>
 
     <!-- 8. NOTIFICATIONS -->
@@ -3351,14 +3404,57 @@
       if (state.notifications.length > 30) state.notifications.pop();
     }
 
+    function scrollAccountSection(sectionId) {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function loadUserPreferences(userId) {
+      if (!sbClient || !userId) return;
+      const { data, error } = await sbClient.from("user_preferences")
+        .select("preferences").eq("user_id", userId).maybeSingle();
+      if (error) {
+        console.error("Could not load personal settings:", error.message);
+        return;
+      }
+      if (data?.preferences && typeof data.preferences === "object") {
+        state.settings = { ...defaultData.settings, ...data.preferences };
+      } else {
+        state.settings = { ...defaultData.settings, ...(state.settings || {}) };
+        const { error: saveError } = await sbClient.from("user_preferences")
+          .upsert({ user_id: userId, preferences: state.settings, updated_at: new Date().toISOString() });
+        if (saveError) console.error("Could not initialize personal settings:", saveError.message);
+      }
+    }
+
+    async function saveUserPreferences() {
+      const status = document.getElementById("personalSettingsSaveStatus");
+      if (!sbClient || isGuestUser()) {
+        if (status) status.textContent = "Server သိမ်းဆည်းရန် Login ဝင်ပါ။";
+        return;
+      }
+      if (status) status.textContent = "Server သို့ သိမ်းဆည်းနေပါသည်...";
+      const { error } = await sbClient.from("user_preferences").upsert({
+        user_id: state.currentUser.id,
+        preferences: state.settings || {},
+        updated_at: new Date().toISOString()
+      });
+      if (error) {
+        if (status) status.textContent = "သိမ်းဆည်းမအောင်မြင်ပါ: " + error.message;
+        console.error("Personal settings save failed:", error.message);
+        return;
+      }
+      if (status) status.textContent = "သင့်အကောင့်တွင် သိမ်းဆည်းပြီးပါပြီ။";
+    }
+
     function updateSettingsToggles() {
       state.settings = {
-        notifPrice: document.getElementById("notifPriceToggle").checked,
-        notifMarket: document.getElementById("notifMarketToggle").checked,
-        notifCommunity: document.getElementById("notifCommunityToggle").checked,
-        sortPriceDesc: document.getElementById("sortPriceDescToggle") ? document.getElementById("sortPriceDescToggle").checked : true
+        notifPrice: !!document.getElementById("notifPriceToggle")?.checked,
+        notifMarket: !!document.getElementById("notifMarketToggle")?.checked,
+        notifCommunity: !!document.getElementById("notifCommunityToggle")?.checked,
+        sortPriceDesc: !!document.getElementById("sortPriceDescToggle")?.checked
       };
       saveState();
+      saveUserPreferences();
       if (searchQueryText) handleGlobalSearch(searchQueryText);
     }
 
@@ -3465,9 +3561,9 @@
       if (sbClient && canManage()) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.9.6";
-    const APP_DISPLAY_VERSION = "5.9.6";
-    const APP_BUILD = "2026.12.23-auth-security-session-fix";
+    const APP_VERSION = "5.9.7";
+    const APP_DISPLAY_VERSION = "5.9.7";
+    const APP_BUILD = "2026.12.23-user-profile-personal-settings";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -3646,7 +3742,7 @@
     async function loadAuthenticatedUser(authUser) {
       if (!sbClient || !authUser) return;
       const [{ data: profile, error: profileError }, { data: roleRow, error: roleError }] = await Promise.all([
-        sbClient.from("profiles").select("id,phone,email,display_name,location,role,account_status").eq("id", authUser.id).maybeSingle(),
+        sbClient.from("profiles").select("id,phone,email,display_name,location,role,account_status,created_at").eq("id", authUser.id).maybeSingle(),
         sbClient.from("app_user_roles").select("role").eq("user_id", authUser.id).maybeSingle()
       ]);
       if (profileError) throw profileError;
@@ -3669,12 +3765,14 @@
         id: authUser.id,
         name: profile.display_name || authUser.user_metadata?.display_name || authUser.email || authUser.phone || "အသုံးပြုသူ",
         phone: profile.phone || authUser.phone || "-",
-        email: profile.email || authUser.email || "",
+        email: authUser.email || profile.email || "",
         region: profile.location || "",
         role: owner ? "owner" : (admin ? "admin" : "member"),
-        active: true
+        active: true,
+        createdAt: profile.created_at || authUser.created_at || null
       };
       state.role = owner ? "owner" : (admin ? "admin" : "member");
+      await loadUserPreferences(authUser.id);
       if (owner || admin) {
         const { data: profiles, error } = await sbClient.from("profiles")
           .select("id,phone,email,display_name,location,role,account_status")
@@ -4041,6 +4139,9 @@
         state.currentUser = { id:"guest", name:"ဧည့်သည် အသုံးပြုသူ", phone:"-", region:"", role:"member", active:true };
         state.users=[]; state.role="member"; state.apiaries=[]; state.harvests=[]; state.hiveInspections=[];
         state.media=[]; state.community=[]; state.market=[]; state.prices=[]; state.reports=[];
+        state.settings = { ...defaultData.settings };
+        clearGuestData();
+        setAuthGate(true);
         localStorage.setItem(DB_KEY, JSON.stringify(state));
         renderAll();
         alert("သင့်အကောင့်နှင့် ဆက်စပ်ကိုယ်ရေးဒေတာများကို ဖျက်ပြီးပါပြီ။");
@@ -4050,23 +4151,82 @@
     }
 
         async function saveProfileInfo() {
-      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") return alert("အရင် Login ဝင်ပါ။");
+      if (!sbClient || isGuestUser()) return alert("အရင် Login ဝင်ပါ။");
       const name = document.getElementById("profileNameInput").value.trim();
       const phone = document.getElementById("profilePhoneInput").value.trim();
       const region = document.getElementById("profileRegionInput").value.trim();
       if (!name) return alert("အမည် ထည့်ပါ။");
-      const { error } = await sbClient.from("profiles").update({ display_name: name, phone: phone || null, location: region || "" }).eq("id", state.currentUser.id);
-      if (error) return alert("Profile သိမ်းမရပါ: " + error.message);
-      state.currentUser.name = name;
-      state.currentUser.phone = phone || "-";
-      state.currentUser.region = region || "";
-      const idx = state.users.findIndex(u => u.id === state.currentUser.id);
-      if (idx >= 0) Object.assign(state.users[idx], { name, phone: phone || "-", region: region || "" });
-      renderAll();
-      alert("Profile သိမ်းဆည်းပြီးပါပြီ။");
+      const button = document.querySelector('#profile-edit button[onclick="saveProfileInfo()"]');
+      if (button) { button.disabled = true; button.textContent = "သိမ်းဆည်းနေပါသည်..."; }
+      try {
+        const { data, error } = await sbClient.from("profiles")
+          .update({ display_name: name, phone: phone || null, location: region })
+          .eq("id", state.currentUser.id)
+          .select("id,display_name,phone,location")
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error("သင့် Profile မှတ်တမ်းကို Server တွင် မတွေ့ပါ။ ပြန် Login ဝင်ပြီး ထပ်ကြိုးစားပါ။");
+        state.currentUser.name = data.display_name || name;
+        state.currentUser.phone = data.phone || "-";
+        state.currentUser.region = data.location || "";
+        const idx = state.users.findIndex(u => u.id === state.currentUser.id);
+        if (idx >= 0) Object.assign(state.users[idx], { name: state.currentUser.name, phone: state.currentUser.phone, region: state.currentUser.region });
+        try { localStorage.setItem(DB_KEY, JSON.stringify(state)); } catch (e) {}
+        renderAll();
+        alert("Profile အချက်အလက်များကို Server ပေါ်တွင် သိမ်းဆည်းပြီးပါပြီ။");
+      } catch (e) {
+        alert("Profile သိမ်းမရပါ: " + (e.message || "Unknown error"));
+      } finally {
+        if (button) { button.disabled = false; button.textContent = "💾 Profile အချက်အလက် သိမ်းမယ်"; }
+      }
     }
 
-    async function refreshAdminUsers() {
+    async function changeAccountEmail() {
+      if (!sbClient || isGuestUser()) return alert("အရင် Login ဝင်ပါ။");
+      const email = document.getElementById("profileNewEmailInput").value.trim().toLowerCase();
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return alert("မှန်ကန်သော Email အသစ် ထည့်ပါ။");
+      if (email === String(state.currentUser.email || "").toLowerCase()) return alert("လက်ရှိ Email နဲ့ တူနေပါသည်။");
+      try {
+        const { error } = await sbClient.auth.updateUser({ email });
+        if (error) throw error;
+        state.currentUser.pendingEmail = email;
+        renderAll();
+        alert("Email ပြောင်းရန် တောင်းဆိုပြီးပါပြီ။ Email အသစ်၏ Inbox ကိုဖွင့်ပြီး အတည်ပြု Link ကိုနှိပ်ပါ။ အတည်မပြုမချင်း Login Email အဟောင်းကို ဆက်သုံးပါ။");
+      } catch (e) {
+        alert("Email ပြောင်းမရပါ: " + (e.message || "Unknown error"));
+      }
+    }
+
+    async function changeAccountPassword() {
+      if (!sbClient || isGuestUser()) return alert("အရင် Login ဝင်ပါ။");
+      const currentPassword = document.getElementById("currentPasswordInput").value;
+      const newPassword = document.getElementById("newPasswordInput").value;
+      const confirmPassword = document.getElementById("confirmNewPasswordInput").value;
+      if (!currentPassword || !newPassword) return alert("လက်ရှိ Password နှင့် Password အသစ် ထည့်ပါ။");
+      if (newPassword.length < 8) return alert("Password အသစ် အနည်းဆုံး ၈ လုံး ရှိရပါမည်။");
+      if (newPassword !== confirmPassword) return alert("Password အသစ်နှစ်ခု မတူညီပါ။");
+      try {
+        const { data: userData, error: userError } = await sbClient.auth.getUser();
+        if (userError || !userData?.user) throw userError || new Error("Login အကောင့် မတွေ့ပါ။");
+        const authUser = userData.user;
+        const loginCredential = authUser.email
+          ? { email: authUser.email, password: currentPassword }
+          : (authUser.phone ? { phone: authUser.phone, password: currentPassword } : null);
+        if (!loginCredential) throw new Error("လက်ရှိ Login Email/ဖုန်း မရရှိပါ။");
+        const reauth = await authRequestWithRetry(() => sbClient.auth.signInWithPassword(loginCredential));
+        if (reauth.error) throw new Error("လက်ရှိ Password မမှန်ပါ။");
+        const { error } = await sbClient.auth.updateUser({ password: newPassword });
+        if (error) throw error;
+        document.getElementById("currentPasswordInput").value = "";
+        document.getElementById("newPasswordInput").value = "";
+        document.getElementById("confirmNewPasswordInput").value = "";
+        alert("Password အသစ်ကို အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ။ နောက်တစ်ကြိမ် Login တွင် Password အသစ်ကို သုံးပါ။");
+      } catch (e) {
+        alert("Password ပြောင်းမရပါ: " + (e.message || "Unknown error"));
+      }
+    }
+
+        async function refreshAdminUsers() {
       if (!sbClient || !isOwner()) return alert("စနစ်ပိုင်ရှင် သာ Account စာရင်းကို စစ်ဆေးနိုင်ပါသည်။");
       const { data, error } = await sbClient.from("profiles").select("id,phone,email,display_name,location,role,account_status").order("created_at", { ascending:false });
       if (error) return alert("Account စာရင်း ပြန်စစ်မရပါ: " + error.message);
@@ -4717,19 +4877,33 @@
       const bannerPhoneEl = document.getElementById("bannerPhoneText");
       if (bannerPhoneEl) bannerPhoneEl.textContent = `ဖုန်း: ${u.phone || "-"} ${u.region ? "• ဒေသ: " + u.region : ""} ${state.authConnectionStatus === "offline" ? "• Server ချိတ်ဆက်မှု ယာယီပြတ်နေသည်" : ""}`;
 
+      const loggedIn = !!(u.id && u.id !== "guest");
       const deleteAccountButton = document.getElementById("deleteAccountBtn");
-      if (deleteAccountButton) deleteAccountButton.style.display = (u.id && u.id !== "guest") ? "inline-flex" : "none";
-      document.getElementById("profileDisplayName").textContent = u.name || "ပျားမွေးမြူသူ";
-      document.getElementById("profilePhoneDisplay").textContent = `ဖုန်းနံပါတ်: ${u.phone || "-"}`;
-      document.getElementById("profileStatusDisplay").textContent = `အကောင့်အခြေအနေ: ${u.active === false ? "ပိတ်ထားသည်" : "Active"}`;
-      document.getElementById("profileNameInput").value = u.name || "";
-      document.getElementById("profilePhoneInput").value = u.phone === "-" ? "" : (u.phone || "");
-      document.getElementById("profileRegionInput").value = u.region || "";
+      if (deleteAccountButton) deleteAccountButton.style.display = loggedIn ? "inline-flex" : "none";
+      const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      const initials = String(u.name || "🐝").trim().split(/\\s+/).slice(0,2).map(part => part[0] || "").join("").toUpperCase() || "🐝";
+      setText("profileAvatarInitials", initials);
+      setText("profileDisplayName", u.name || "ပျားမွေးမြူသူ");
+      setText("profileEmailDisplay", u.email || "Email မချိတ်ဆက်ရသေးပါ");
+      setText("profileLoginEmailDisplay", u.email || "မရှိပါ");
+      setText("profilePhoneDisplay", `ဖုန်းနံပါတ်: ${u.phone || "-"}`);
+      setText("profileStatusDisplay", u.active === false ? "ပိတ်ထားသည်" : "Active");
+      setText("profileStatusDetail", u.active === false ? "ပိတ်ထားသည်" : "အသုံးပြုနိုင်သည်");
+      setText("profileRoleDisplay", u.role === "owner" ? "Owner" : (u.role === "admin" ? "Admin" : "Member"));
+      setText("profileRoleDetail", u.role === "owner" ? "စနစ်ပိုင်ရှင်" : (u.role === "admin" ? "စီမံခန့်ခွဲသူ" : "အသုံးပြုသူ"));
+      setText("profileCreatedDisplay", u.createdAt ? new Date(u.createdAt).toLocaleDateString("my-MM") : "-");
+      setText("profilePendingEmailDisplay", u.pendingEmail ? "အတည်ပြုရန်: " + u.pendingEmail : "");
+      const adminShortcut = document.getElementById("accountAdminShortcut");
+      if (adminShortcut) adminShortcut.style.display = canManage() ? "inline-flex" : "none";
+      const nameInput = document.getElementById("profileNameInput"); if (nameInput && document.activeElement !== nameInput) nameInput.value = u.name || "";
+      const phoneInput = document.getElementById("profilePhoneInput"); if (phoneInput && document.activeElement !== phoneInput) phoneInput.value = u.phone === "-" ? "" : (u.phone || "");
+      const regionInput = document.getElementById("profileRegionInput"); if (regionInput && document.activeElement !== regionInput) regionInput.value = u.region || "";
 
       const s = state.settings || {};
-      document.getElementById("notifPriceToggle").checked = s.notifPrice !== false;
-      document.getElementById("notifMarketToggle").checked = s.notifMarket !== false;
-      document.getElementById("notifCommunityToggle").checked = s.notifCommunity !== false;
+      const priceToggle = document.getElementById("notifPriceToggle"); if (priceToggle) priceToggle.checked = s.notifPrice !== false;
+      const marketToggle = document.getElementById("notifMarketToggle"); if (marketToggle) marketToggle.checked = s.notifMarket !== false;
+      const communityToggle = document.getElementById("notifCommunityToggle"); if (communityToggle) communityToggle.checked = s.notifCommunity !== false;
+      const sortSettingsToggle = document.getElementById("sortPriceDescToggle"); if (sortSettingsToggle) sortSettingsToggle.checked = s.sortPriceDesc !== false;
       const sortToggle = document.getElementById("sortPriceDescToggle"); if (sortToggle) sortToggle.checked = s.sortPriceDesc !== false;
       document.getElementById("priceSortBadge").textContent = (s.sortPriceDesc !== false) ? "အများ → အနည်း အစဉ်လိုက်" : "အနည်း → အများ အစဉ်လိုက်";
 

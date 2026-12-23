@@ -1,6 +1,6 @@
 {
-  "version": "5.9.3",
-  "displayVersion": "5.9.3",
-  "build": "2026.12.23-visual-refresh-ota",
-  "notes": "Delivers the Bee-Shwe visual refresh and information-display improvements through in-app OTA."
+  "version": "5.9.4",
+  "displayVersion": "5.9.4",
+  "build": "2026.12.23-information-layout-refresh",
+  "notes": "Redesigned information display cards for apiaries, hive inspections, honey harvests, honey prices, marketplace community and admin user lists."
 }

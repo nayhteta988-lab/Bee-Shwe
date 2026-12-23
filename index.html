@@ -942,6 +942,14 @@
     @media(min-width:700px){.home-service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-hero{padding:28px 30px}.home-hero h1{font-size:1.8rem}}
     @media(prefers-reduced-motion:reduce){.page{animation:none}}
 
+
+    /* Authentication gate: no account data is exposed in the UI before login. */
+    body.auth-required { overflow:hidden !important; }
+    body.auth-required #accountModal { display:flex !important; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,.96); }
+    body.auth-required #accountModal .modal-box { max-width:440px; border:1px solid #e8c879; box-shadow:0 20px 70px rgba(0,0,0,.4); }
+    body.auth-required #accountModal .account-close { display:none !important; }
+    #authGateNotice { display:none; margin:4px 0 14px; padding:12px; border-radius:12px; background:#fff8e6; border:1px solid #f1d58a; color:#62440b; font-size:.86rem; line-height:1.55; }
+    body.auth-required #authGateNotice { display:block; }
   </style>
 </head>
 <body>
@@ -1490,12 +1498,14 @@
   </div>
 
   <!-- Account Modal -->
-  <div id="accountModal" class="modal-backdrop">
+  <div id="accountModal" class="modal-backdrop open">
     <div class="modal-box">
       <div class="row-between" style="margin-bottom: 10px;">
-        <h3 style="margin: 0;">🔐 အကောင့်စနစ် (ဖုန်း + Password)</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeAccountModal()">✕</button>
+        <h3 style="margin: 0;">🔐 မြန်မာ့ပျား အကောင့်ဝင်ရန်</h3>
+        <button class="btn btn-outline btn-sm account-close" onclick="closeAccountModal()">✕</button>
       </div>
+
+      <p id="authGateNotice">App ထဲရှိ အကောင့်၊ ပျားခြံမှတ်တမ်း၊ ဈေးကွက်နှင့် Community ဒေတာများကို ကြည့်ရှုရန် အကောင့်ဝင်ပါ။ အကောင့်မရှိသေးပါက Register အသစ်ဖွင့်နိုင်ပါသည်။</p>
 
       <div class="btn-grid">
         <button id="tabBtnLogin" class="btn btn-primary btn-sm" onclick="setAuthMode('login')">Login ဝင်ရန်</button>
@@ -3144,6 +3154,7 @@
         sbClient = window.supabase.createClient(sbConfig.url, sbConfig.key, {
           auth: {
             persistSession: true,
+            storage: window.localStorage,
             autoRefreshToken: true,
             detectSessionInUrl: false,
             flowType: "pkce"
@@ -3375,6 +3386,10 @@
     }
 
     async function pushAllToSupabase(silent = false) {
+      if (!sbClient || !canManage()) {
+        if (!silent) alert("Cloud အချက်အလက်ကို စနစ်ပိုင်ရှင်/Admin သာ ပြင်ဆင်နိုင်ပါသည်။");
+        return;
+      }
       if (!sbClient) {
         if (!silent) alert("Cloud Server ကို အရင်ချိတ်ဆက်ပါ။");
         return;
@@ -3397,6 +3412,10 @@
     }
 
     async function pullFromSupabase(pushIfEmpty = false, silent = false) {
+      if (!sbClient || !canManage()) {
+        if (!silent) alert("Cloud အချက်အလက်ကို စနစ်ပိုင်ရှင်/Admin သာ ကြည့်ရှုနိုင်ပါသည်။");
+        return;
+      }
       if (!sbClient) {
         if (!silent) alert("Cloud Server ကို အရင်ချိတ်ဆက်ပါ။");
         return;
@@ -3443,12 +3462,12 @@
         alert("ဖုန်း Storage ပြည့်သွားပါသည်။");
       }
       renderAll();
-      if (sbClient) await pushAllToSupabase(true);
+      if (sbClient && canManage()) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.9.5";
-    const APP_DISPLAY_VERSION = "5.9.5";
-    const APP_BUILD = "2026.12.23-professional-ecosystem-ui";
+    const APP_VERSION = "5.9.6";
+    const APP_DISPLAY_VERSION = "5.9.6";
+    const APP_BUILD = "2026.12.23-auth-security-session-fix";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -3463,7 +3482,7 @@
     function isSuperAdminUser(userObj = state.currentUser) {
       if (!userObj || userObj.active === false) return false;
       const r = String(userObj.role || "").toLowerCase();
-      return r === "owner" || r === "superadmin" || r === "super_admin";
+      return r === "owner" || r === "admin" || r === "superadmin" || r === "super_admin";
     }
 
     function enforceSecurityState() {
@@ -3547,6 +3566,7 @@
     }
 
     function switchTab(tabId) {
+      if (isGuestUser()) { openAccountModal("login"); return; }
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
       document.getElementById("page-" + tabId)?.classList.add("active");
@@ -3573,8 +3593,33 @@
       document.getElementById("accountModal").classList.add("open");
     }
 
+    function isGuestUser() { return !state.currentUser || !state.currentUser.id || state.currentUser.id === "guest"; }
+
+    function setAuthGate(required) {
+      document.body.classList.toggle("auth-required", !!required);
+      const modal = document.getElementById("accountModal");
+      if (modal) modal.classList.toggle("open", !!required);
+    }
+
+    function clearGuestData() {
+      state.prices = [];
+      state.media = [];
+      state.market = [];
+      state.apiaries = [];
+      state.harvests = [];
+      state.hiveInspections = [];
+      state.reports = [];
+      state.community = [];
+      state.notifications = [];
+      state.cloudAnnouncements = [];
+      state.readAnnouncementIds = [];
+      state.announcement = "";
+      try { localStorage.setItem(DB_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
     function closeAccountModal() {
-      document.getElementById("accountModal").classList.remove("open");
+      if (isGuestUser()) return;
+      setAuthGate(false);
     }
 
     function setAuthMode(mode) {
@@ -3596,32 +3641,37 @@
 
     async function loadAuthenticatedUser(authUser) {
       if (!sbClient || !authUser) return;
-      const [{ data: profile, error: profileError }, { data: roleRow }] = await Promise.all([
+      const [{ data: profile, error: profileError }, { data: roleRow, error: roleError }] = await Promise.all([
         sbClient.from("profiles").select("id,phone,email,display_name,location,role,account_status").eq("id", authUser.id).maybeSingle(),
         sbClient.from("app_user_roles").select("role").eq("user_id", authUser.id).maybeSingle()
       ]);
       if (profileError) throw profileError;
-      if (profile && profile.account_status !== "active") {
-        await sbClient.auth.signOut();
+      if (roleError) throw roleError;
+      if (!profile) throw new Error("အကောင့်ပရိုဖိုင် မတွေ့ပါ။ Register အသစ်မဖွင့်ဘဲ Admin ကို ဆက်သွယ်ပါ။");
+      if (profile.account_status !== "active") {
+        await sbClient.auth.signOut({ scope: "local" });
         state.currentUser = { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true };
         state.users = [];
         state.role = "member";
+        clearGuestData();
+        setAuthGate(true);
         renderAll();
         throw new Error("ဤအကောင့်ကို Admin မှ ပိတ်ထားပါသည်။");
       }
       const appRole = roleRow?.role || "user";
       const owner = appRole === "owner";
+      const admin = appRole === "admin";
       state.currentUser = {
         id: authUser.id,
-        name: profile?.display_name || authUser.user_metadata?.display_name || authUser.email || authUser.phone || "အသုံးပြုသူ",
-        phone: profile?.phone || authUser.phone || "-",
-        email: profile?.email || authUser.email || "",
-        region: profile?.location || "",
-        role: owner ? "owner" : (appRole === "admin" ? "admin" : "member"),
+        name: profile.display_name || authUser.user_metadata?.display_name || authUser.email || authUser.phone || "အသုံးပြုသူ",
+        phone: profile.phone || authUser.phone || "-",
+        email: profile.email || authUser.email || "",
+        region: profile.location || "",
+        role: owner ? "owner" : (admin ? "admin" : "member"),
         active: true
       };
-      state.role = owner ? "owner" : "member";
-      if (owner || appRole === "admin") {
+      state.role = owner ? "owner" : (admin ? "admin" : "member");
+      if (owner || admin) {
         const { data: profiles, error } = await sbClient.from("profiles")
           .select("id,phone,email,display_name,location,role,account_status")
           .order("created_at", { ascending: false });
@@ -3635,18 +3685,27 @@
       } else {
         state.users = [];
       }
-      await pullFromSupabase(false, true);
-      await loadVideosFromSupabase();
-      await loadCommunityFromSupabase();
-      await loadMarketDataFromSupabase();
-      await loadBeekeepingDataFromSupabase();
-      await loadFlowersFromSupabase();
-      if (isOwner()) await loadReportsFromSupabase();
-      await loadCloudAnnouncements();
+
+      setAuthGate(false);
+      const loaders = [];
+      if (owner || admin) loaders.push(() => pullFromSupabase(false, true));
+      loaders.push(
+        () => loadVideosFromSupabase(),
+        () => loadCommunityFromSupabase(),
+        () => loadMarketDataFromSupabase(),
+        () => loadBeekeepingDataFromSupabase(),
+        () => loadFlowersFromSupabase(),
+        () => loadCloudAnnouncements()
+      );
+      if (owner || admin) loaders.push(() => loadReportsFromSupabase());
+      for (const load of loaders) {
+        try { await load(); }
+        catch (loadError) { console.error("Optional app data load failed:", loadError.message); }
+      }
       renderAll();
     }
 
-    async function loadReportsFromSupabase() {
+        async function loadReportsFromSupabase() {
       if (!sbClient || !isOwner()) { state.reports=[]; return; }
       const {data,error}=await sbClient.from("reports").select("id,reporter_id,reported_user_id,reason,details,status,created_at").order("created_at",{ascending:false}).limit(100);
       if(error) throw error;
@@ -3873,7 +3932,12 @@
     }
 
     async function restoreAuthSession() {
-      if (!sbClient) return;
+      if (!sbClient) {
+        clearGuestData();
+        setAuthGate(true);
+        renderAll();
+        return;
+      }
       try {
         let { data, error } = await sbClient.auth.getSession();
         if (error) {
@@ -3881,24 +3945,25 @@
           if (refreshed.error) throw refreshed.error;
           data = refreshed.data;
         }
-        if (!data.session?.user) return;
+        if (!data.session?.user) {
+          clearGuestData();
+          setAuthGate(true);
+          renderAll();
+          return;
+        }
         await loadAuthenticatedUser(data.session.user);
+        setAuthGate(false);
       } catch (e) {
         console.error("Session restore failed:", e.message);
-        // Keep the locally persisted user and session UI on transient network/TLS errors.
-        // Do not turn a temporary 526/network failure into an apparent logout.
-        const hasCachedUser = state.currentUser && state.currentUser.id && state.currentUser.id !== "guest";
-        if (!hasCachedUser) {
-          state.currentUser = { id:"guest", name:"ဧည့်သည် အသုံးပြုသူ", phone:"-", region:"", role:"member", active:true };
-          state.role = "member";
-        } else {
-          state.authConnectionStatus = "offline";
-        }
+        clearGuestData();
+        setAuthGate(true);
+        const notice = document.getElementById("authGateNotice");
+        if (notice) notice.textContent = "Server နှင့် အကောင့်အတည်ပြုမှု မအောင်မြင်ပါ။ အင်တာနက်စစ်ပြီး Login ပြန်လုပ်ပါ။ (" + (e.message || "Connection error") + ")";
         renderAll();
       }
     }
 
-    async function submitAuth() {
+        async function submitAuth() {
       if (!sbClient) return alert("Cloud ချိတ်ဆက်မှု မရသေးပါ။ အင်တာနက်ကို စစ်ဆေးပါ။");
       const name = document.getElementById("authNameInput").value.trim();
       const identifier = document.getElementById("authPhoneInput").value.trim();
@@ -3925,6 +3990,7 @@
           if (result.error) throw result.error;
         }
         await loadAuthenticatedUser(result.data.user);
+        setAuthGate(false);
         closeAccountModal();
         document.getElementById("authPasswordInput").value = "";
         alert(authMode === "register" ? "Register အောင်မြင်ပါသည်။" : (isSuperAdminUser() ? "စနစ်ပိုင်ရှင် အဖြစ် ဝင်ရောက်ပြီးပါပြီ။" : "Login အောင်မြင်ပါသည်။"));
@@ -3935,18 +4001,20 @@
 
     async function logoutAccount() {
       if (sbClient) {
-        const { error } = await sbClient.auth.signOut();
+        const { error } = await sbClient.auth.signOut({ scope: "local" });
         if (error) return alert("Logout မအောင်မြင်ပါ: " + error.message);
       }
       state.currentUser = { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true };
       state.users = [];
       state.role = "member";
+      clearGuestData();
+      setAuthGate(true);
       try { localStorage.setItem(DB_KEY, JSON.stringify({ ...state, users: [], currentUser: state.currentUser, role: "member" })); } catch (e) {}
       renderAll();
       alert("Logout ထွက်ပြီးပါပြီ။");
     }
 
-    async function deleteMyAccount() {
+        async function deleteMyAccount() {
       if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") return alert("အရင် Login ဝင်ပါ။");
       if (!confirm("သင့်အကောင့်၊ ပျားခြံမှတ်တမ်း၊ တင်ထားသောပစ္စည်း၊ ပို့စ်နှင့် ကိုယ်ရေးဒေတာများကို အပြီးဖျက်မည်။ ပြန်ယူ၍မရပါ။ ဆက်လုပ်မလား?")) return;
       const typed = prompt("အကောင့်ဖျက်ခြင်းကို အတည်ပြုရန် DELETE ဟု ရိုက်ထည့်ပါ။");
@@ -4849,6 +4917,7 @@
     if (initSupabaseClient()) {
       updateDbBadge(true);
     }
+    if (isGuestUser()) { clearGuestData(); setAuthGate(true); }
     renderAll();
     renderEquipmentCatalog();
     restoreAuthSession();

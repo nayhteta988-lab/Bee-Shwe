@@ -1245,7 +1245,7 @@
         <div class="row-between" style="margin-bottom: 8px;">
           <strong>👤 အကောင့် Setting</strong>
         </div>
-        <div style="font-weight: 700; font-size: 1rem;" id="profileDisplayName">Owner Admin</div>
+        <div style="font-weight: 700; font-size: 1rem;" id="profileDisplayName">စနစ်ပိုင်ရှင်</div>
         <div class="muted" id="profilePhoneDisplay">ဖုန်းနံပါတ်: -</div>
         <div class="muted" id="profileStatusDisplay">အကောင့်အခြေအနေ: Active</div>
 
@@ -1346,10 +1346,10 @@
 
       <div id="adminLockedBox" class="card-box" style="display: none;">
         <div class="security-banner">
-          <strong>🔒 Super Admin / Owner သီးသန့် အပိုင်း</strong><br/>
-          ဤ Control Panel ကို Super Admin (Owner) တစ်ဦးတည်းသာ အသုံးပြုခွင့် ရှိပါသည်။ အခြား အကောင့်များမှ ဝင်ရောက်ခွင့် မရှိပါ။
+          <strong>🔒 ပိုင်ရှင်စီမံခန့်ခွဲမှု သီးသန့် အပိုင်း</strong><br/>
+          ဤ Control Panel ကို ပိုင်ရှင် တစ်ဦးတည်းသာ အသုံးပြုခွင့် ရှိပါသည်။ အခြား အကောင့်များမှ ဝင်ရောက်ခွင့် မရှိပါ။
         </div>
-        <button class="btn btn-primary" style="width: 100%;" onclick="openAccountModal('login')">🔐 Super Admin ဖုန်း / Gmail + Password ဖြင့် ဝင်ရန်</button>
+        <button class="btn btn-primary" style="width: 100%;" onclick="openAccountModal('login')">🔐 ပိုင်ရှင်အကောင့် ဖုန်း / Gmail + Password ဖြင့် ဝင်ရန်</button>
       </div>
 
       <div id="adminUnlockedContent">
@@ -1380,7 +1380,7 @@
 
       <div class="card-box">
         <div class="row-between"><strong>👥 အသုံးပြုသူ စာရင်း (Account ပိတ်ခြင်း / ပြန်ဖွင့်ခြင်း)</strong><button class="btn btn-outline btn-sm" onclick="refreshAdminUsers()">ပြန်စစ်မယ်</button></div>
-        <div class="muted">Account ပိတ်/ပြန်ဖွင့်ခြင်းကို Owner Admin သာ လုပ်နိုင်သည်။</div>
+        <div class="muted">Account ပိတ်/ပြန်ဖွင့်ခြင်းကို စနစ်ပိုင်ရှင် သာ လုပ်နိုင်သည်။</div>
         <div id="adminUsersContainer" style="margin-top: 8px;"></div>
       </div>
       <div class="card-box">
@@ -1410,13 +1410,13 @@
       </div>
 
       <div class="card-box">
-        <strong>☁️ Supabase Cloud ချိတ်ဆက်မှု</strong>
+        <strong>☁️ Cloud ဒေတာချိတ်ဆက်မှု</strong>
         <div class="form-group" style="margin-top: 8px;">
-          <label class="form-label">Supabase Project URL</label>
+          <label class="form-label">Cloud Server URL</label>
           <input type="text" id="sbUrlInput" class="form-input" />
         </div>
         <div class="form-group">
-          <label class="form-label">Supabase Anon / Publishable Key</label>
+          <label class="form-label">Cloud Public Key</label>
           <input type="password" id="sbKeyInput" class="form-input" />
         </div>
         <div class="btn-grid">
@@ -1437,7 +1437,7 @@
         <div id="sqlCodeBlock" class="sql-box" style="margin-top: 8px;">-- လုံခြုံရေးမှတ်ချက်
 -- app_state ကို anon/public ဖတ်ခွင့် မပေးပါနှင့်။
 -- လက်ရှိ Project တွင် app_state_authenticated_read policy ကို အသုံးပြုထားသည်။
--- Database Policy ပြင်ဆင်မီ Supabase Dashboard > Database > Policies တွင် လက်ရှိအခြေအနေကို စစ်ဆေးပါ။
+-- Database Policy ပြင်ဆင်မီ Cloud Database > Policies တွင် လက်ရှိအခြေအနေကို စစ်ဆေးပါ။
 -- ဤနေရာရှိစာသားသည် မှတ်ချက်သာဖြစ်ပြီး SQL ပြင်ဆင်ချက် မဟုတ်ပါ။</div>
       </div>
 
@@ -3076,7 +3076,7 @@
         {
           id: 1,
           type: "အတွေ့အကြုံမျှဝေခြင်း",
-          author: "Owner Admin 👑",
+          author: "စနစ်ပိုင်ရှင် 👑",
           text: "Google မှ ရယူထားသော Varroa စစ်ဆေးနည်းနှင့် ရာသီအလိုက် ပန်းပြက္ခဒိန်များကို ကြည့်ရှုပြီး အတွေ့အကြုံများ မျှဝေပေးကြပါ။",
           time: "ယနေ့",
           likes: 0,
@@ -3352,13 +3352,13 @@
     }
 
     async function saveAndConnectSupabase() {
-      if (!isOwner()) return alert("Owner Admin သာ Supabase ချိတ်ဆက်နိုင်ပါသည်။");
+      if (!isOwner()) return alert("စနစ်ပိုင်ရှင် သာ Cloud ချိတ်ဆက်နိုင်ပါသည်။");
       const url = document.getElementById("sbUrlInput").value.trim();
       const key = document.getElementById("sbKeyInput").value.trim();
       if (!url || !key) return alert("URL နဲ့ Key ထည့်ပါ။");
       sbConfig = { url, key };
       localStorage.setItem(SB_CFG_KEY, JSON.stringify(sbConfig));
-      if (!initSupabaseClient()) return alert("Supabase SDK မတက်သေးပါ။");
+      if (!initSupabaseClient()) return alert("Cloud ချိတ်ဆက်မှုစနစ် မတက်သေးပါ။");
       await pullFromSupabase(true);
       updateDbBadge(true);
     }
@@ -3376,7 +3376,7 @@
 
     async function pushAllToSupabase(silent = false) {
       if (!sbClient) {
-        if (!silent) alert("Supabase အရင် ချိတ်ဆက်ပါ။");
+        if (!silent) alert("Cloud Server ကို အရင်ချိတ်ဆက်ပါ။");
         return;
       }
       const payload = {
@@ -3390,15 +3390,15 @@
         .from("app_state")
         .upsert({ id: "main_app_state", data: payload, updated_at: new Date().toISOString() });
       if (error) {
-        if (!silent) alert("Supabase တင်ရာတွင် အမှားရှိပါသည်: " + error.message);
+        if (!silent) alert("Cloud သို့ ဒေတာတင်ရာတွင် အမှားရှိပါသည်: " + error.message);
       } else {
-        if (!silent) alert("Supabase Cloud သို့ သိမ်းဆည်းပြီးပါပြီ။");
+        if (!silent) alert("Cloud သို့ ဒေတာသိမ်းဆည်းပြီးပါပြီ။");
       }
     }
 
     async function pullFromSupabase(pushIfEmpty = false, silent = false) {
       if (!sbClient) {
-        if (!silent) alert("Supabase အရင် ချိတ်ဆက်ပါ။");
+        if (!silent) alert("Cloud Server ကို အရင်ချိတ်ဆက်ပါ။");
         return;
       }
       const { data, error } = await sbClient
@@ -3407,7 +3407,7 @@
         .eq("id", "main_app_state")
         .maybeSingle();
       if (error) {
-        if (!silent) alert("Supabase ဆွဲယူရာတွင် အမှားရှိပါသည်: " + error.message);
+        if (!silent) alert("Cloud မှ ဒေတာရယူရာတွင် အမှားရှိပါသည်: " + error.message);
         return;
       }
       if (data && data.data) {
@@ -3424,10 +3424,10 @@
         };
         localStorage.setItem(DB_KEY, JSON.stringify(state));
         renderAll();
-        if (!silent) alert("Supabase Cloud မှ Data များ ဆွဲယူပြီးပါပြီ။");
+        if (!silent) alert("Cloud မှ ဒေတာများ ရယူပြီးပါပြီ။");
       } else if (pushIfEmpty) {
         await pushAllToSupabase(true);
-        if (!silent) alert("Supabase ချိတ်ဆက်မှု အောင်မြင်ပါသည်။");
+        if (!silent) alert("Cloud ချိတ်ဆက်မှု အောင်မြင်ပါသည်။");
       }
     }
 
@@ -3853,7 +3853,7 @@
     }
 
     async function updateVideoStatus(videoId, status) {
-      if (!isOwner()) return alert("Owner Admin သာ မီဒီယာကို အတည်ပြုနိုင်ပါသည်။");
+      if (!isOwner()) return alert("စနစ်ပိုင်ရှင် သာ မီဒီယာကို အတည်ပြုနိုင်ပါသည်။");
       if (!["published", "rejected"].includes(status)) return;
       const { error } = await sbClient.from("videos").update({ status }).eq("id", videoId);
       if (error) return alert("အခြေအနေ ပြောင်းမရပါ: " + error.message);
@@ -3899,7 +3899,7 @@
     }
 
     async function submitAuth() {
-      if (!sbClient) return alert("Supabase ချိတ်ဆက်မှု မရသေးပါ။ အင်တာနက်ကို စစ်ဆေးပါ။");
+      if (!sbClient) return alert("Cloud ချိတ်ဆက်မှု မရသေးပါ။ အင်တာနက်ကို စစ်ဆေးပါ။");
       const name = document.getElementById("authNameInput").value.trim();
       const identifier = document.getElementById("authPhoneInput").value.trim();
       const password = document.getElementById("authPasswordInput").value;
@@ -3918,7 +3918,7 @@
           if (!result.data.session) {
             return alert(isEmail
               ? "Gmail အတည်ပြုချက် လိုအပ်နိုင်ပါသည်။ Inbox ကို စစ်ဆေးပါ။"
-              : "ဖုန်း Register အတွက် SMS OTP အတည်ပြုမှု လိုအပ်နိုင်ပါသည်။ Supabase Phone Provider နှင့် SMS ကို ဖွင့်ထားရန်လိုသည်။");
+              : "ဖုန်း Register အတွက် SMS OTP အတည်ပြုမှု လိုအပ်နိုင်ပါသည်။ ဖုန်း OTP ဝန်ဆောင်မှုနှင့် SMS ကို ဖွင့်ထားရန်လိုသည်။");
           }
         } else {
           result = await authRequestWithRetry(() => sbClient.auth.signInWithPassword(credential));
@@ -3927,7 +3927,7 @@
         await loadAuthenticatedUser(result.data.user);
         closeAccountModal();
         document.getElementById("authPasswordInput").value = "";
-        alert(authMode === "register" ? "Register အောင်မြင်ပါသည်။" : (isSuperAdminUser() ? "Owner Admin အဖြစ် ဝင်ရောက်ပြီးပါပြီ။" : "Login အောင်မြင်ပါသည်။"));
+        alert(authMode === "register" ? "Register အောင်မြင်ပါသည်။" : (isSuperAdminUser() ? "စနစ်ပိုင်ရှင် အဖြစ် ဝင်ရောက်ပြီးပါပြီ။" : "Login အောင်မြင်ပါသည်။"));
       } catch (e) {
         alert("အကောင့်ဝင်/ဖွင့်ရာတွင် အမှားရှိပါသည်: " + (e.message || "Unknown error"));
       }
@@ -3995,7 +3995,7 @@
     }
 
     async function refreshAdminUsers() {
-      if (!sbClient || !isOwner()) return alert("Owner Admin သာ Account စာရင်းကို စစ်ဆေးနိုင်ပါသည်။");
+      if (!sbClient || !isOwner()) return alert("စနစ်ပိုင်ရှင် သာ Account စာရင်းကို စစ်ဆေးနိုင်ပါသည်။");
       const { data, error } = await sbClient.from("profiles").select("id,phone,email,display_name,location,role,account_status").order("created_at", { ascending:false });
       if (error) return alert("Account စာရင်း ပြန်စစ်မရပါ: " + error.message);
       state.users = (data || []).map(p => ({
@@ -4007,7 +4007,7 @@
     }
 
     async function toggleUserActive(userId) {
-      if (!isOwner()) return alert("Owner Admin သာ Account ပိတ်/ဖွင့်နိုင်ပါသည်။");
+      if (!isOwner()) return alert("စနစ်ပိုင်ရှင် သာ Account ပိတ်/ဖွင့်နိုင်ပါသည်။");
       const u = state.users.find(x => x.id === userId);
       if (!u || u.role === "owner" || u.id === state.currentUser?.id) return alert("မိမိ Owner အကောင့်ကို ဤနေရာမှ ပိတ်၍ မရပါ။");
       const nextActive = !u.active;
@@ -4513,7 +4513,7 @@
     }
 
     async function saveAnnouncement() {
-      if (!canManage() || !sbClient) return alert("Cloud ကြေညာချက်တင်ရန် Owner Admin Login နှင့် Supabase ချိတ်ဆက်မှု လိုအပ်ပါသည်။");
+      if (!canManage() || !sbClient) return alert("Cloud ကြေညာချက်တင်ရန် ပိုင်ရှင်အကောင့်နှင့် Cloud ချိတ်ဆက်မှု လိုအပ်ပါသည်။");
       const txt = document.getElementById("adminAnnouncementInput").value.trim();
       if (!txt) return alert("ကြေညာချက်စာသား ထည့်ပါ။");
       const title = prompt("ကြေညာချက် ခေါင်းစဉ် ထည့်ပါ။", "မြန်မာ့ပျား အသိပေးချက်");
@@ -4586,7 +4586,7 @@
     }
 
     function resetAllAppData() {
-      if (!isOwner()) return alert("Owner Admin သာ Reset လုပ်နိုင်ပါသည်။");
+      if (!isOwner()) return alert("စနစ်ပိုင်ရှင် သာ Reset လုပ်နိုင်ပါသည်။");
       if (!confirm("Data အားလုံးကို Reset လုပ်မှာ သေချာပါသလား?")) return;
       state = structuredClone(defaultData);
       saveState();
@@ -4641,7 +4641,7 @@
       }
       const u = state.currentUser || {};
       const bannerNameEl = document.getElementById("bannerUserName");
-      if (bannerNameEl) bannerNameEl.textContent = `${u.name || "ပျားမွေးမြူသူ"} (${isOwner() ? "Owner Admin 👑" : "Member"})`;
+      if (bannerNameEl) bannerNameEl.textContent = `${u.name || "ပျားမွေးမြူသူ"} (${isOwner() ? "စနစ်ပိုင်ရှင် 👑" : "Member"})`;
       const bannerPhoneEl = document.getElementById("bannerPhoneText");
       if (bannerPhoneEl) bannerPhoneEl.textContent = `ဖုန်း: ${u.phone || "-"} ${u.region ? "• ဒေသ: " + u.region : ""} ${state.authConnectionStatus === "offline" ? "• Server ချိတ်ဆက်မှု ယာယီပြတ်နေသည်" : ""}`;
 

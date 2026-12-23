@@ -738,8 +738,6 @@
   <header>
     <div class="header-left">
       <span>မြန်မာ့ပျား</span>
-      <span id="headerRoleBadge" class="pill owner">OWNER ADMIN</span>
-      <span id="dbStatusBadge" class="pill offline">LOCAL</span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" onclick="switchTab('notifications')">🔔 <span id="notifBadgeCount">0</span></button>
@@ -1082,7 +1080,6 @@
       <div class="card-box">
         <div class="row-between" style="margin-bottom: 8px;">
           <strong>👤 အကောင့် Setting</strong>
-          <span id="profileRoleBadge" class="badge badge-gold">Owner Admin</span>
         </div>
         <div style="font-weight: 700; font-size: 1rem;" id="profileDisplayName">Owner Admin</div>
         <div class="muted" id="profilePhoneDisplay">ဖုန်းနံပါတ်: -</div>
@@ -3271,14 +3268,7 @@
     }
 
     function updateDbBadge(connected) {
-      const badge = document.getElementById("dbStatusBadge");
-      if (connected || sbClient) {
-        badge.textContent = "SUPABASE";
-        badge.className = "pill online";
-      } else {
-        badge.textContent = "LOCAL";
-        badge.className = "pill offline";
-      }
+      // Connection status remains internal; never display it in the user interface.
     }
 
     async function saveState() {
@@ -4485,10 +4475,6 @@
           unlockedBox.style.display = "none";
         }
       }
-      const badge = document.getElementById("headerRoleBadge");
-      badge.textContent = isOwner() ? "OWNER ADMIN" : state.role.toUpperCase();
-      badge.className = "pill" + (isOwner() ? " owner" : "");
-
       const u = state.currentUser || {};
       const bannerNameEl = document.getElementById("bannerUserName");
       if (bannerNameEl) bannerNameEl.textContent = `${u.name || "ပျားမွေးမြူသူ"} (${isOwner() ? "Owner Admin 👑" : "Member"})`;
@@ -4499,7 +4485,7 @@
       if (deleteAccountButton) deleteAccountButton.style.display = (u.id && u.id !== "guest") ? "inline-flex" : "none";
       document.getElementById("profileDisplayName").textContent = u.name || "ပျားမွေးမြူသူ";
       document.getElementById("profilePhoneDisplay").textContent = `ဖုန်းနံပါတ်: ${u.phone || "-"}`;
-      document.getElementById("profileStatusDisplay").textContent = `အကောင့်အခြေအနေ: ${u.active === false ? "ပိတ်ထားသည်" : "Active"} • Role: ${state.role}`;
+      document.getElementById("profileStatusDisplay").textContent = `အကောင့်အခြေအနေ: ${u.active === false ? "ပိတ်ထားသည်" : "Active"}`;
       document.getElementById("profileNameInput").value = u.name || "";
       document.getElementById("profilePhoneInput").value = u.phone === "-" ? "" : (u.phone || "");
       document.getElementById("profileRegionInput").value = u.region || "";

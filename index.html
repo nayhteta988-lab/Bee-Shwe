@@ -876,13 +876,80 @@
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
 
+
+    /* MYANMAR BEE V4 — ecosystem-first professional interface */
+    :root{--primary:#263744;--primary-light:#3e5664;--accent:#b78220;--gold:#d6a13b;--gold-bg:#fff6e3;--bg:#f4f6f7;--card:#fff;--text:#26343d;--muted:#71808a;--border:#e2e8eb;--danger:#c43d3d}
+    body{background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+    header{background:#263744;padding:11px 15px;min-height:62px;box-shadow:0 3px 14px rgba(21,39,51,.16)}
+    .header-left{gap:9px;flex-wrap:nowrap}
+    .brand-bee-mark{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:#d6a13b;color:#263744;font-size:21px}
+    .brand-wordmark{display:flex;flex-direction:column;line-height:1.15;gap:3px}
+    .brand-wordmark strong{font-size:1.02rem;letter-spacing:.01em}
+    .brand-wordmark small{font-size:.58rem;letter-spacing:.13em;color:#e8c77f;font-weight:700}
+    .header-actions .icon-btn{border-radius:11px;padding:8px 10px}
+    .search-strip{top:62px;padding:9px 14px;background:#fff;border-bottom:1px solid var(--border)}
+    .search-input{background:#f6f8f9;border-color:#e0e6e9;border-radius:12px}
+    main{max-width:980px;width:100%;margin:0 auto;padding:15px 15px 100px}
+    .page{animation:beePageIn .18s ease-out}
+    @keyframes beePageIn{from{opacity:.72;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+    .section-title{color:#263744;font-size:1.04rem;font-weight:800;margin:18px 0 12px;padding-bottom:9px;border-bottom:1px solid var(--border)}
+    .card-box,.service-card,.feed-item,.stat-box,.equipment-card,.modal-box,.equipment-image-modal{background:#fff;border:1px solid var(--border);border-radius:15px;box-shadow:0 3px 12px rgba(32,49,60,.045)}
+    .card-box{padding:15px;margin-bottom:12px}.service-card{padding:14px;min-height:132px}
+    .service-card:active,.home-service-card:active{transform:scale(.985)}
+    .form-label{color:#344955;font-weight:700}
+    .form-input,.form-select,.form-textarea,input,select,textarea{border:1px solid #dce4e8;border-radius:11px;background:#fbfcfd;color:var(--text);min-height:42px}
+    .form-input:focus,.form-select:focus,.form-textarea:focus,input:focus,select:focus,textarea:focus{border-color:#c49a4b;box-shadow:0 0 0 3px rgba(198,151,59,.13);outline:none}
+    .btn{border-radius:11px;min-height:38px}.btn-primary{background:#263f4c;border-color:#263f4c;color:#fff}.btn-primary:hover{background:#354f5d}
+    .btn-gold{background:#d6a13b;border-color:#bd8827;color:#263744}.btn-outline{background:#fff;border-color:#d5dfe4;color:#344c59}.btn-danger{background:#fff1f0;border-color:#f0c7c3;color:#b43c35}
+    .badge{background:#edf3f5;color:#3b5967}.badge-gold{background:#fff4db;color:#936616}
+    .chip-btn{border-color:#dce4e8;background:#fff;color:#52636d}.chip-btn.active{background:#263f4c;border-color:#263f4c;color:#fff}
+    .price-item{background:#fff;border:1px solid var(--border);border-radius:13px}.price-val{color:#9a6b16}
+    .data-card{border:1px solid #e1e7ea;border-radius:14px;box-shadow:0 3px 12px rgba(31,49,60,.045)}
+    .data-title{color:#263744}.data-price{color:#986a18}.data-tag{background:#f1f5f6;color:#415b67;border-color:#e0e8eb}
+    .data-detail-grid>div{background:#f6f8f9;border-color:#e8edef}.data-note{background:#f7f8f8;border-left-color:#d0a04a;color:#596871}
+    .apiary-data-card{border-left:4px solid #c79536}.inspection-data-card{border-left:4px solid #526f7c}.harvest-data-card{border-left:4px solid #d3a13e}.price-data-card{border-left:4px solid #b78220}.community-data-card{border-left:4px solid #637d8a}
+    .avatar-dot{background:#edf2f4;color:#344f5c}.community-message{background:#f6f8f9}
+    .feed-item{overflow:hidden}.feed-body{padding:14px}.fb-comment-box{background:#f6f8f9;border-color:var(--border)}.fb-comment-item{border-color:var(--border)}
+    nav.bottom-nav{background:rgba(255,255,255,.98);border-top:1px solid #e1e7ea;box-shadow:0 -4px 18px rgba(30,48,59,.08);padding:7px 0 max(7px,env(safe-area-inset-bottom))}
+    .nav-item{color:#78858d;font-weight:600}.nav-item.active{color:#a5751b}.nav-item.active .icon{background:#fff4dc;color:#9a6b16;border-radius:12px;padding:3px 13px}
+    .ticker-bar{background:#fff8e9;border-color:#ead6aa;border-radius:12px}.ticker-tag{background:#d6a13b;color:#263744}.ticker-track{color:#70511c}
+    .modal-backdrop{background:rgba(19,34,43,.62);backdrop-filter:blur(3px)}.equipment-photo-wrap{background:#f7f8f8}.equipment-card .equipment-info{padding:11px}.equipment-card .equipment-name{color:#263744}
+    .stat-num{color:#9a6b16}.source-link{color:#8f651b}
+    .home-hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#263744 0%,#344e5b 68%,#425e68 100%);border-radius:19px;padding:22px 18px;margin:2px 0 23px;color:#fff;min-height:224px;box-shadow:0 8px 22px rgba(29,48,60,.14)}
+    .home-eyebrow{display:flex;align-items:center;gap:7px;color:#f0ce86;font-size:.66rem;font-weight:800;letter-spacing:.13em}
+    .home-eyebrow-dot{width:7px;height:7px;border-radius:50%;background:#e2b34e;box-shadow:0 0 0 4px rgba(226,179,78,.15)}
+    .home-hero h1{position:relative;z-index:1;font-size:1.55rem;line-height:1.45;margin:13px 0 7px;max-width:82%;font-weight:850}
+    .home-hero p{position:relative;z-index:1;color:#dce5e9;font-size:.83rem;line-height:1.65;margin:0;max-width:84%}
+    .home-hero-action{position:relative;z-index:2;display:inline-flex;align-items:center;gap:13px;margin-top:16px;padding:10px 13px;border:0;border-radius:10px;background:#d6a13b;color:#263744;font-size:.78rem;font-weight:800}
+    .home-hero-action span{font-size:1.1rem}.home-hero-decoration{position:absolute;right:9px;bottom:2px;font-size:6.4rem;opacity:.13;transform:rotate(-13deg);pointer-events:none}
+    .home-section-heading{display:flex;align-items:end;justify-content:space-between;margin:0 1px 11px}
+    .home-section-heading h2{font-size:1.08rem;line-height:1.35;margin:3px 0 0;color:#263744;font-weight:850}
+    .home-section-kicker{font-size:.61rem;letter-spacing:.15em;font-weight:850;color:#a87922}.home-section-count{font-size:.68rem;color:#89959c;font-weight:700}
+    .home-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .home-service-card{position:relative;display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;min-width:0;min-height:119px;padding:13px 11px;border:1px solid #e1e7ea;border-radius:14px;background:#fff;box-shadow:0 3px 11px rgba(31,49,60,.04);color:var(--text);transition:transform .15s ease}
+    .home-service-icon{width:37px;height:37px;flex:0 0 37px;border-radius:11px;display:grid;place-items:center;font-size:1.15rem;background:#fff4dd}
+    .icon-knowledge{background:#edf4ee}.icon-market{background:#fff4df}.icon-tools{background:#eef2f4}.icon-video{background:#f0eff8}.icon-community{background:#eef2f7}
+    .home-service-copy{display:flex;flex-direction:column;gap:5px;min-width:0;padding-right:4px}.home-service-copy strong{font-size:.82rem;line-height:1.4;color:#2c414c}
+    .home-service-copy small{font-size:.69rem;line-height:1.5;color:#75828a}.home-service-arrow{position:absolute;right:9px;bottom:7px;color:#b78220;font-size:.9rem;font-weight:800}
+    .home-section-heading-spaced{margin-top:24px}.home-quick-actions{display:flex;flex-direction:column;gap:7px}
+    .home-quick-link{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:1px solid #e1e7ea;border-radius:11px;background:#fff;color:#344955;text-align:left}
+    .home-quick-link>span{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#fff4dd;color:#9a6b16;font-size:1.15rem;font-weight:800}
+    .home-quick-link strong{font-size:.78rem;flex:1}.home-quick-link i{font-style:normal;color:#a87922;font-size:1rem}
+    .home-purpose-note{display:flex;gap:11px;align-items:flex-start;margin:22px 0 4px;padding:14px;border:1px solid #e8dfcb;border-radius:13px;background:#fffcf5}
+    .home-purpose-mark{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border-radius:10px;background:#fff0ce}
+    .home-purpose-note strong{font-size:.8rem;color:#4b4a3e}.home-purpose-note p{font-size:.72rem;line-height:1.55;color:#7a776b;margin:4px 0 0}
+    @media(max-width:390px){main{padding-left:11px;padding-right:11px}.home-hero{padding:19px 15px;min-height:215px}.home-hero h1{font-size:1.35rem;max-width:90%}.home-hero p{max-width:94%}.home-service-card{padding:11px 9px;gap:8px;min-height:126px}.home-service-icon{width:33px;height:33px;flex-basis:33px}.home-service-copy strong{font-size:.77rem}.home-service-copy small{font-size:.66rem}}
+    @media(min-width:700px){.home-service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-hero{padding:28px 30px}.home-hero h1{font-size:1.8rem}}
+    @media(prefers-reduced-motion:reduce){.page{animation:none}}
+
   </style>
 </head>
 <body>
 
   <header>
     <div class="header-left">
-      <span>မြန်မာ့ပျား</span>
+      <span class="brand-bee-mark" aria-hidden="true">🐝</span>
+      <span class="brand-wordmark"><strong>မြန်မာ့ပျား</strong><small>MYANMAR BEE</small></span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" onclick="switchTab('notifications')">🔔 <span id="notifBadgeCount">0</span></button>
@@ -904,7 +971,37 @@
   </div>
 
   <main>
-    <!-- 1. HOME -->
+<!-- 1. HOME: MYANMAR BEE ECOSYSTEM -->
+    <div id="page-home" class="page active">
+      <div id="announcementBox" class="ticker-bar" style="display:none" onclick="openAnnouncementModal()" title="အပြည့်အစုံ ဖတ်ရန် နှိပ်ပါ">
+        <span class="ticker-tag">📢 ကြေညာချက်</span><div class="ticker-viewport"><span id="announcementText" class="ticker-track"></span></div>
+      </div>
+      <section class="home-hero">
+        <div class="home-eyebrow"><span class="home-eyebrow-dot"></span> MYANMAR BEE ECOSYSTEM</div>
+        <h1>မြန်မာ့ပျားလောကကို<br>တစ်နေရာတည်းမှာ ချိတ်ဆက်ပါ</h1>
+        <p>ပျားမွေးမြူရေး၊ ပျားရည်၊ ဈေးကွက်၊ ပစ္စည်းနဲ့ အသိပညာများကို မျှဝေပြီး အချင်းချင်း ချိတ်ဆက်နိုင်မယ့် ပလက်ဖောင်း။</p>
+        <button class="home-hero-action" onclick="switchTab('farming')">ပျားမွေးမြူရေး အသိပညာ လေ့လာရန် <span>→</span></button>
+        <div class="home-hero-decoration" aria-hidden="true">🐝</div>
+      </section>
+      <div class="home-section-heading"><div><span class="home-section-kicker">DISCOVER</span><h2>အဓိကကဏ္ဍများ</h2></div><span class="home-section-count">၀၆ ကဏ္ဍ</span></div>
+      <div class="home-service-grid">
+        <button class="home-service-card" onclick="switchTab('apiary')"><span class="home-service-icon">🐝</span><span class="home-service-copy"><strong>ပျားမွေးမြူရေး</strong><small>ပျားခြံ၊ ပျားအုံ၊ စစ်ဆေးမှုနှင့် ထွက်ရှိမှုမှတ်တမ်း</small></span><span class="home-service-arrow">↗</span></button>
+        <button class="home-service-card" onclick="switchTab('farming')"><span class="home-service-icon icon-knowledge">🌿</span><span class="home-service-copy"><strong>အသိပညာနှင့် ပန်းပြက္ခဒိန်</strong><small>မွေးမြူနည်း၊ ရောဂါကာကွယ်နည်းနှင့် ပန်းပွင့်ရာသီ</small></span><span class="home-service-arrow">↗</span></button>
+        <button class="home-service-card" onclick="switchTab('market')"><span class="home-service-icon icon-market">🍯</span><span class="home-service-copy"><strong>ပျားရည်နှင့် ဈေးကွက်</strong><small>ဈေးနှုန်း၊ အရောင်းအဝယ်နှင့် ပျားရည်ထုတ်ကုန်</small></span><span class="home-service-arrow">↗</span></button>
+        <button class="home-service-card" onclick="switchTab('market')"><span class="home-service-icon icon-tools">🧰</span><span class="home-service-copy"><strong>မွေးမြူရေးပစ္စည်းဈေးကွက်</strong><small>ပျားအုံ၊ ကိရိယာ၊ ဝတ်စုံနှင့် ဆက်စပ်ပစ္စည်းများ</small></span><span class="home-service-arrow">↗</span></button>
+        <button class="home-service-card" onclick="switchTab('video')"><span class="home-service-icon icon-video">▶</span><span class="home-service-copy"><strong>ဗီဒီယိုနှင့် သင်ခန်းစာ</strong><small>ပျားမွေးမြူရေး ဗီဒီယိုများကို ကြည့်ရှုမျှဝေပါ</small></span><span class="home-service-arrow">↗</span></button>
+        <button class="home-service-card" onclick="switchTab('community')"><span class="home-service-icon icon-community">👥</span><span class="home-service-copy"><strong>ပျားမွေးမြူသူ Community</strong><small>မေးမြန်း၊ ဆွေးနွေး၊ အတွေ့အကြုံဖလှယ်ပါ</small></span><span class="home-service-arrow">↗</span></button>
+      </div>
+      <div class="home-section-heading home-section-heading-spaced"><div><span class="home-section-kicker">GET STARTED</span><h2>အမြန်ဝင်ရောက်ရန်</h2></div></div>
+      <div class="home-quick-actions">
+        <button class="home-quick-link" onclick="switchTab('apiary')"><span>＋</span><strong>ပျားခြံနှင့် မှတ်တမ်းထည့်ရန်</strong><i>→</i></button>
+        <button class="home-quick-link" onclick="switchTab('market')"><span>⌁</span><strong>ဈေးနှုန်းနှင့် ပစ္စည်းများကြည့်ရန်</strong><i>→</i></button>
+        <button class="home-quick-link" onclick="switchTab('community')"><span>✎</span><strong>အသိုင်းအဝိုင်းတွင် မျှဝေရန်</strong><i>→</i></button>
+      </div>
+      <section class="home-purpose-note"><div class="home-purpose-mark">🐝</div><div><strong>မြန်မာ့ပျား — အတူတကွ တိုးတက်ဖို့</strong><p>ပျားမွေးမြူသူများ၊ ထုတ်လုပ်သူများ၊ ဝယ်ယူသူများနှင့် ပျားလုပ်ငန်းဆိုင်ရာ ဝန်ဆောင်မှုပေးသူများကို ချိတ်ဆက်ပေးသည်။</p></div></section>
+    </div>
+
+
     <div id="page-home" class="page active">
       <div id="announcementBox" class="ticker-bar" style="display: none;" onclick="openAnnouncementModal()" title="အပြည့်အစုံ ဖတ်ရန် နှိပ်ပါ">
         <span class="ticker-tag">📢 ကြေညာချက်</span>
@@ -3427,9 +3524,9 @@
       if (sbClient) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.9.4";
-    const APP_DISPLAY_VERSION = "5.9.4";
-    const APP_BUILD = "2026.12.23-information-layout-refresh";
+    const APP_VERSION = "5.9.5";
+    const APP_DISPLAY_VERSION = "5.9.5";
+    const APP_BUILD = "2026.12.23-professional-ecosystem-ui";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");

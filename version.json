@@ -1,6 +1,6 @@
 {
-  "version": "5.9.5",
-  "displayVersion": "5.9.5",
-  "build": "2026.12.23-professional-ecosystem-ui",
-  "notes": "Professional Myanmar Bee ecosystem UI refresh: redesigned home navigation, typography, honey-gold and dark-navy visual system, responsive service sections and consistent data presentation. Existing login, Supabase data, roles and core features retained."
+  "version": "5.9.6",
+  "displayVersion": "5.9.6",
+  "build": "2026.12.23-auth-security-session-fix",
+  "notes": "Authentication and security fix: require login before app data access, clear cached private data for guests, persist Supabase sessions in WebView local storage, provision member roles on signup, and restrict shared app state to owner/admin."
 }

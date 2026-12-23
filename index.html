@@ -3479,17 +3479,21 @@
       return "h_" + (h >>> 0).toString(16);
     }
 
+    function isAdminUser(userObj = state.currentUser) {
+      return !!userObj && userObj.active !== false && String(userObj.role || "").toLowerCase() === "admin";
+    }
+
     function isSuperAdminUser(userObj = state.currentUser) {
       if (!userObj || userObj.active === false) return false;
       const r = String(userObj.role || "").toLowerCase();
-      return r === "owner" || r === "admin" || r === "superadmin" || r === "super_admin";
+      return r === "owner" || r === "superadmin" || r === "super_admin";
     }
 
     function enforceSecurityState() {
       if (!Array.isArray(state.users)) state.users = [];
       state.users.forEach(u => { delete u.password; delete u.pwHash; });
       if (!state.currentUser) state.currentUser = { id: "guest", name: "ဧည့်သည် အသုံးပြုသူ", phone: "-", region: "", role: "member", active: true };
-      state.role = isSuperAdminUser(state.currentUser) ? "owner" : "member";
+      state.role = isSuperAdminUser(state.currentUser) ? "owner" : (isAdminUser(state.currentUser) ? "admin" : "member");
     }
 
     function setUpdateStatus(message) {
@@ -3562,7 +3566,7 @@
     }
 
     function canManage() {
-      return isSuperAdminUser(state.currentUser);
+      return isSuperAdminUser(state.currentUser) || isAdminUser(state.currentUser);
     }
 
     function switchTab(tabId) {
@@ -3706,14 +3710,14 @@
     }
 
         async function loadReportsFromSupabase() {
-      if (!sbClient || !isOwner()) { state.reports=[]; return; }
+      if (!sbClient || !canManage()) { state.reports=[]; return; }
       const {data,error}=await sbClient.from("reports").select("id,reporter_id,reported_user_id,reason,details,status,created_at").order("created_at",{ascending:false}).limit(100);
       if(error) throw error;
       state.reports=data||[];
     }
 
     async function updateReportStatus(id,status) {
-      if(!isOwner() || !["reviewed","resolved"].includes(status)) return;
+      if(!canManage() || !["reviewed","resolved"].includes(status)) return;
       const {error}=await sbClient.from("reports").update({status}).eq("id",id);
       if(error) return alert("တိုင်ကြားချက် အခြေအနေ မပြောင်းနိုင်ပါ: "+error.message);
       await loadReportsFromSupabase(); renderAll();
@@ -3912,7 +3916,7 @@
     }
 
     async function updateVideoStatus(videoId, status) {
-      if (!isOwner()) return alert("စနစ်ပိုင်ရှင် သာ မီဒီယာကို အတည်ပြုနိုင်ပါသည်။");
+      if (!canManage()) return alert("Admin ခွင့်ပြုချက် လိုအပ်ပါသည်။");
       if (!["published", "rejected"].includes(status)) return;
       const { error } = await sbClient.from("videos").update({ status }).eq("id", videoId);
       if (error) return alert("အခြေအနေ ပြောင်းမရပါ: " + error.message);

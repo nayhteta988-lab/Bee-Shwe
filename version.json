@@ -1,6 +1,6 @@
 {
-  "version": "5.9.1",
-  "displayVersion": "0.1",
-  "build": "2026.12.23-hide-internal-admin-and-database-labels",
-  "notes": "Removes owner/admin role and Supabase provider labels from all user-facing screens; retains internal permissions and database connectivity."
+  "version": "5.9.2",
+  "displayVersion": "5.9.2",
+  "build": "2026.12.23-version-display-correction",
+  "notes": "Displays the actual semantic app version 5.9.2 instead of the temporary public label 0.1."
 }

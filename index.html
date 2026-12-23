@@ -3517,8 +3517,11 @@
         const backPath=await uploadKycFile(back,"back");
         const selfiePath=await uploadKycFile(selfie,"selfie");
         const payload={user_id:state.currentUser.id,legal_name:name,document_type:docType,document_last4:last4||null,front_path:frontPath,back_path:backPath,selfie_path:selfiePath};
+        const previousPaths=currentKycSubmission?[currentKycSubmission.front_path,currentKycSubmission.back_path,currentKycSubmission.selfie_path].filter(Boolean):[];
         const {data,error}=await sbClient.from("kyc_submissions").upsert(payload,{onConflict:"user_id"}).select().single();
         if(error) throw error;
+        const obsolete=previousPaths.filter(path=>!uploaded.includes(path));
+        if(obsolete.length) await sbClient.storage.from("kyc-documents").remove(obsolete);
         currentKycSubmission=data;
         document.getElementById("kycFrontFile").value="";
         document.getElementById("kycBackFile").value="";
@@ -3594,7 +3597,7 @@
       const reply=document.getElementById("supportReplyButton");
       if(reply)reply.style.display=ticket&&["resolved","closed"].includes(ticket.status)?"none":"block";
       const box=document.getElementById("supportThreadMessages");
-      if(box)box.innerHTML=supportMessages.map(m=>'<div class="card-box" style="margin:5px 0;"><strong>'+(m.sender_id===state.currentUser.id?"သင်":"Support / Admin")+'</strong><div style="white-space:pre-wrap;">'+escapeHtml(m.body)+'</div><div class="muted">'+escapeHtml(new Date(m.created_at).toLocaleString("my-MM"))+'</div></div>').join("");
+      if(box)box.innerHTML=supportMessages.map(m=>'<div class="card-box" style="margin:5px 0;"><strong>'+(m.sender_id===ticket?.user_id?"အသုံးပြုသူ":(m.sender_id===state.currentUser.id?"သင်":"Support / Admin"))+'</strong><div style="white-space:pre-wrap;">'+escapeHtml(m.body)+'</div><div class="muted">'+escapeHtml(new Date(m.created_at).toLocaleString("my-MM"))+'</div></div>').join("");
       if(panel)panel.scrollIntoView({behavior:"smooth",block:"center"});
     }
     function closeSupportThread(){activeSupportTicketId=null;const p=document.getElementById("supportThreadPanel");if(p)p.style.display="none";}
@@ -5111,7 +5114,6 @@
       setText("profilePendingEmailDisplay", u.pendingEmail ? "အတည်ပြုရန်: " + u.pendingEmail : "");
       renderKycPanel();
       renderSupportTickets();
-      if (canManage()) { renderAdminKycQueue(); renderAdminSupportQueue(); }
       const adminShortcut = document.getElementById("accountAdminShortcut");
       if (adminShortcut) adminShortcut.style.display = canManage() ? "inline-flex" : "none";
       const nameInput = document.getElementById("profileNameInput"); if (nameInput && document.activeElement !== nameInput) nameInput.value = u.name || "";

@@ -1,6 +1,6 @@
 {
-  "version": "5.9.6",
-  "displayVersion": "5.9.6",
-  "build": "2026.12.23-auth-security-session-fix",
-  "notes": "Authentication and security fix: require login before app data access, clear cached private data for guests, persist Supabase sessions in WebView local storage, provision member roles on signup, and restrict shared app state to owner/admin."
+  "version": "5.9.7",
+  "displayVersion": "5.9.7",
+  "build": "2026.12.23-user-profile-personal-settings",
+  "notes": "User account center: profile details, verified email change request, password change, per-user cloud-synced personal settings, and account controls."
 }

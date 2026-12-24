@@ -4260,12 +4260,18 @@
     }
 
     async function reviewManualPayment(orderId,decision) {
-      let note="";
+      let note="",verifiedBankReference="",verifiedAmount=null;
       if(decision==="reject"){note=prompt("Reject လုပ်ရသည့် အကြောင်းပြချက် ထည့်ပါ။")||"";if(!note.trim())return;}
-      if(decision==="approve"&&!confirm("ငွေလွှဲမှုကို တကယ်စစ်ဆေးပြီးကြောင်း အတည်ပြုပါသလား။ Paid အဖြစ်ပြောင်းမည်။"))return;
+      if(decision==="approve"){
+        verifiedBankReference=prompt("ငွေလက်ခံအကောင့်ထဲ တကယ်ဝင်လာကြောင်း စစ်ဆေးပြီးသော Bank/Wallet Reference ကို ထည့်ပါ။","");
+        if(!verifiedBankReference?.trim())return;
+        verifiedAmount=Number(normalizeDigits(prompt("အမှန်တကယ် လက်ခံရရှိသည့် ငွေပမာဏ (ကျပ်)","")||""));
+        if(!Number.isSafeInteger(verifiedAmount)||verifiedAmount<=0)return alert("အမှန်တကယ်ရရှိသည့် ငွေပမာဏ မှန်ကန်စွာ ထည့်ပါ။");
+        if(!confirm("ဘဏ်/Wallet မှတ်တမ်းတွင် ငွေဝင်မှု၊ Reference နှင့် ပမာဏကို ကိုယ်တိုင်စစ်ဆေးပြီးကြောင်း အတည်ပြုပါသလား။"))return;
+      }
       const box=document.getElementById("manualPaymentReviewQueue");
       try{
-        const {data,error}=await sbClient.functions.invoke("review-manual-payment",{body:{order_id:orderId,decision,note}});
+        const {data,error}=await sbClient.functions.invoke("review-manual-payment",{body:{order_id:orderId,decision,note,verified_bank_reference:verifiedBankReference,verified_amount:verifiedAmount}});
         if(error) throw error;
         if(!data?.success) throw new Error(data?.error||"လုပ်ဆောင်မရပါ။");
         alert(decision==="approve"?"ငွေပေးချေမှု အတည်ပြုပြီးပါပြီ။ Receipt: "+(data.receipt_no||""):"ငွေပေးချေမှုကို Reject လုပ်ပြီးပါပြီ။");

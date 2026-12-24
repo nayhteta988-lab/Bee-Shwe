@@ -4697,6 +4697,20 @@
       renderAll();
     }
 
+    async function setUserAdminRole(userId, role) {
+      if(!isOwner()||!sbClient) return alert("Owner သာ Admin Role ပြောင်းနိုင်ပါသည်။");
+      if(role!=="admin"&&role!=="user") return alert("Role မမှန်ကန်ပါ။");
+      if(!confirm(role==="admin"?"ဒီအကောင့်ကို Admin အဖြစ် သတ်မှတ်မလား?":"ဒီအကောင့်ကို Member အဖြစ် ပြန်ပြောင်းမလား?")) {
+        await refreshAdminUsers();
+        return;
+      }
+      const {error}=await sbClient.rpc("owner_set_admin_role",{target_user_id:userId,make_admin:role==="admin"});
+      if(error){alert("Role ပြောင်းမရပါ: "+error.message);await refreshAdminUsers();return;}
+      await refreshAdminUsers();
+      await refreshOwnerAdminAccess();
+      alert(role==="admin"?"Admin အဖြစ် သတ်မှတ်ပြီးပါပြီ။":"Member အဖြစ် ပြန်ပြောင်းပြီးပါပြီ။");
+    }
+
     async function toggleUserActive(userId) {
       if (!isOwner()) return alert("စနစ်ပိုင်ရှင် သာ Account ပိတ်/ဖွင့်နိုင်ပါသည်။");
       const u = state.users.find(x => x.id === userId);
@@ -5496,7 +5510,7 @@
       notifEl.innerHTML=cloudItems.concat(localItems).join("") || '<p class="muted">အသိပေးချက် မရှိသေးပါ။ Login ဝင်ပြီး Cloud ကြေညာချက်များကို ရယူနိုင်ပါသည်။</p>';
 
       document.getElementById("adminUsersContainer").innerHTML = state.users.map(user => `
-        <article class="data-card admin-user-card"><div class="data-card-top"><div class="data-author"><span class="avatar-dot">${escapeHtml((user.name||"U").slice(0,1))}</span><div><div class="data-title">${escapeHtml(user.name)}</div><div class="muted">${escapeHtml(user.phone||"-")}</div></div></div><span class="badge">${escapeHtml(user.role)}</span></div><div class="data-footer"><span class="badge ${user.active === false ? "badge-red" : ""}">${user.active === false ? "ပိတ်ထားသည်" : "Active"}</span>${user.role !== "owner" && isOwner() ? `<button class="btn ${user.active === false ? "btn-primary" : "btn-danger"} btn-sm" onclick="toggleUserActive('${user.id}')">${user.active === false ? "ပြန်ဖွင့်မယ်" : "ပိတ်မယ်"}</button>` : ""}</div></article>
+        <article class="data-card admin-user-card"><div class="data-card-top"><div class="data-author"><span class="avatar-dot">${escapeHtml((user.name||"U").slice(0,1))}</span><div><div class="data-title">${escapeHtml(user.name)}</div><div class="muted">${escapeHtml(user.phone||"-")}</div></div></div><span class="badge">${escapeHtml(user.role)}</span></div><div class="data-footer"><span class="badge ${user.active === false ? "badge-red" : ""}">${user.active === false ? "ပိတ်ထားသည်" : "Active"}</span>${user.role !== "owner" && isOwner() ? `<select class="form-input" style="max-width:130px;padding:6px;" aria-label="အကောင့် Role ပြောင်းရန်" onchange="setUserAdminRole('${user.id}',this.value)"><option value="user" ${user.role === "admin" ? "" : "selected"}>Member</option><option value="admin" ${user.role === "admin" ? "selected" : ""}>Admin</option></select><button class="btn ${user.active === false ? "btn-primary" : "btn-danger"} btn-sm" onclick="toggleUserActive('${user.id}')">${user.active === false ? "ပြန်ဖွင့်မယ်" : "ပိတ်မယ်"}</button>` : ""}</div></article>
       `).join("");
 
       const reportsEl=document.getElementById("adminReportsContainer");

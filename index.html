@@ -3933,7 +3933,7 @@
       if (sbClient && canManage()) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.9.11";
+    const APP_VERSION = "5.9.12";
     const APP_DISPLAY_VERSION = "5.9.10";
     const APP_BUILD = "2026.12.24-login-audit-device-access";
 
@@ -4087,9 +4087,12 @@
           (all||[]).forEach(x=>{
             const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border);";
             const txt=document.createElement("div");txt.textContent=x.display_name+" • "+(x.enabled?"ဖွင့်ထား":"ပိတ်ထား")+" • "+(x.public_config?.account_number||"");
-            const edit=document.createElement("button");edit.className="btn btn-outline btn-sm";edit.textContent="ပြင်မည်";
+            const edit=document.createElement("button");edit.className="btn btn-outline btn-sm";edit.textContent=x.enabled?"ပြင်/ပိတ်":"ပြင်/ဖွင့်";
             edit.onclick=()=>{document.getElementById("ownerPaymentProvider").value=x.provider;document.getElementById("ownerPaymentDisplayName").value=x.display_name||"";document.getElementById("ownerPaymentAccountName").value=x.public_config?.account_name||"";document.getElementById("ownerPaymentAccountNumber").value=x.public_config?.account_number||"";document.getElementById("ownerPaymentInstructions").value=x.public_config?.instructions||"";};
-            row.append(txt,edit);ownerBox.append(row);
+            const toggle=document.createElement("button");toggle.className="btn btn-outline btn-sm";toggle.textContent=x.enabled?"ပိတ်မည်":"ဖွင့်မည်";
+            toggle.onclick=async()=>{if(!confirm(x.enabled?"ဤငွေလက်ခံနည်းလမ်းကို ပိတ်မည်လား။":"ဤငွေလက်ခံနည်းလမ်းကို ပြန်ဖွင့်မည်လား။"))return;try{const {data,error}=await sbClient.functions.invoke("save-manual-payment-method",{body:{provider:x.provider,display_name:x.display_name,account_name:x.public_config?.account_name||"",account_number:x.public_config?.account_number||"",instructions:x.public_config?.instructions||"",enabled:!x.enabled}});if(error)throw error;if(!data?.success)throw new Error(data?.error||"မအောင်မြင်ပါ");await loadManualPaymentMethods();}catch(e){alert("အမှား: "+(e?.message||"မအောင်မြင်ပါ"));}};
+
+            const buttons=document.createElement("div");buttons.style.cssText="display:flex;gap:5px;";buttons.append(edit,toggle);row.append(txt,buttons);ownerBox.append(row);
           });
         }
       }catch(e){if(publicBox)publicBox.textContent="ငွေလက်ခံအကောင့်စာရင်း ဖတ်မရပါ။ "+(e?.message||"");}
@@ -4157,6 +4160,7 @@
           row.append(a,b); refundsBox.append(row);
         });
         await refreshManualPaymentQueue();
+        await loadManualPaymentMethods();
       } catch (e) {
         summary.textContent="Finance အချက်အလက်ဖတ်မရပါ။ Finance ခွင့်ပြုချက်နှင့် RLS ကို စစ်ဆေးပါ။";
         ordersBox.textContent=e?.message||"";

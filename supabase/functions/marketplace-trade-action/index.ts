@@ -32,6 +32,16 @@ Deno.serve(async(req:Request)=>{
    if(![o.buyer_id,o.seller_id].includes(actor)||!["funds_secured","shipped","delivered"].includes(o.status)||!note)
     return Response.json({error:"အငြင်းပွားမှုတင်ရန် အခွင့်မရှိပါ သို့မဟုတ် အကြောင်းပြချက် မပါပါ။"},{status:403,headers:cors});
    to="disputed";event="dispute_opened";patch={status:to,updated_at:now};
+  }else if(action==="cancel_order"){
+   if(o.buyer_id!==actor||!["awaiting_payment","payment_submitted"].includes(o.status))
+    return Response.json({error:"မပေးချေရသေးသော သင့်အော်ဒါကိုသာ ပယ်ဖျက်နိုင်ပါသည်။"},{status:403,headers:cors});
+   if(o.payment_order_id){
+    const {data:po,error:poErr}=await admin.from("payment_orders").select("id,status").eq("id",o.payment_order_id).maybeSingle();
+    if(poErr)throw poErr;
+    if(po&& !["pending","rejected"].includes(po.status))return Response.json({error:"ငွေပေးချေမှုကို စစ်ဆေးနေပြီဖြစ်၍ အော်ဒါကို တိုက်ရိုက်ပယ်ဖျက်၍မရပါ။"},{status:409,headers:cors});
+    if(po){const {error:cancelPaymentErr}=await admin.from("payment_orders").update({status:"cancelled"}).eq("id",po.id).in("status",["pending","rejected"]);if(cancelPaymentErr)throw cancelPaymentErr;}
+   }
+   to="cancelled";event="buyer_cancelled_order";patch={status:to,updated_at:now};
   }else if(action==="record_payout"){
    if(!isOwner&&!isFinance)return Response.json({error:"Finance ခွင့်ပြုချက် မရှိပါ။"},{status:403,headers:cors});
    if(o.status!=="delivered")return Response.json({error:"ဝယ်သူက ပစ္စည်းလက်ခံပြီးကြောင်း အတည်ပြုပြီးမှ ငွေရှင်းနိုင်ပါသည်။"},{status:409,headers:cors});
@@ -42,6 +52,7 @@ Deno.serve(async(req:Request)=>{
    to="released";event="seller_payout_recorded";patch={status:to,released_at:now,updated_at:now};
    const {data:updated,error:upErr}=await admin.from("marketplace_trade_orders").update(patch).eq("id",id).eq("status","delivered").select("id,status").maybeSingle();
    if(upErr||!updated){await admin.from("marketplace_escrow_payouts").delete().eq("id",payout.id);if(upErr)throw upErr;return Response.json({error:"အော်ဒါအခြေအနေ ပြောင်းလဲသွားပါသည်။"},{status:409,headers:cors});}
+   await admin.from("marketplace").update({status:"sold"}).eq("id",o.listing_id);
    await admin.from("marketplace_trade_events").insert({trade_order_id:id,actor_id:actor,event_type:event,from_status:from,to_status:to,note:eventNote});
    return Response.json({success:true,order:updated,message:"ပြင်ပငွေလွှဲမှုကို မှတ်တမ်းတင်ပြီးပါပြီ။"},{headers:cors});
   }else{
@@ -49,6 +60,7 @@ Deno.serve(async(req:Request)=>{
   }
   const {data:updated,error:upErr}=await admin.from("marketplace_trade_orders").update(patch).eq("id",id).eq("status",from).select("id,status").maybeSingle();
   if(upErr)throw upErr;if(!updated)return Response.json({error:"အော်ဒါအခြေအနေ ပြောင်းလဲသွားပါသည်။"},{status:409,headers:cors});
+  if(action==="cancel_order")await admin.from("marketplace").update({status:"active"}).eq("id",o.listing_id).eq("status","reserved");
   await admin.from("marketplace_trade_events").insert({trade_order_id:id,actor_id:actor,event_type:event,from_status:from,to_status:to,note:eventNote});
   return Response.json({success:true,order:updated},{headers:cors});
  }catch(e){console.error("marketplace-trade-action",e);return Response.json({error:"အော်ဒါလုပ်ဆောင်မှု မအောင်မြင်ပါ။"},{status:500,headers:cors});}

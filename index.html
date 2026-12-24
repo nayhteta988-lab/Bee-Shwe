@@ -1300,7 +1300,7 @@
 
       <div class="card-box" id="marketEscrowOwnerCard" style="display:none;margin-top:12px;border:1px solid #d6b66a;">
         <strong>🛡️ Owner — Marketplace ကြားခံငွေလက်ခံအကောင့်</strong>
-        <div class="muted" style="margin:6px 0;">ဤအကောင့်ကို Marketplace အော်ဒါငွေများအတွက် သီးသန့်အသုံးပြုပါ။ လက်ရှိစနစ်သည် ငွေလွှဲ Screenshot ကို Finance က စစ်ဆေးသည့် Manual Workflow ဖြစ်သည်။</div>
+        <div class="muted" style="margin:6px 0;">ဤအကောင့်ကို Marketplace အော်ဒါငွေများအတွက် သီးသန့်အသုံးပြုပါ။ လက်ရှိမှာ Payment Provider က အလိုအလျောက် Escrow မပေးသေးသဖြင့် Owner အကောင့်တွင် သီးသန့်လက်ခံပြီး Finance က ကိုယ်တိုင်စစ်ဆေး၊ ပစ္စည်းလက်ခံပြီးမှ ရောင်းသူထံ ပြင်ပငွေလွှဲရမည့် Manual Workflow ဖြစ်သည်။ သီးသန့်အကောင့်နှင့် သက်ဆိုင်ရာ စည်းမျဉ်းများ မပြင်ဆင်ရသေးပါက မဖွင့်ပါနှင့်။</div>
         <select id="marketEscrowProvider" class="form-select"><option value="KBZPay">KBZPay</option><option value="WavePay">WavePay</option><option value="AYAPay">AYA Pay</option><option value="CBPay">CB Pay</option><option value="BankTransfer">ဘဏ်ငွေလွှဲ</option><option value="Other">အခြား</option></select>
         <input id="marketEscrowDisplayName" class="form-input" style="margin-top:7px;" placeholder="ပြသမည့်အမည် (ဥပမာ KBZPay - Marketplace)" />
         <input id="marketEscrowAccountName" class="form-input" style="margin-top:7px;" placeholder="အကောင့်ပိုင်ရှင်အမည်" />
@@ -5428,7 +5428,7 @@
               <div class="muted">${isBuy ? 'ဝယ်ယူလိုသူ / ဒေသ: ' : 'ရောင်းချသူ / ဒေသ: '}${escapeHtml(m.seller || "-")}</div>
               <p class="muted" style="margin:5px 0 8px;white-space:pre-line;">${escapeHtml(m.stock || "-")}</p>
               <button class="btn btn-primary btn-sm" style="width:100%;" onclick="alert('ဆက်သွယ်ရန် ဖုန်းနံပါတ်: ${escapeHtml(m.phone || "-")}')">📞 ${isBuy ? 'ဝယ်လိုသူ' : 'ရောင်းချသူ'}နှင့် ဆက်သွယ်ရန် (${escapeHtml(m.phone || "-")})</button>
-              ${!isBuy && m.sellerVerified && m.ownerId !== state.currentUser?.id ? '<button class="btn btn-gold btn-sm" style="width:100%;margin-top:7px;" onclick="createMarketplaceTradeOrder(\''+m.id+'\')">🛡️ ကြားခံငွေထိန်းစနစ်ဖြင့် ဝယ်ယူမည်</button>' : ''}
+              ${!isBuy && m.status === "active" && m.sellerVerified && m.ownerId !== state.currentUser?.id ? '<button class="btn btn-gold btn-sm" style="width:100%;margin-top:7px;" onclick="createMarketplaceTradeOrder(\''+m.id+'\')">🛡️ ကြားခံငွေထိန်းစနစ်ဖြင့် ဝယ်ယူမည်</button>' : ''}
               ${canEdit ? '<div class="btn-grid" style="margin-top:7px;"><button class="btn btn-outline btn-sm" onclick="editMarketItem(\''+m.id+'\')">ပြင်မယ်</button><button class="btn btn-outline btn-sm" onclick="updateMarketStatus(\''+m.id+'\',\''+(m.status==='sold'?'active':'sold')+'\')">'+(m.status==='sold'?'ပြန်ဖွင့်မယ်':'ပြီးစီး/ရောင်းပြီး')+'</button><button class="btn btn-danger btn-sm" onclick="deleteMarketItem(\''+m.id+'\')">ဖျက်မယ်</button></div>' : '<button class="btn btn-outline btn-sm" style="margin-top:7px;" onclick="reportMarketplaceItem(\''+m.id+'\')">စာရင်းတိုင်ကြားမယ်</button>'}
             </div>
           </div>`;
@@ -5487,8 +5487,7 @@
       const {data:accounts,error:accountError}=await sbClient.from("marketplace_escrow_accounts").select("provider").eq("enabled",true).limit(1);
       if(accountError)return alert("ကြားခံငွေလက်ခံအကောင့် စစ်မရပါ: "+accountError.message);
       if(!accounts?.length)return alert("Marketplace ကြားခံငွေလက်ခံအကောင့် မဖွင့်ရသေးပါ။ Owner သတ်မှတ်ပြီးမှ ဝယ်ယူနိုင်ပါမည်။");
-      const quantity=Number(prompt("ဝယ်ယူမည့် အရေအတွက် / ပမာဏ", "1"));
-      if(!Number.isFinite(quantity)||quantity<=0)return;
+      const quantity=1; // One listing is reserved as one lot until per-listing stock quantities are implemented.
       const deliveryAddress=prompt("ပစ္စည်းပို့ရမည့် လိပ်စာ / ဒေသ","");
       if(!deliveryAddress?.trim())return;
       const deliveryPhone=prompt("ဆက်သွယ်ရန် ဖုန်းနံပါတ်","");
@@ -5527,6 +5526,7 @@
           row.append(title,detail,item);
           const addAction=(label,action,style="btn-outline")=>{const b=document.createElement("button");b.className="btn "+style+" btn-sm";b.style.margin="5px 5px 0 0";b.textContent=label;b.onclick=()=>marketplaceTradeAction(o.id,action);row.append(b);};
           if(o.seller_id===state.currentUser.id&&o.status==="funds_secured")addAction("ပစ္စည်းပို့ပြီးကြောင်း တင်မည်","mark_shipped","btn-primary");
+          if(o.buyer_id===state.currentUser.id&&o.status==="awaiting_payment")addAction("အော်ဒါပယ်ဖျက်မည်","cancel_order");
           if(o.buyer_id===state.currentUser.id&&o.status==="shipped")addAction("ပစ္စည်းလက်ခံရရှိပြီ","confirm_received","btn-primary");
           if([o.buyer_id,o.seller_id].includes(state.currentUser.id)&&["funds_secured","shipped","delivered"].includes(o.status))addAction("အငြင်းပွားမှု တင်မည်","open_dispute");
           if((isOwner()||canManage())&&o.status==="delivered")addAction("ရောင်းသူထံ ငွေလွှဲပြီး မှတ်တမ်းတင်မည်","record_payout","btn-gold");

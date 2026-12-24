@@ -3969,7 +3969,7 @@
     }
 
     function stripWebsiteAddresses(value) {
-      return String(value || "").replace(/(?:https?:\\/\\/|www\\.)[^\\s<]+/gi, "").replace(/[ \\t]{2,}/g, " ").trim();
+      return String(value || "").replace(/(?:https?:\/\/|www\.)[^\s<]+/gi, "").replace(/[ \t]{2,}/g, " ").trim();
     }
 
     function openAnnouncementModal(id) {

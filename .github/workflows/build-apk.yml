@@ -112,6 +112,7 @@ jobs:
           import android.content.pm.PackageManager;
           import android.net.Uri;
           import android.os.Bundle;
+          import android.provider.Settings;
           import android.webkit.JavascriptInterface;
           import android.webkit.ValueCallback;
           import android.webkit.WebChromeClient;
@@ -222,6 +223,18 @@ jobs:
                   }
               }
 
+              public class DeviceBridge {
+                  @JavascriptInterface
+                  public String getDeviceId() {
+                      try {
+                          String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+                          return id == null ? "" : "android-" + id;
+                      } catch (Exception e) {
+                          return "";
+                      }
+                  }
+              }
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
@@ -256,6 +269,7 @@ jobs:
                       .build();
 
                   webView.addJavascriptInterface(new UpdateBridge(), "AndroidUpdateBridge");
+                  webView.addJavascriptInterface(new DeviceBridge(), "AndroidDeviceBridge");
                   webView.setWebViewClient(new WebViewClientCompat() {
                       @Override
                       public WebResourceResponse shouldInterceptRequest(WebView view, android.webkit.WebResourceRequest request) {

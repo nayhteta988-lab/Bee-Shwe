@@ -1266,6 +1266,14 @@
         <div class="form-group"><input id="paymentAmount" class="form-input" inputmode="numeric" type="number" min="100" max="100000000" placeholder="ပေးချေရမည့်ငွေ (ကျပ်)" /></div>
         <button class="btn btn-primary" style="width:100%;" onclick="createPaymentOrder()">အော်ဒါနှင့် ငွေပေးချေမှုမှတ်တမ်း ဖန်တီးမည်</button>
         <div id="paymentStatus" class="muted" style="font-size:.84rem;margin-top:9px;" aria-live="polite">ငွေပေးချေမှု Gateway ချိတ်ဆက်ပြီးမှ အလိုအလျောက်အတည်ပြုမှု စတင်နိုင်မည်။</div>
+        <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px;font-weight:700;">📤 ငွေလွှဲ Screenshot တင်ရန်</div>
+        <div class="muted" style="margin:5px 0 8px;">ငွေလွှဲပြီးနောက် အော်ဒါရွေး၊ ငွေပေးချေမှုနည်းလမ်းနှင့် Transaction ID ဖြည့်ပြီး Screenshot တင်ပါ။ Owner/Finance Admin စစ်ဆေးပြီးမှ Paid ဖြစ်ပါမည်။</div>
+        <div class="form-group"><select id="paymentProofOrder" class="form-select"><option value="">စောင့်ဆိုင်းနေသော အော်ဒါကို ရွေးပါ</option></select></div>
+        <div class="form-group"><select id="paymentMethod" class="form-select"><option value="">ငွေပေးချေမှုနည်းလမ်းရွေးပါ</option><option value="KBZPay">KBZPay</option><option value="WavePay">WavePay</option><option value="AYA Pay">AYA Pay</option><option value="CB Pay">CB Pay</option><option value="Bank Transfer">Bank Transfer</option><option value="အခြား">အခြား</option></select></div>
+        <div class="form-group"><input id="paymentTransferReference" class="form-input" maxlength="120" placeholder="ငွေလွှဲ Transaction ID / နံပါတ်" /></div>
+        <div class="form-group"><label class="form-label">ငွေလွှဲ Screenshot (JPG / PNG / WebP၊ 5MB အောက်)</label><input id="paymentProofFile" class="form-input" type="file" accept="image/jpeg,image/png,image/webp" /></div>
+        <button class="btn btn-gold" style="width:100%;" onclick="submitManualPaymentProof()">Screenshot တင်ပြီး စစ်ဆေးရန် ပို့မည်</button>
+        <div id="paymentProofStatus" class="muted" style="font-size:.84rem;margin-top:8px;" aria-live="polite"></div>
         <div style="font-weight:700;margin:14px 0 8px;">↩️ ငွေပြန်အမ်းရန် တောင်းဆိုခြင်း</div>
         <div class="form-group"><select id="refundOrderId" class="form-select"><option value="">Paid အော်ဒါကို ရွေးပါ</option></select></div>
         <div class="form-group"><input id="refundAmount" class="form-input" type="number" min="1" step="1" placeholder="ပြန်အမ်းလိုသည့်ငွေ (ကျပ်)" /></div>
@@ -1531,6 +1539,8 @@
         <div class="row-between"><strong>💰 ငွေကြေးနှင့် Refund စီမံခန့်ခွဲမှု</strong><button class="btn btn-outline btn-sm" onclick="refreshPaymentFinance()">ပြန်စစ်မယ်</button></div>
         <div class="muted">Owner သည် အားလုံးကြည့်နိုင်ပြီး Finance ခွင့်ပြုထားသော Admin သာ ကြည့်နိုင်သည်။ ဤနေရာမှ ငွေပေးချေပြီးဟု ကိုယ်တိုင်ပြောင်းလဲ၍ မရပါ။</div>
         <div id="paymentFinanceSummary" class="stat-grid" style="margin-top:10px;"></div>
+        <div style="font-weight:700;margin:12px 0 6px;">🧾 Screenshot စစ်ဆေးရန် (Manual Verification)</div>
+        <div id="manualPaymentReviewQueue" style="margin-bottom:12px;"></div>
         <div style="font-weight:700;margin:12px 0 6px;">အော်ဒါစာရင်း</div>
         <div id="paymentFinanceOrders"></div>
         <div style="font-weight:700;margin:12px 0 6px;">Refund တောင်းဆိုမှုများ</div>
@@ -4073,6 +4083,7 @@
           const b=document.createElement("div"); b.textContent=(r.reason||"အကြောင်းရင်းမဖော်ပြထား")+" • "+new Date(r.created_at).toLocaleString();
           row.append(a,b); refundsBox.append(row);
         });
+        await refreshManualPaymentQueue();
       } catch (e) {
         summary.textContent="Finance အချက်အလက်ဖတ်မရပါ။ Finance ခွင့်ပြုချက်နှင့် RLS ကို စစ်ဆေးပါ။";
         ordersBox.textContent=e?.message||"";
@@ -4100,6 +4111,73 @@
       }
     }
 
+    async function submitManualPaymentProof() {
+      const status=document.getElementById("paymentProofStatus");
+      const orderId=document.getElementById("paymentProofOrder")?.value||"";
+      const method=document.getElementById("paymentMethod")?.value||"";
+      const reference=String(document.getElementById("paymentTransferReference")?.value||"").trim();
+      const file=document.getElementById("paymentProofFile")?.files?.[0];
+      if(!sbClient||!state.currentUser?.id||state.currentUser.id==="guest"){status.textContent="အရင် Login ဝင်ပါ။";return;}
+      if(!orderId||!method||!reference||!file){status.textContent="အော်ဒါ၊ ငွေပေးချေမှုနည်းလမ်း၊ Transaction ID နှင့် Screenshot ဖြည့်ပါ။";return;}
+      if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){status.textContent="JPG/PNG/WebP ပုံသာရပြီး 5MB အောက်ဖြစ်ရပါမည်။";return;}
+      status.textContent="Screenshot တင်နေသည်...";
+      try{
+        const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+        const path=state.currentUser.id+"/"+orderId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+        const {error:uploadError}=await sbClient.storage.from("payment-proofs").upload(path,file,{contentType:file.type,upsert:false});
+        if(uploadError) throw uploadError;
+        const {data,error}=await sbClient.functions.invoke("submit-payment-proof",{body:{order_id:orderId,payment_method:method,transfer_reference:reference,proof_path:path}});
+        if(error) throw error;
+        if(!data?.success) throw new Error(data?.error||"တင်သွင်းမရပါ။");
+        status.textContent="Screenshot တင်သွင်းပြီးပါပြီ။ Owner/Finance Admin စစ်ဆေးနေဆဲဖြစ်ပြီး အတည်ပြုမှသာ Paid ဖြစ်ပါမည်။";
+        document.getElementById("paymentTransferReference").value="";
+        document.getElementById("paymentProofFile").value="";
+        await loadMyPaymentOrders();
+      }catch(e){status.textContent="အမှား: "+(e?.message||"Screenshot တင်မရပါ။");}
+    }
+
+    async function refreshManualPaymentQueue() {
+      const box=document.getElementById("manualPaymentReviewQueue");
+      if(!box) return;
+      if(!sbClient||!canManage()){box.textContent="Finance ခွင့်ပြုချက်ရှိသူသာ စစ်ဆေးနိုင်ပါသည်။";return;}
+      box.textContent="စစ်ဆေးရန်စာရင်း ဖတ်နေသည်...";
+      try{
+        const {data,error}=await sbClient.from("payment_orders").select("id,order_no,buyer_id,description,amount,currency,status,payment_method,transfer_reference,proof_path,submitted_at").eq("status","awaiting_review").order("submitted_at",{ascending:true}).limit(50);
+        if(error) throw error;
+        box.replaceChildren();
+        if(!data?.length){box.textContent="စစ်ဆေးရန် Screenshot အသစ် မရှိသေးပါ။";return;}
+        for(const o of data){
+          const card=document.createElement("div");card.className="card-box";card.style.cssText="padding:10px;margin:8px 0;";
+          const title=document.createElement("strong");title.textContent=o.order_no+" • "+Number(o.amount).toLocaleString()+" "+o.currency;
+          const detail=document.createElement("div");detail.className="muted";detail.textContent=(o.description||"")+ " • "+(o.payment_method||"")+" • Txn: "+(o.transfer_reference||"")+" • "+new Date(o.submitted_at||Date.now()).toLocaleString();
+          card.append(title,detail);
+          if(o.proof_path){
+            const {data:signed,error:signError}=await sbClient.storage.from("payment-proofs").createSignedUrl(o.proof_path,600);
+            if(!signError&&signed?.signedUrl){const img=document.createElement("img");img.src=signed.signedUrl;img.alt="ငွေလွှဲ Screenshot";img.style.cssText="display:block;width:100%;max-height:320px;object-fit:contain;margin:8px 0;border:1px solid var(--border);border-radius:8px;";card.append(img);}
+            else {const err=document.createElement("div");err.className="muted";err.textContent="Screenshot ဖတ်မရပါ။";card.append(err);}
+          }
+          const actions=document.createElement("div");actions.className="btn-grid";
+          const approve=document.createElement("button");approve.className="btn btn-primary";approve.textContent="အတည်ပြု (Paid)";approve.onclick=()=>reviewManualPayment(o.id,"approve");
+          const reject=document.createElement("button");reject.className="btn btn-danger";reject.textContent="Reject";reject.onclick=()=>reviewManualPayment(o.id,"reject");
+          actions.append(approve,reject);card.append(actions);box.append(card);
+        }
+      }catch(e){box.textContent="စစ်ဆေးရန်စာရင်း ဖတ်မရပါ: "+(e?.message||"အမှား");}
+    }
+
+    async function reviewManualPayment(orderId,decision) {
+      let note="";
+      if(decision==="reject"){note=prompt("Reject လုပ်ရသည့် အကြောင်းပြချက် ထည့်ပါ။")||"";if(!note.trim())return;}
+      if(decision==="approve"&&!confirm("ငွေလွှဲမှုကို တကယ်စစ်ဆေးပြီးကြောင်း အတည်ပြုပါသလား။ Paid အဖြစ်ပြောင်းမည်။"))return;
+      const box=document.getElementById("manualPaymentReviewQueue");
+      try{
+        const {data,error}=await sbClient.functions.invoke("review-manual-payment",{body:{order_id:orderId,decision,note}});
+        if(error) throw error;
+        if(!data?.success) throw new Error(data?.error||"လုပ်ဆောင်မရပါ။");
+        alert(decision==="approve"?"ငွေပေးချေမှု အတည်ပြုပြီးပါပြီ။ Receipt: "+(data.receipt_no||""):"ငွေပေးချေမှုကို Reject လုပ်ပြီးပါပြီ။");
+        await refreshManualPaymentQueue(); await refreshPaymentFinance(); await loadMyPaymentOrders();
+      }catch(e){if(box)box.textContent="အမှား: "+(e?.message||"စစ်ဆေးမှု မအောင်မြင်ပါ။");}
+    }
+
     async function requestPaymentRefund() {
       const status = document.getElementById("refundStatus");
       const orderId = document.getElementById("refundOrderId")?.value || "";
@@ -4124,8 +4202,13 @@
       if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") { box.textContent = "Login ဝင်ပြီးမှ ကြည့်နိုင်ပါသည်။"; return; }
       box.textContent = "မှတ်တမ်းဖတ်နေသည်...";
       try {
-        const { data, error } = await sbClient.from("payment_orders").select("id,order_no,purpose,description,amount,currency,status,created_at").order("created_at", { ascending: false }).limit(30);
+        const { data, error } = await sbClient.from("payment_orders").select("id,order_no,purpose,description,amount,currency,status,created_at,transfer_reference,review_note,paid_at").order("created_at", { ascending: false }).limit(30);
         if (error) throw error;
+        const proofSelect=document.getElementById("paymentProofOrder");
+        if(proofSelect){
+          proofSelect.replaceChildren(new Option("စောင့်ဆိုင်းနေသော အော်ဒါကို ရွေးပါ",""));
+          (data||[]).filter(o=>["pending","rejected"].includes(o.status)).forEach(o=>proofSelect.add(new Option(o.order_no+" — "+Number(o.amount).toLocaleString()+" "+o.currency,o.id)));
+        }
         const refundSelect = document.getElementById("refundOrderId");
         if (refundSelect) {
           refundSelect.replaceChildren(new Option("Paid အော်ဒါကို ရွေးပါ", ""));
@@ -4139,7 +4222,7 @@
           const row = document.createElement("div");
           row.style.cssText = "padding:9px 0;border-bottom:1px solid var(--border);font-size:.84rem";
           const title = document.createElement("strong"); title.textContent = o.description || o.purpose;
-          const detail = document.createElement("div"); detail.textContent = o.order_no + " • " + Number(o.amount).toLocaleString() + " " + o.currency + " • " + o.status + " • " + new Date(o.created_at).toLocaleString();
+          const detail = document.createElement("div"); detail.textContent = o.order_no + " • " + Number(o.amount).toLocaleString() + " " + o.currency + " • " + o.status + " • " + new Date(o.created_at).toLocaleString() + (o.transfer_reference ? " • Txn: "+o.transfer_reference : "") + (o.review_note ? " • မှတ်ချက်: "+o.review_note : "") + (o.paid_at ? " • Receipt: RCPT-"+o.order_no : "");
           row.append(title, detail); box.append(row);
         });
       } catch (e) { box.textContent = "မှတ်တမ်းဖတ်မရပါ: " + (e?.message || "အမှား"); }

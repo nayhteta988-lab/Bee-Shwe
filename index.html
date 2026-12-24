@@ -1527,6 +1527,16 @@
         <div id="adminUsersContainer" style="margin-top: 8px;"></div>
       </div>
 
+      <div class="card-box" id="financeManagementCard">
+        <div class="row-between"><strong>💰 ငွေကြေးနှင့် Refund စီမံခန့်ခွဲမှု</strong><button class="btn btn-outline btn-sm" onclick="refreshPaymentFinance()">ပြန်စစ်မယ်</button></div>
+        <div class="muted">Owner သည် အားလုံးကြည့်နိုင်ပြီး Finance ခွင့်ပြုထားသော Admin သာ ကြည့်နိုင်သည်။ ဤနေရာမှ ငွေပေးချေပြီးဟု ကိုယ်တိုင်ပြောင်းလဲ၍ မရပါ။</div>
+        <div id="paymentFinanceSummary" class="stat-grid" style="margin-top:10px;"></div>
+        <div style="font-weight:700;margin:12px 0 6px;">အော်ဒါစာရင်း</div>
+        <div id="paymentFinanceOrders"></div>
+        <div style="font-weight:700;margin:12px 0 6px;">Refund တောင်းဆိုမှုများ</div>
+        <div id="paymentFinanceRefunds"></div>
+      </div>
+
       <div class="card-box" id="ownerAdminAccessCard" style="display:none;">
         <div class="row-between"><strong>🔐 Admin ကြည့်ရှုခွင့် စီမံခြင်း</strong><button class="btn btn-outline btn-sm" onclick="refreshOwnerAdminAccess()">ပြန်စစ်မယ်</button></div>
         <div class="muted">Owner က ခွင့်ပြုထားသော အချက်အလက်အမျိုးအစားများကိုသာ Admin ကြည့်နိုင်ပါမည်။ Owner က အချိန်မရွေး ပြန်ပိတ်နိုင်သည်။</div>
@@ -4008,6 +4018,7 @@
       document.querySelector(`.nav-item[data-tab="${tabId}"]`)?.classList.add("active");
       renderAll();
       if (tabId === "market") loadMyPaymentOrders();
+      if (tabId === "admin" && canManage()) refreshPaymentFinance();
       if (tabId === "admin" && canManage()) {
         refreshAdminQueues();
         refreshOwnerAdminAccess();
@@ -4016,6 +4027,56 @@
       }
       if (tabId === "notifications" && state.currentUser?.id && state.currentUser.id !== "guest") {
         refreshCloudAnnouncements();
+      }
+    }
+
+    async function refreshPaymentFinance() {
+      const summary = document.getElementById("paymentFinanceSummary");
+      const ordersBox = document.getElementById("paymentFinanceOrders");
+      const refundsBox = document.getElementById("paymentFinanceRefunds");
+      if (!summary || !ordersBox || !refundsBox) return;
+      if (!sbClient || !canManage()) { summary.textContent = "ခွင့်ပြုချက်မရှိပါ။"; return; }
+      summary.textContent = "ဖတ်နေသည်...";
+      ordersBox.textContent = "ဖတ်နေသည်...";
+      refundsBox.textContent = "ဖတ်နေသည်...";
+      try {
+        const [{ data: orders, error: oe }, { data: refunds, error: re }] = await Promise.all([
+          sbClient.from("payment_orders").select("id,order_no,buyer_id,seller_id,purpose,description,amount,currency,status,created_at").order("created_at", { ascending: false }).limit(100),
+          sbClient.from("payment_refunds").select("id,order_id,requested_by,amount,reason,status,created_at").order("created_at", { ascending: false }).limit(100)
+        ]);
+        if (oe) throw oe;
+        if (re) throw re;
+        const rows = orders || [];
+        const totalPending = rows.filter(x => x.status === "pending").length;
+        const totalPaid = rows.filter(x => x.status === "paid").length;
+        const paidAmount = rows.filter(x => ["paid","partially_refunded"].includes(x.status)).reduce((s,x)=>s+Number(x.amount||0),0);
+        summary.innerHTML = "";
+        [["အော်ဒါ",rows.length],["စောင့်ဆိုင်း",totalPending],["အတည်ပြုပြီး",totalPaid],["Paid စုစုပေါင်း",paidAmount.toLocaleString()+" MMK"]].forEach(([label,value]) => {
+          const item=document.createElement("div"); item.className="stat-box";
+          const n=document.createElement("div"); n.className="stat-num"; n.textContent=String(value);
+          const t=document.createElement("div"); t.className="stat-lbl"; t.textContent=label;
+          item.append(n,t); summary.append(item);
+        });
+        ordersBox.replaceChildren();
+        if (!rows.length) ordersBox.textContent = "ကြည့်ရှုနိုင်သော အော်ဒါ မရှိသေးပါ။";
+        rows.forEach(o => {
+          const row=document.createElement("div"); row.style.cssText="padding:8px 0;border-bottom:1px solid var(--border);font-size:.82rem";
+          const a=document.createElement("strong"); a.textContent=o.order_no+" • "+Number(o.amount).toLocaleString()+" "+o.currency;
+          const b=document.createElement("div"); b.textContent=(o.description||o.purpose)+" • "+o.status+" • "+new Date(o.created_at).toLocaleString();
+          row.append(a,b); ordersBox.append(row);
+        });
+        refundsBox.replaceChildren();
+        if (!(refunds||[]).length) refundsBox.textContent="Refund တောင်းဆိုမှု မရှိသေးပါ။";
+        (refunds||[]).forEach(r => {
+          const row=document.createElement("div"); row.style.cssText="padding:8px 0;border-bottom:1px solid var(--border);font-size:.82rem";
+          const a=document.createElement("strong"); a.textContent=Number(r.amount).toLocaleString()+" MMK • "+r.status;
+          const b=document.createElement("div"); b.textContent=(r.reason||"အကြောင်းရင်းမဖော်ပြထား")+" • "+new Date(r.created_at).toLocaleString();
+          row.append(a,b); refundsBox.append(row);
+        });
+      } catch (e) {
+        summary.textContent="Finance အချက်အလက်ဖတ်မရပါ။ Finance ခွင့်ပြုချက်နှင့် RLS ကို စစ်ဆေးပါ။";
+        ordersBox.textContent=e?.message||"";
+        refundsBox.textContent="";
       }
     }
 

@@ -1,0 +1,7 @@
+# Android signing material — never commit these files
+*.jks
+*.keystore
+*.p12
+*.pfx
+ANDROID_KEYSTORE_BASE64.txt
+GITHUB_SECRETS.txt

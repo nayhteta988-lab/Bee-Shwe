@@ -5414,7 +5414,7 @@
         const isBuy = (m.listingType || "sell") === "buy";
         const catalogItem = beeEquipmentCatalog.find(x => x.id === m.catalogItemId);
         const photo = m.imageUrl || catalogItem?.image || "";
-        const canEdit = canManage() || m.ownerId === state.currentUser?.id;
+        const canEdit = (canManage() || m.ownerId === state.currentUser?.id) && m.status !== "reserved";
         return `
           <div class="feed-item">
             <div class="feed-body">

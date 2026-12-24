@@ -5323,7 +5323,7 @@
       const lockedBox = document.getElementById("adminLockedBox");
       const unlockedBox = document.getElementById("adminUnlockedContent");
       if (lockedBox && unlockedBox) {
-        if (isSuperAdminUser()) {
+        if (canManage()) {
           lockedBox.style.display = "none";
           unlockedBox.style.display = "block";
         } else {

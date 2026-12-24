@@ -4361,6 +4361,57 @@
       }
     }
 
+    const DEVICE_ID_STORAGE_KEY = "bee_shwe_device_identity_v1";
+
+    function getPersistentDeviceId() {
+      try {
+        let id = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
+        if (!id || !/^[a-zA-Z0-9-]{20,128}$/.test(id)) {
+          id = (crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
+          localStorage.setItem(DEVICE_ID_STORAGE_KEY, id);
+        }
+        return id;
+      } catch (e) {
+        throw new Error("ဒီစက်၏ အမှတ်အသားကို သိမ်းမရပါ။ Browser storage ကို ဖွင့်ပြီး ပြန်ကြိုးစားပါ။");
+      }
+    }
+
+    function collectLoginLocation() {
+      return new Promise(resolve => {
+        if (!navigator.geolocation) return resolve({ location_permission: "unavailable" });
+        navigator.geolocation.getCurrentPosition(
+          position => resolve({
+            location_permission: "granted",
+            geo_lat: position.coords.latitude,
+            geo_lng: position.coords.longitude,
+            geo_accuracy_m: position.coords.accuracy
+          }),
+          error => resolve({ location_permission: error.code === 1 ? "denied" : "unavailable" }),
+          { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
+        );
+      });
+    }
+
+    async function recordSuccessfulLogin(user) {
+      const deviceId = getPersistentDeviceId();
+      const location = await collectLoginLocation();
+      const deviceLabel = /Android/i.test(navigator.userAgent) ? "Android ဖုန်း" : (navigator.platform || "Unknown device");
+      const { data, error } = await sbClient.functions.invoke("record-login", {
+        body: {
+          device_id: deviceId,
+          device_label: deviceLabel,
+          platform: navigator.platform || "web",
+          ...location
+        }
+      });
+      if (error || !data?.ok) {
+        await sbClient.auth.signOut({ scope: "local" });
+        if (data?.code === "DEVICE_ALREADY_BOUND") throw new Error(data.error);
+        throw new Error(data?.error || error?.message || "Login မှတ်တမ်း မသိမ်းနိုင်ပါ။ အင်တာနက်စစ်ပြီး ပြန်ဝင်ပါ။");
+      }
+      return data;
+    }
+
         async function submitAuth() {
       if (!sbClient) return alert("Cloud ချိတ်ဆက်မှု မရသေးပါ။ အင်တာနက်ကို စစ်ဆေးပါ။");
       const name = document.getElementById("authNameInput").value.trim();
@@ -4387,6 +4438,7 @@
           result = await authRequestWithRetry(() => sbClient.auth.signInWithPassword(credential));
           if (result.error) throw result.error;
         }
+        await recordSuccessfulLogin(result.data.user);
         await loadAuthenticatedUser(result.data.user);
         setAuthGate(false);
         closeAccountModal();

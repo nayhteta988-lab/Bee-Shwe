@@ -371,8 +371,8 @@ jobs:
                   applicationId "com.myanmarbee.app"
                   minSdk 21
                   targetSdk 34
-                  versionCode 17
-                  versionName "0.1"
+                  versionCode 18
+                  versionName "5.9.10"
               }
 
               buildTypes {

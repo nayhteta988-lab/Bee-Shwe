@@ -1334,7 +1334,7 @@
 
       <section id="kyc-section" class="card-box account-section">
         <div class="account-section-heading">🛡️ KYC အထောက်အထား အတည်ပြုခြင်း</div>
-        <p class="muted">အကောင့်ပိုင်ရှင်အစစ်ဖြစ်ကြောင်း စစ်ဆေးရန် အထောက်အထားတင်ပါ။ KYC မအတည်ပြုရသေးသူများသည် ဈေးကွက်တွင် ရောင်းချသူစာရင်း မတင်နိုင်ပါ။ ဝယ်ယူလိုသူစာရင်းတင်ခြင်းနှင့် App ၏ အခြားလုပ်ဆောင်ချက်များကို ဆက်သုံးနိုင်ပါသည်။</p>
+        <p class="muted">အကောင့်ပိုင်ရှင်အစစ်ဖြစ်ကြောင်း စစ်ဆေးရန် အထောက်အထားတင်ပါ။ KYC ကို Owner/Admin က အတည်မပြုရသေးပါက ဈေးကွက်တွင် ပစ္စည်းဝယ်ယူရန်နှင့် ရောင်းချရန် စာရင်းတင်၍ မရပါ။</p>
         <div id="kycStatusPanel" class="security-banner">KYC အခြေအနေကို စစ်ဆေးနေပါသည်...</div>
         <div id="kycSubmitForm">
           <div class="form-group"><label class="form-label" for="kycLegalName">မှတ်ပုံတင် / Passport ပေါ်ရှိ အမည်အပြည့်အစုံ</label><input id="kycLegalName" class="form-input" maxlength="120" placeholder="အမည်အပြည့်အစုံ" /></div>
@@ -3500,7 +3500,7 @@
       const box=document.getElementById("kycStatusPanel"), form=document.getElementById("kycSubmitForm");
       if(!box) return;
       const k=currentKycSubmission;
-      if(!k){box.textContent="KYC မတင်ရသေးပါ။ ရောင်းချသူအဖြစ် စာရင်းတင်ရန် အတည်ပြုချက်လိုအပ်ပါသည်။";box.className="security-banner";if(form)form.style.display="block";return;}
+      if(!k){box.textContent="KYC မတင်ရသေးပါ။ ပစ္စည်းဝယ်ယူခြင်းနှင့် ရောင်းချခြင်း မပြုနိုင်သေးပါ။ အထောက်အထားတင်ပြီး အတည်ပြုချက်ရယူပါ။";box.className="security-banner";if(form)form.style.display="block";return;}
       box.textContent="KYC အခြေအနေ: "+kycStatusText(k.status)+(k.review_note?" — "+k.review_note:"")+(k.reviewed_at?" • "+new Date(k.reviewed_at).toLocaleDateString("my-MM"):"");
       box.className=k.status==="approved"?"kyc-approved":(k.status==="rejected"?"security-banner":"kyc-pending");
       if(form)form.style.display=k.status==="approved"?"none":"block";
@@ -3968,9 +3968,13 @@
       }
     }
 
+    function stripWebsiteAddresses(value) {
+      return String(value || "").replace(/(?:https?:\\/\\/|www\\.)[^\\s<]+/gi, "").replace(/[ \\t]{2,}/g, " ").trim();
+    }
+
     function openAnnouncementModal(id) {
       const item = (state.cloudAnnouncements || []).find(a => String(a.id) === String(id));
-      document.getElementById("announcementFullText").textContent = item ? (item.title + "\n\n" + item.body) : (state.announcement || "");
+      document.getElementById("announcementFullText").textContent = item ? stripWebsiteAddresses(item.title + "\n\n" + item.body) : stripWebsiteAddresses(state.announcement || "");
       document.getElementById("announcementModal").classList.add("open");
       if (item) markAnnouncementRead(item.id);
     }
@@ -4931,7 +4935,7 @@
       const catalogItemId = document.getElementById("marketTitle").dataset.catalogItemId || null;
       if (!title || !rawPrice || !Number.isFinite(amount) || amount < 0) return alert("ပစ္စည်းအမည်နှင့် မှန်ကန်သော ဈေးနှုန်း/ဘတ်ဂျက် ထည့်ပါ။");
       if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") return alert("ဝယ်/ရောင်းစာရင်းတင်ရန် အရင် Login ဝင်ပါ။");
-      if (listingType !== "buy" && currentKycSubmission?.status !== "approved") return alert("ရောင်းချသူစာရင်းတင်ရန် KYC အတည်ပြုချက် လိုအပ်ပါသည်။ အကောင့် > KYC မှ အထောက်အထားတင်ပါ။");
+      if (currentKycSubmission?.status !== "approved") return alert("ပစ္စည်းဝယ်ယူရန်နှင့် ရောင်းချရန် KYC အတည်ပြုချက် လိုအပ်ပါသည်။ အကောင့် > KYC မှ အထောက်အထားတင်ပြီး Owner/Admin အတည်ပြုချက် ရယူပါ။");
       if (imageUrl && !/^https?:\/\//i.test(imageUrl)) return alert("ဓာတ်ပုံ URL သည် http သို့မဟုတ် https ဖြင့် စရပါမည်။");
       try {
         const { error } = await sbClient.from("marketplace").insert({
@@ -5319,13 +5323,13 @@
       const cloudItems=(state.cloudAnnouncements||[]).map(a=>{
         const read=(state.readAnnouncementIds||[]).includes(a.id);
         return `<div class="card-box" onclick="openAnnouncementModal('${a.id}')" style="cursor:pointer;">
-          <div class="row-between"><strong>${escapeHtml(a.title)}</strong><span class="badge">${read?"ဖတ်ပြီး":"အသစ်"}</span></div>
-          <p class="muted" style="margin:6px 0 0;color:var(--text);">${escapeHtml(a.body)}</p>
+          <div class="row-between"><strong>${escapeHtml(stripWebsiteAddresses(a.title))}</strong><span class="badge">${read?"ဖတ်ပြီး":"အသစ်"}</span></div>
+          <p class="muted" style="margin:6px 0 0;color:var(--text);">${escapeHtml(stripWebsiteAddresses(a.body))}</p>
           <div class="muted" style="margin-top:6px;">${escapeHtml(a.created_at?new Date(a.created_at).toLocaleString("my-MM"):"")}</div>
           ${isOwner()?'<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteCloudAnnouncement(\''+a.id+'\')">ဖျက်မယ်</button>':""}
         </div>`;
       });
-      const localItems=(state.notifications||[]).map(n=>`<div class="card-box"><strong>${escapeHtml(n.title)}</strong><div class="muted">${escapeHtml(n.time||"")}</div><p class="muted">${escapeHtml(n.body)}</p></div>`);
+      const localItems=(state.notifications||[]).map(n=>`<div class="card-box"><strong>${escapeHtml(stripWebsiteAddresses(n.title))}</strong><div class="muted">${escapeHtml(n.time||"")}</div><p class="muted">${escapeHtml(stripWebsiteAddresses(n.body))}</p></div>`);
       notifEl.innerHTML=cloudItems.concat(localItems).join("") || '<p class="muted">အသိပေးချက် မရှိသေးပါ။ Login ဝင်ပြီး Cloud ကြေညာချက်များကို ရယူနိုင်ပါသည်။</p>';
 
       document.getElementById("adminUsersContainer").innerHTML = state.users.map(user => `

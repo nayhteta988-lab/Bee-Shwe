@@ -1,0 +1,2 @@
+alter table public.marketplace drop constraint if exists marketplace_status_check;
+alter table public.marketplace add constraint marketplace_status_check check (status = any (array['active'::text,'reserved'::text,'sold'::text,'hidden'::text]));

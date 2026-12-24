@@ -18,7 +18,7 @@ Deno.serve(async(req:Request)=>{
   const deliveryPhone=String(body.delivery_phone||"").trim().slice(0,40);
   const buyerNote=String(body.buyer_note||"").trim().slice(0,500);
   const deliveryFee=Number(body.delivery_fee||0);
-  if(!/^[0-9a-f-]{36}$/i.test(listingId)||!Number.isFinite(quantity)||quantity<=0||quantity>10000||!deliveryAddress||!deliveryPhone||!Number.isSafeInteger(deliveryFee)||deliveryFee<0||deliveryFee>10000000)
+  if(!/^[0-9a-f-]{36}$/i.test(listingId)||!Number.isFinite(quantity)||quantity!==1||!deliveryAddress||!deliveryPhone||!Number.isSafeInteger(deliveryFee)||deliveryFee<0||deliveryFee>10000000)
    return Response.json({error:"အော်ဒါအချက်အလက် မပြည့်စုံပါ။"},{status:400,headers:cors});
   const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
   const [{data:buyerKyc,error:bkErr},{data:listing,error:liErr}]=await Promise.all([

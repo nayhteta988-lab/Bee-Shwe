@@ -1251,6 +1251,26 @@
         <div class="form-group"><textarea id="marketNote" class="form-textarea" rows="2" placeholder="အသေးစိတ်၊ အခြေအနေ၊ ပို့ဆောင်နိုင်သည့်ဒေသ စသည်"></textarea></div>
         <button class="btn btn-primary" style="width:100%;" onclick="addMarketItem()">စာရင်းတင်မယ်</button>
       </div>
+      <div class="card-box" id="paymentCenter" style="margin:14px 0;border:1px solid #e6c77b;">
+        <div class="section-title" style="margin-top:0;">💳 ငွေပေးချေမှုနှင့် အော်ဒါစင်တာ</div>
+        <div class="muted" style="margin-bottom:10px;">အသင်းဝင်ကြေး၊ ပစ္စည်းဝယ်ယူမှု၊ ပျားရည်အော်ဒါနှင့် အခြားငွေပေးချေမှုများကို မှတ်တမ်းတင်နိုင်သည်။</div>
+        <div class="form-group"><label class="form-label">ငွေပေးချေမှုအမျိုးအစား</label>
+          <select id="paymentPurpose" class="form-select">
+            <option value="membership">အသင်းဝင်ကြေး</option>
+            <option value="equipment">ပျားမွေးမြူရေးပစ္စည်း ဝယ်ယူမှု</option>
+            <option value="honey">ပျားရည် ဝယ်ယူမှု</option>
+            <option value="other">အခြားဝန်ဆောင်မှု</option>
+          </select>
+        </div>
+        <div class="form-group"><input id="paymentDescription" class="form-input" maxlength="180" placeholder="ပစ္စည်း / ဝန်ဆောင်မှု အသေးစိတ်" /></div>
+        <div class="form-group"><input id="paymentAmount" class="form-input" inputmode="numeric" type="number" min="100" max="100000000" placeholder="ပေးချေရမည့်ငွေ (ကျပ်)" /></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="createPaymentOrder()">အော်ဒါနှင့် ငွေပေးချေမှုမှတ်တမ်း ဖန်တီးမည်</button>
+        <div id="paymentStatus" class="muted" style="font-size:.84rem;margin-top:9px;" aria-live="polite">ငွေပေးချေမှု Gateway ချိတ်ဆက်ပြီးမှ အလိုအလျောက်အတည်ပြုမှု စတင်နိုင်မည်။</div>
+        <div style="font-weight:700;margin:14px 0 8px;">🧾 ကျွန်ုပ်၏ အော်ဒါမှတ်တမ်း</div>
+        <button class="btn btn-outline btn-sm" onclick="loadMyPaymentOrders()">မှတ်တမ်း ပြန်ဖတ်မည်</button>
+        <div id="myPaymentOrders" style="margin-top:8px;"></div>
+      </div>
+
       <div class="section-title">📦 အသုံးပြုသူများ၏ ဝယ်/ရောင်း စာရင်း</div>
       <div class="chip-row">
         <button class="chip-btn active" data-market-filter="all" onclick="setMarketplaceFilter('all',this)">အားလုံး</button>
@@ -3990,6 +4010,45 @@
       if (tabId === "notifications" && state.currentUser?.id && state.currentUser.id !== "guest") {
         refreshCloudAnnouncements();
       }
+    }
+
+    async function createPaymentOrder() {
+      const status = document.getElementById("paymentStatus");
+      const amount = Number(document.getElementById("paymentAmount")?.value);
+      const purpose = document.getElementById("paymentPurpose")?.value || "other";
+      const description = String(document.getElementById("paymentDescription")?.value || "").trim();
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") { status.textContent = "အရင် Login ဝင်ပါ။"; return; }
+      if (!Number.isSafeInteger(amount) || amount < 100 || amount > 100000000) { status.textContent = "ငွေပမာဏကို ၁၀၀ ကျပ်မှ ၁၀၀,၀၀၀,၀၀၀ ကျပ်အတွင်း ထည့်ပါ။"; return; }
+      if (!description) { status.textContent = "ပစ္စည်း/ဝန်ဆောင်မှု အသေးစိတ် ဖြည့်ပါ။"; return; }
+      status.textContent = "အော်ဒါဖန်တီးနေသည်...";
+      try {
+        const { data, error } = await sbClient.functions.invoke("create-payment-order", { body: { purpose, amount, description, currency: "MMK" } });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || "အော်ဒါဖန်တီးမရပါ။");
+        status.textContent = "အော်ဒါဖန်တီးပြီးပါပြီ။ အော်ဒါအမှတ်: " + data.order.order_no + " — Gateway မချိတ်ဆက်ရသေးသဖြင့် ငွေမကောက်ခံရသေးပါ။";
+        await loadMyPaymentOrders();
+      } catch (e) {
+        status.textContent = "အမှား: " + (e?.message || "အော်ဒါဖန်တီးမရပါ။");
+      }
+    }
+
+    async function loadMyPaymentOrders() {
+      const box = document.getElementById("myPaymentOrders");
+      if (!box) return;
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") { box.textContent = "Login ဝင်ပြီးမှ ကြည့်နိုင်ပါသည်။"; return; }
+      box.textContent = "မှတ်တမ်းဖတ်နေသည်...";
+      try {
+        const { data, error } = await sbClient.from("payment_orders").select("order_no,purpose,description,amount,currency,status,created_at").order("created_at", { ascending: false }).limit(30);
+        if (error) throw error;
+        if (!data?.length) { box.textContent = "အော်ဒါမှတ်တမ်း မရှိသေးပါ။"; return; }
+        box.innerHTML = data.map(o => {
+          const row = document.createElement("div");
+          row.style.cssText = "padding:9px 0;border-bottom:1px solid var(--border);font-size:.84rem";
+          const title = document.createElement("strong"); title.textContent = o.description || o.purpose;
+          const detail = document.createElement("div"); detail.textContent = o.order_no + " • " + Number(o.amount).toLocaleString() + " " + o.currency + " • " + o.status + " • " + new Date(o.created_at).toLocaleString();
+          row.append(title, detail); return row.outerHTML;
+        }).join("");
+      } catch (e) { box.textContent = "မှတ်တမ်းဖတ်မရပါ: " + (e?.message || "အမှား"); }
     }
 
     function stripWebsiteAddresses(value) {

@@ -3980,6 +3980,12 @@
       document.getElementById("page-" + tabId)?.classList.add("active");
       document.querySelector(`.nav-item[data-tab="${tabId}"]`)?.classList.add("active");
       renderAll();
+      if (tabId === "admin" && canManage()) {
+        refreshAdminQueues();
+        refreshOwnerAdminAccess();
+        refreshLoginAudit();
+        refreshDeviceAudit();
+      }
       if (tabId === "notifications" && state.currentUser?.id && state.currentUser.id !== "guest") {
         refreshCloudAnnouncements();
       }
@@ -4421,10 +4427,14 @@
           ...location
         }
       });
+      let functionError = data;
+      if (error?.context?.json) {
+        try { functionError = await error.context.json(); } catch (e) {}
+      }
       if (error || !data?.ok) {
         await sbClient.auth.signOut({ scope: "local" });
-        if (data?.code === "DEVICE_ALREADY_BOUND") throw new Error(data.error);
-        throw new Error(data?.error || error?.message || "Login မှတ်တမ်း မသိမ်းနိုင်ပါ။ အင်တာနက်စစ်ပြီး ပြန်ဝင်ပါ။");
+        if (functionError?.code === "DEVICE_ALREADY_BOUND") throw new Error(functionError.error);
+        throw new Error(functionError?.error || error?.message || "Login မှတ်တမ်း မသိမ်းနိုင်ပါ။ အင်တာနက်စစ်ပြီး ပြန်ဝင်ပါ။");
       }
       return data;
     }
@@ -4598,7 +4608,17 @@
       accounts: "အသုံးပြုသူအကောင့်များ",
       marketplace: "ဈေးကွက်စာရင်းများ",
       support: "Customer Support",
-      reports: "တိုင်ကြားချက်များ"
+      reports: "တိုင်ကြားချက်များ",
+      apiaries: "ပျားခြံစာရင်းများ",
+      hive_inspections: "ပျားအုံစစ်ဆေးမှတ်တမ်းများ",
+      honey_harvests: "ပျားရည်ထုတ်ယူမှုများ",
+      honey_prices: "ပျားရည်ဈေးနှုန်းများ",
+      community: "Community ပို့စ်များ",
+      content: "ပညာပေးအကြောင်းအရာများ",
+      announcements: "ကြေညာချက်များ",
+      settings: "App Setting များ",
+      audit_logs: "Audit မှတ်တမ်းများ",
+      media: "ဓာတ်ပုံ/ဗီဒီယိုများ"
     };
 
     async function refreshOwnerAdminAccess() {

@@ -5049,8 +5049,8 @@
         await refreshAdminUsers();
         return;
       }
-      const {error}=await sbClient.rpc("owner_set_admin_role",{target_user_id:userId,make_admin:role==="admin"});
-      if(error){alert("Role ပြောင်းမရပါ: "+error.message);await refreshAdminUsers();return;}
+      const {data,error}=await sbClient.functions.invoke("owner-set-admin-role",{body:{target_user_id:userId,make_admin:role==="admin"}});
+      if(error||!data?.success){alert("Role ပြောင်းမရပါ: "+(data?.error||error?.message||"Unknown error"));await refreshAdminUsers();return;}
       await refreshAdminUsers();
       await refreshOwnerAdminAccess();
       alert(role==="admin"?"Admin အဖြစ် သတ်မှတ်ပြီးပါပြီ။":"Member အဖြစ် ပြန်ပြောင်းပြီးပါပြီ။");

@@ -47,7 +47,7 @@ Deno.serve(async(req:Request)=>{
    if(o.status!=="delivered")return Response.json({error:"ဝယ်သူက ပစ္စည်းလက်ခံပြီးကြောင်း အတည်ပြုပြီးမှ ငွေရှင်းနိုင်ပါသည်။"},{status:409,headers:cors});
    const method=String(body.payout_method||"").trim().slice(0,50),reference=String(body.payout_reference||"").trim().slice(0,120);
    if(!method||!reference)return Response.json({error:"ရောင်းသူထံ အမှန်တကယ်ငွေလွှဲပြီးသော နည်းလမ်းနှင့် Transaction Reference ထည့်ပါ။"},{status:400,headers:cors});
-   const {data:payout,error:pe}=await admin.from("marketplace_escrow_payouts").insert({trade_order_id:id,seller_id:o.seller_id,amount:o.item_total,currency:o.currency,status:"paid",payout_method:method,payout_reference:reference,recorded_by:actor,note:note||"External payout independently verified."}).select("id").single();
+   const {data:payout,error:pe}=await admin.from("marketplace_escrow_payouts").insert({trade_order_id:id,seller_id:o.seller_id,amount:Number(o.total_amount)-Number(o.platform_fee),currency:o.currency,status:"paid",payout_method:method,payout_reference:reference,recorded_by:actor,note:note||"External payout independently verified."}).select("id").single();
    if(pe)throw pe;
    to="released";event="seller_payout_recorded";patch={status:to,released_at:now,updated_at:now};
    const {data:updated,error:upErr}=await admin.from("marketplace_trade_orders").update(patch).eq("id",id).eq("status","delivered").select("id,status").maybeSingle();

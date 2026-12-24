@@ -4389,6 +4389,11 @@
 
     function getPersistentDeviceId() {
       try {
+        const nativeId = window.AndroidDeviceBridge?.getDeviceId?.();
+        if (nativeId && /^[a-zA-Z0-9-]{20,128}$/.test(nativeId)) {
+          localStorage.setItem(DEVICE_ID_STORAGE_KEY, nativeId);
+          return nativeId;
+        }
         let id = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
         if (!id || !/^[a-zA-Z0-9-]{20,128}$/.test(id)) {
           id = (crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));

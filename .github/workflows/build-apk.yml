@@ -26,21 +26,21 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Gradle 8.2
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
         with:
           gradle-version: "8.2"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
         with:
           accept-android-sdk-licenses: true
           packages: "platform-tools platforms;android-34 build-tools;34.0.0"
@@ -53,6 +53,13 @@ jobs:
           mkdir -p app-src/src/main/java/com/myanmarbee/app
           mkdir -p app-src/src/main/assets
           mkdir -p app-src/src/main/res/drawable app-src/src/main/res/drawable-nodpi
+
+          PACK_JSON="$(npm pack --json --pack-destination "$RUNNER_TEMP" @supabase/supabase-js@2.49.1)"
+          PACKAGE_TGZ="$(node -e 'const p=JSON.parse(process.argv[1])[0]; if (p.integrity !== "sha512-lKaptKQB5/juEF5+jzmBeZlz69MdHZuxf+0f50NwhL+IE//m4ZnOeWlsKRjjsM0fVayZiQKqLvYdBn0RLkhGiQ==") process.exit(2); process.stdout.write(p.filename)' "$PACK_JSON")"
+          tar -xzf "$RUNNER_TEMP/$PACKAGE_TGZ" -C "$RUNNER_TEMP"
+          test -s "$RUNNER_TEMP/package/dist/umd/supabase.js"
+          cp "$RUNNER_TEMP/package/dist/umd/supabase.js" assets/supabase.js
+          test -s assets/supabase.js
 
           cat > app-src/src/main/res/drawable/ic_launcher.xml <<'ICON'
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -249,6 +256,11 @@ jobs:
                   settings.setAllowFileAccess(false);
                   settings.setAllowContentAccess(true);
                   settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+                  settings.setAllowFileAccessFromFileURLs(false);
+                  settings.setAllowUniversalAccessFromFileURLs(false);
+                  settings.setJavaScriptCanOpenWindowsAutomatically(false);
+                  settings.setSupportMultipleWindows(false);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) settings.setSafeBrowsingEnabled(true);
 
                   final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
                       .addPathHandler("/assets/", path -> {
@@ -262,7 +274,7 @@ jobs:
                           }
                           try {
                               InputStream input = getAssets().open(path);
-                              String mime = path.endsWith(".json") ? "application/json" : "text/html";
+                              String mime = path.endsWith(".json") ? "application/json" : (path.endsWith(".js") ? "application/javascript" : "text/html");
                               return new WebResourceResponse(mime, "UTF-8", input);
                           } catch (Exception e) {
                               return null;
@@ -488,9 +500,11 @@ jobs:
         if: ${{ steps.signing.outputs.enabled == 'true' }}
         run: gradle -p app-src assembleRelease --no-daemon
 
-      - name: Build debug APK (until signing secrets are added)
+      - name: Require production signing configuration
         if: ${{ steps.signing.outputs.enabled != 'true' }}
-        run: gradle -p app-src assembleDebug --no-daemon
+        run: |
+          echo "Production signing secrets are required. Refusing to create a distributable debug APK."
+          exit 1
 
       - name: Locate and verify APK
         id: apk
@@ -503,8 +517,8 @@ jobs:
             "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$APK_PATH"
             echo "build_type=release-signed" >> "$GITHUB_OUTPUT"
           else
-            APK_PATH="$(find app-src/build/outputs/apk/debug -type f -name '*.apk' -print -quit)"
-            echo "build_type=debug-unsigned-or-debug-signed" >> "$GITHUB_OUTPUT"
+            echo "Signed release APK was not produced." >&2
+            exit 1
           fi
           test -n "$APK_PATH"
           test -s "$APK_PATH"
@@ -512,7 +526,7 @@ jobs:
           ls -lh "$APK_PATH"
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: Myanmar-Bee-APK
           path: ${{ steps.apk.outputs.path }}

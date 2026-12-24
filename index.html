@@ -973,6 +973,20 @@
     .kyc-pending{background:#fff7df;border:1px solid #f3cf72;color:#704b00;border-radius:10px;padding:10px 12px;font-size:.84rem;margin:8px 0;line-height:1.5}
     #supportThreadMessages{max-height:300px;overflow:auto}
     #kycSubmitForm .form-group{margin-top:10px}
+    .kyc-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+    .kyc-photo-thumb{min-width:0;padding:6px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--text);display:flex;flex-direction:column;gap:6px;align-items:center;cursor:pointer;font:inherit;font-size:.78rem}
+    .kyc-photo-thumb img{width:100%;height:104px;object-fit:cover;border-radius:7px;background:#111}
+    .kyc-pdf-icon{height:104px;width:100%;display:grid;place-items:center;border-radius:7px;background:#f6e8e8;color:#a12626;font-size:1.3rem;font-weight:900}
+    #kycImageViewerModal[hidden]{display:none!important}
+    #kycImageViewerModal{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:12px}
+    .kyc-image-viewer{width:min(100%,900px);height:min(94dvh,900px);display:flex;flex-direction:column;gap:10px;color:#fff}
+    .kyc-image-viewer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+    .kyc-image-viewer-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .kyc-image-full{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+    .kyc-image-pdf{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
+    .kyc-image-viewer-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+    .kyc-image-viewer button:disabled{opacity:.35;cursor:not-allowed}
+    @media(max-width:420px){.kyc-photo-grid{gap:5px}.kyc-photo-thumb{font-size:.7rem;padding:4px}.kyc-photo-thumb img,.kyc-pdf-icon{height:82px}}
   </style>
 </head>
 <body>
@@ -3222,6 +3236,9 @@
     let activeSupportTicketId = null;
     let adminKycQueue = [];
     let adminSupportQueue = [];
+    let adminKycImageSets = {};
+    let activeKycImageSetId = null;
+    let activeKycImageIndex = 0;
 
     function loadState() {
       try {
@@ -3549,14 +3566,69 @@
       const el=document.getElementById("adminKycQueue"); if(!el||!canManage()) return;
       if(!adminKycQueue.length){el.innerHTML='<p class="muted">KYC တင်သွင်းထားသူ မရှိသေးပါ။</p>';return;}
       const rows=[];
+      adminKycImageSets={};
       for(const k of adminKycQueue){
         const paths=[["ရှေ့ဘက်",k.front_path],["နောက်ဘက်",k.back_path],["Selfie",k.selfie_path]].filter(x=>x[1]);
-        const links=[];
-        for(const pair of paths){const r=await sbClient.storage.from("kyc-documents").createSignedUrl(pair[1],300);if(!r.error&&r.data?.signedUrl)links.push('<a target="_blank" rel="noopener" href="'+escapeHtml(r.data.signedUrl)+'">'+pair[0]+' ကြည့်ရန်</a>');}
-        rows.push('<div class="card-box"><strong>'+escapeHtml(k.legal_name)+'</strong><div class="muted">'+escapeHtml(k.user_id)+' • '+escapeHtml(kycStatusText(k.status))+' • '+escapeHtml(k.document_type)+'</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;">'+links.join(" ")+'</div><div class="muted">'+(k.document_last4?"ID နောက်ဆုံး ၄ လုံး: "+escapeHtml(k.document_last4):"ID နံပါတ် မသိမ်းထားပါ")+'</div><input class="form-input" id="kycReviewNote_'+k.id+'" maxlength="500" placeholder="စစ်ဆေးချက် / ပြန်တင်ရန် အကြောင်းပြချက်" value="'+escapeHtml(k.review_note||"")+'" /><div class="btn-grid" style="margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="reviewKyc(\''+k.id+'\',\'approved\')">အတည်ပြုမယ်</button><button class="btn btn-outline btn-sm" onclick="reviewKyc(\''+k.id+'\',\'resubmit\')">ပြန်တင်ခိုင်းမယ်</button><button class="btn btn-danger btn-sm" onclick="reviewKyc(\''+k.id+'\',\'rejected\')">ငြင်းပယ်မယ်</button></div></div>');
+        const photos=[];
+        for(const pair of paths){
+          const r=await sbClient.storage.from("kyc-documents").createSignedUrl(pair[1],600);
+          if(!r.error&&r.data?.signedUrl){
+            const isPdf=/\\.pdf(?:$|\\?)/i.test(pair[1]);
+            photos.push({label:pair[0],url:r.data.signedUrl,type:isPdf?"pdf":"image"});
+          }
+        }
+        adminKycImageSets[k.id]=photos;
+        const thumbs=photos.map((photo,index)=>'<button type="button" class="kyc-photo-thumb" onclick="openKycImageViewer(\\''+k.id+'\\','+index+')" aria-label="'+escapeHtml(photo.label)+' ဓာတ်ပုံကြည့်ရန်">'+(photo.type==="pdf"?'<span class="kyc-pdf-icon">PDF</span>':'<img src="'+escapeHtml(photo.url)+'" alt="'+escapeHtml(photo.label)+'" loading="lazy" />')+'<span>'+escapeHtml(photo.label)+' ကြည့်ရန်</span></button>').join("");
+        rows.push('<div class="card-box"><strong>'+escapeHtml(k.legal_name)+'</strong><div class="muted">'+escapeHtml(k.user_id)+' • '+escapeHtml(kycStatusText(k.status))+' • '+escapeHtml(k.document_type)+'</div><div class="kyc-photo-grid">'+(thumbs||'<span class="muted">ကြည့်ရှုနိုင်သော ပုံမရှိပါ။</span>')+'</div><div class="muted">'+(k.document_last4?"ID နောက်ဆုံး ၄ လုံး: "+escapeHtml(k.document_last4):"ID နံပါတ် မသိမ်းထားပါ")+'</div><input class="form-input" id="kycReviewNote_'+k.id+'" maxlength="500" placeholder="စစ်ဆေးချက် / ပြန်တင်ရန် အကြောင်းပြချက်" value="'+escapeHtml(k.review_note||"")+'" /><div class="btn-grid" style="margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="reviewKyc(\\''+k.id+'\\',\\'approved\\')">အတည်ပြုမယ်</button><button class="btn btn-outline btn-sm" onclick="reviewKyc(\\''+k.id+'\\',\\'resubmit\\')">ပြန်တင်ခိုင်းမယ်</button><button class="btn btn-danger btn-sm" onclick="reviewKyc(\\''+k.id+'\\',\\'rejected\\')">ငြင်းပယ်မယ်</button></div></div>');
       }
       el.innerHTML=rows.join("");
     }
+    function openKycImageViewer(submissionId,index) {
+      if(!canManage()) return alert("Owner/Admin သာ KYC ပုံများကို ကြည့်ရှုနိုင်ပါသည်။");
+      const photos=adminKycImageSets[submissionId];
+      if(!photos||!photos.length) return alert("ဓာတ်ပုံ မရရှိပါ။ KYC စာရင်းကို ပြန်ဖွင့်ကြည့်ပါ။");
+      activeKycImageSetId=submissionId;
+      activeKycImageIndex=Math.max(0,Math.min(index,photos.length-1));
+      renderKycImageViewer();
+      const modal=document.getElementById("kycImageViewerModal");
+      if(modal){modal.hidden=false;document.body.style.overflow="hidden";document.getElementById("kycImageViewerClose")?.focus();}
+    }
+    function renderKycImageViewer() {
+      const photos=adminKycImageSets[activeKycImageSetId]||[];
+      const photo=photos[activeKycImageIndex];
+      if(!photo)return;
+      const stage=document.getElementById("kycImageViewerStage");
+      const title=document.getElementById("kycImageViewerTitle");
+      const count=document.getElementById("kycImageViewerCount");
+      const prev=document.getElementById("kycImageViewerPrev");
+      const next=document.getElementById("kycImageViewerNext");
+      if(title)title.textContent=photo.label;
+      if(count)count.textContent=(activeKycImageIndex+1)+" / "+photos.length;
+      if(stage)stage.innerHTML=photo.type==="pdf"?'<iframe class="kyc-image-pdf" src="'+escapeHtml(photo.url)+'" title="'+escapeHtml(photo.label)+' PDF"></iframe>':'<img class="kyc-image-full" src="'+escapeHtml(photo.url)+'" alt="'+escapeHtml(photo.label)+'" />';
+      if(prev)prev.disabled=activeKycImageIndex===0;
+      if(next)next.disabled=activeKycImageIndex===photos.length-1;
+    }
+    function moveKycImageViewer(step) {
+      const photos=adminKycImageSets[activeKycImageSetId]||[];
+      const nextIndex=activeKycImageIndex+step;
+      if(nextIndex<0||nextIndex>=photos.length)return;
+      activeKycImageIndex=nextIndex;
+      renderKycImageViewer();
+    }
+    function closeKycImageViewer() {
+      const modal=document.getElementById("kycImageViewerModal");
+      if(modal)modal.hidden=true;
+      document.body.style.overflow="";
+      activeKycImageSetId=null;
+      activeKycImageIndex=0;
+    }
+    document.addEventListener("keydown",function(event){
+      const modal=document.getElementById("kycImageViewerModal");
+      if(!modal||modal.hidden)return;
+      if(event.key==="Escape"){event.preventDefault();closeKycImageViewer();}
+      else if(event.key==="ArrowLeft"){event.preventDefault();moveKycImageViewer(-1);}
+      else if(event.key==="ArrowRight"){event.preventDefault();moveKycImageViewer(1);}
+    });
     async function reviewKyc(id,status) {
       if(!canManage()) return alert("ခွင့်ပြုချက်မရှိပါ။");
       const note=document.getElementById("kycReviewNote_"+id)?.value.trim()||null;
@@ -5324,6 +5396,13 @@
     restoreAuthSession();
     checkForAppUpdate(false);
   </script>
+  <div id="kycImageViewerModal" hidden onclick="if(event.target===this)closeKycImageViewer()" role="dialog" aria-modal="true" aria-label="KYC အထောက်အထားဓာတ်ပုံကြည့်ရန်">
+    <div class="kyc-image-viewer" onclick="event.stopPropagation()">
+      <div class="kyc-image-viewer-head"><strong id="kycImageViewerTitle">KYC ဓာတ်ပုံ</strong><button id="kycImageViewerClose" type="button" class="btn btn-outline btn-sm" onclick="closeKycImageViewer()">ပြန်ထွက်ရန် ✕</button></div>
+      <div id="kycImageViewerStage" class="kyc-image-viewer-stage"></div>
+      <div class="kyc-image-viewer-controls"><button id="kycImageViewerPrev" type="button" class="btn btn-outline btn-sm" onclick="moveKycImageViewer(-1)">← အရင်ပုံ</button><span id="kycImageViewerCount"></span><button id="kycImageViewerNext" type="button" class="btn btn-outline btn-sm" onclick="moveKycImageViewer(1)">နောက်ပုံ →</button></div>
+    </div>
+  </div>
   <div id="equipmentImageModal" class="modal-backdrop" onclick="closeEquipmentImage()">
     <div class="equipment-image-modal" onclick="event.stopPropagation()">
       <div class="row-between"><strong>ပစ္စည်းဓာတ်ပုံ</strong><button class="btn btn-outline btn-sm" onclick="closeEquipmentImage()">ပိတ်ရန် ✕</button></div>

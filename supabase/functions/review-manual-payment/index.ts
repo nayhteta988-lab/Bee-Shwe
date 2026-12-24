@@ -20,9 +20,14 @@ Deno.serve(async(req:Request)=>{
   if(!owner&&!finance) return Response.json({error:"Finance အတည်ပြုခွင့် မရှိပါ။"},{status:403,headers:cors});
   const body=await req.json(),orderId=String(body.order_id||""),decision=String(body.decision||""),note=String(body.note||"").trim().slice(0,500);
   if(!/^[0-9a-f-]{36}$/i.test(orderId)||!["approve","reject"].includes(decision)) return Response.json({error:"အချက်အလက် မမှန်ကန်ပါ။"},{status:400,headers:cors});
-  const {data:order,error:oe2}=await admin.from("payment_orders").select("id,order_no,amount,currency,status,transfer_reference,proof_path").eq("id",orderId).maybeSingle();
+  const {data:order,error:oe2}=await admin.from("payment_orders").select("id,order_no,amount,currency,status,transfer_reference,proof_path,metadata").eq("id",orderId).maybeSingle();
   if(oe2) throw oe2;
   if(!order||order.status!=="awaiting_review") return Response.json({error:"စစ်ဆေးရန်စောင့်ဆိုင်းနေသော အော်ဒါ မရှိပါ။"},{status:409,headers:cors});
+  const verifiedBankReference=String(body.verified_bank_reference||"").trim().slice(0,120);
+  const verifiedAmount=Number(body.verified_amount);
+  const isMarketplaceEscrow=order.metadata?.source==="marketplace_escrow";
+  if(decision==="approve"&&isMarketplaceEscrow&&(!verifiedBankReference||!Number.isSafeInteger(verifiedAmount)||verifiedAmount!==Number(order.amount)))
+   return Response.json({error:"Marketplace ငွေကို လက်ခံအကောင့်ထဲ တကယ်ဝင်လာကြောင်း စစ်ဆေးပြီး Reference နှင့် အမှန်တကယ်ရရှိသည့် ငွေပမာဏကို ဖြည့်ပါ။"},{status:400,headers:cors});
   if(decision==="reject"){
    if(!note) return Response.json({error:"Reject အကြောင်းပြချက် ထည့်ပါ။"},{status:400,headers:cors});
    const {data:updated,error}=await admin.from("payment_orders").update({status:"rejected",reviewed_by:u.user.id,reviewed_at:new Date().toISOString(),review_note:note}).eq("id",orderId).eq("status","awaiting_review").select("id,order_no,status,review_note").maybeSingle();
@@ -30,7 +35,7 @@ Deno.serve(async(req:Request)=>{
    return Response.json({success:true,order:updated},{headers:cors});
   }
   const idem="manual-proof-"+orderId;
-  const {data:tx,error:te}=await admin.from("payment_transactions").insert({order_id:orderId,provider:"manual",provider_reference:order.transfer_reference,provider_transaction_id:order.transfer_reference,status:"succeeded",amount:order.amount,currency:order.currency,idempotency_key:idem,provider_payload:{proof_path:order.proof_path,reviewed_by:u.user.id,review_method:"manual_screenshot"},verified_at:new Date().toISOString()}).select("id").single();
+  const {data:tx,error:te}=await admin.from("payment_transactions").insert({order_id:orderId,provider:"manual",provider_reference:order.transfer_reference,provider_transaction_id:order.transfer_reference,status:"succeeded",amount:order.amount,currency:order.currency,idempotency_key:idem,provider_payload:{proof_path:order.proof_path,reviewed_by:u.user.id,review_method:isMarketplaceEscrow?"manual_screenshot_and_bank_account_verification":"manual_screenshot",verified_bank_reference:verifiedBankReference||null,verified_amount:Number.isSafeInteger(verifiedAmount)?verifiedAmount:null},verified_at:new Date().toISOString()}).select("id").single();
   if(te) throw te;
   const {data:updated,error}=await admin.from("payment_orders").update({status:"paid",paid_at:new Date().toISOString(),reviewed_by:u.user.id,reviewed_at:new Date().toISOString(),review_note:note||"Manual screenshot စစ်ဆေးပြီး အတည်ပြုသည်။"}).eq("id",orderId).eq("status","awaiting_review").select("id,order_no,status,paid_at").maybeSingle();
   if(error||!updated){await admin.from("payment_transactions").delete().eq("id",tx.id);if(error)throw error;return Response.json({error:"အော်ဒါအခြေအနေ ပြောင်းလဲသွားပါသည်။"},{status:409,headers:cors});}

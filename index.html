@@ -1499,6 +1499,23 @@
         <div class="muted">Account ပိတ်/ပြန်ဖွင့်ခြင်းကို စနစ်ပိုင်ရှင် သာ လုပ်နိုင်သည်။</div>
         <div id="adminUsersContainer" style="margin-top: 8px;"></div>
       </div>
+
+      <div class="card-box" id="ownerAdminAccessCard" style="display:none;">
+        <div class="row-between"><strong>🔐 Admin ကြည့်ရှုခွင့် စီမံခြင်း</strong><button class="btn btn-outline btn-sm" onclick="refreshOwnerAdminAccess()">ပြန်စစ်မယ်</button></div>
+        <div class="muted">Owner က ခွင့်ပြုထားသော အချက်အလက်အမျိုးအစားများကိုသာ Admin ကြည့်နိုင်ပါမည်။ Owner က အချိန်မရွေး ပြန်ပိတ်နိုင်သည်။</div>
+        <div id="ownerAdminAccessContainer" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card-box" id="loginAuditCard">
+        <div class="row-between"><strong>📍 Login ဝင်ရောက်မှုမှတ်တမ်း</strong><button class="btn btn-outline btn-sm" onclick="refreshLoginAudit()">ပြန်စစ်မယ်</button></div>
+        <div class="muted">Login အချိန်၊ စက်အမျိုးအစား၊ IP နှင့် ခွင့်ပြုထားပါက GPS တည်နေရာကို ပြသမည်။</div>
+        <div id="loginAuditContainer" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card-box" id="deviceAuditCard">
+        <div class="row-between"><strong>📱 ချိတ်ဆက်ထားသော စက်များ</strong><button class="btn btn-outline btn-sm" onclick="refreshDeviceAudit()">ပြန်စစ်မယ်</button></div>
+        <div id="deviceAuditContainer" style="margin-top:10px;"></div>
+      </div>
       <div class="card-box">
         <strong>🎬 တင်ထားသော ဗီဒီယို / ဓာတ်ပုံ စစ်ဆေးခြင်း</strong>
         <div class="muted">အသုံးပြုသူတင်ထားသော မီဒီယာများကို စစ်ဆေးပြီးမှ အများမြင်နိုင်ရန် ခွင့်ပြုပါ။</div>
@@ -4574,7 +4591,80 @@
       }
     }
 
-        async function refreshAdminUsers() {
+        const ADMIN_PERMISSION_LABELS = {
+      kyc: "KYC အထောက်အထားများ",
+      login_audit: "Login မှတ်တမ်းများ",
+      devices: "စက်အချက်အလက်များ",
+      accounts: "အသုံးပြုသူအကောင့်များ",
+      marketplace: "ဈေးကွက်စာရင်းများ",
+      support: "Customer Support",
+      reports: "တိုင်ကြားချက်များ"
+    };
+
+    async function refreshOwnerAdminAccess() {
+      const card=document.getElementById("ownerAdminAccessCard");
+      const el=document.getElementById("ownerAdminAccessContainer");
+      if(!card||!el) return;
+      card.style.display=isOwner()?"block":"none";
+      if(!isOwner()||!sbClient) return;
+      el.innerHTML='<span class="muted">ခွင့်ပြုချက်များ စစ်ဆေးနေသည်...</span>';
+      const [roles,grants]=await Promise.all([
+        sbClient.from("app_user_roles").select("user_id,role").eq("role","admin"),
+        sbClient.from("admin_data_permissions").select("admin_id,category,granted_at")
+      ]);
+      if(roles.error||grants.error){el.textContent="ခွင့်ပြုချက်စာရင်း မရရှိပါ: "+(roles.error?.message||grants.error?.message);return;}
+      const ids=(roles.data||[]).map(x=>x.user_id);
+      if(!ids.length){el.innerHTML='<p class="muted">Admin အကောင့် မရှိသေးပါ။</p>';return;}
+      const profiles=await sbClient.from("profiles").select("id,email,phone,display_name").in("id",ids);
+      if(profiles.error){el.textContent="Admin အကောင့်အမည်များ မရရှိပါ: "+profiles.error.message;return;}
+      const html=(roles.data||[]).map(role=>{
+        const p=(profiles.data||[]).find(x=>x.id===role.user_id)||{};
+        const name=p.display_name||p.email||p.phone||role.user_id;
+        const own=(grants.data||[]).filter(g=>g.admin_id===role.user_id);
+        const checks=Object.entries(ADMIN_PERMISSION_LABELS).map(([key,label])=>{
+          const granted=own.some(g=>g.category===key);
+          return '<label style="display:flex;gap:7px;align-items:center;margin:7px 0;"><input type="checkbox" '+(granted?'checked':'')+' onchange="setAdminDataPermission(\''+role.user_id+'\',\''+key+'\',this.checked)" />'+escapeHtml(label)+'</label>';
+        }).join("");
+        return '<div class="card-box" style="margin-top:9px;"><strong>'+escapeHtml(name)+'</strong><div class="muted">'+escapeHtml(p.email||p.phone||role.user_id)+'</div>'+checks+'</div>';
+      }).join("");
+      el.innerHTML=html;
+    }
+
+    async function setAdminDataPermission(adminId,category,enabled) {
+      if(!isOwner()||!sbClient) return alert("Owner သာ Admin ခွင့်ပြုချက် ပြောင်းနိုင်ပါသည်။");
+      const query=sbClient.from("admin_data_permissions");
+      const result=enabled
+        ? await query.insert({admin_id:adminId,category,granted_by:state.currentUser.id})
+        : await query.delete().eq("admin_id",adminId).eq("category",category);
+      if(result.error){alert("ခွင့်ပြုချက် မပြောင်းနိုင်ပါ: "+result.error.message);await refreshOwnerAdminAccess();return;}
+      await refreshOwnerAdminAccess();
+      await refreshAdminQueues();
+      alert(enabled?"Admin ကို ခွင့်ပြုပြီးပါပြီ။":"Admin ခွင့်ပြုချက် ပြန်ပိတ်ပြီးပါပြီ။");
+    }
+
+    async function refreshLoginAudit() {
+      const el=document.getElementById("loginAuditContainer");
+      if(!el||!sbClient||isGuestUser()) return;
+      el.innerHTML='<span class="muted">မှတ်တမ်းများ ရယူနေသည်...</span>';
+      const {data,error}=await sbClient.from("login_audit").select("user_id,device_label,platform,ip_address,geo_lat,geo_lng,location_source,created_at").order("created_at",{ascending:false}).limit(50);
+      if(error){el.innerHTML='<span class="muted">ဒီမှတ်တမ်းကို ကြည့်ရှုခွင့် မရှိသေးပါ။ Owner က Login မှတ်တမ်းကြည့်ခွင့် ပေးထားရန် လိုအပ်နိုင်သည်။</span>';return;}
+      if(!data?.length){el.innerHTML='<span class="muted">Login မှတ်တမ်း မရှိသေးပါ။</span>';return;}
+      el.innerHTML=data.map(row=>{
+        const gps=row.geo_lat!=null&&row.geo_lng!=null?Number(row.geo_lat).toFixed(5)+", "+Number(row.geo_lng).toFixed(5):(row.location_source==="gps_denied_ip_only"?"GPS ခွင့်မပြုထားပါ":"GPS မရရှိပါ");
+        return '<div class="price-item"><strong>'+escapeHtml(row.device_label||row.platform||"စက်မသိ")+'</strong><div class="muted">'+escapeHtml(new Date(row.created_at).toLocaleString())+'</div><div>IP: '+escapeHtml(row.ip_address||"မရရှိပါ")+'</div><div>တည်နေရာ: '+escapeHtml(gps)+'</div><div class="muted">အကောင့်: '+escapeHtml(row.user_id)+'</div></div>';
+      }).join("");
+    }
+
+    async function refreshDeviceAudit() {
+      const el=document.getElementById("deviceAuditContainer");
+      if(!el||!sbClient||isGuestUser()) return;
+      const {data,error}=await sbClient.from("account_devices").select("user_id,device_label,first_seen_at,last_seen_at").order("last_seen_at",{ascending:false}).limit(100);
+      if(error){el.innerHTML='<span class="muted">စက်စာရင်းကို ကြည့်ရှုခွင့် မရှိသေးပါ။</span>';return;}
+      if(!data?.length){el.innerHTML='<span class="muted">ချိတ်ဆက်ထားသော စက် မရှိသေးပါ။</span>';return;}
+      el.innerHTML=data.map(row=>'<div class="price-item"><strong>'+escapeHtml(row.device_label||"စက်မသိ")+'</strong><div class="muted">အကောင့်: '+escapeHtml(row.user_id)+'</div><div>နောက်ဆုံးဝင်ချိန်: '+escapeHtml(new Date(row.last_seen_at).toLocaleString())+'</div></div>').join("");
+    }
+
+    async function refreshAdminUsers() {
       if (!sbClient || !isOwner()) return alert("စနစ်ပိုင်ရှင် သာ Account စာရင်းကို စစ်ဆေးနိုင်ပါသည်။");
       const { data, error } = await sbClient.from("profiles").select("id,phone,email,display_name,location,role,account_status").order("created_at", { ascending:false });
       if (error) return alert("Account စာရင်း ပြန်စစ်မရပါ: " + error.message);

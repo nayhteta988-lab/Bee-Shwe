@@ -1297,6 +1297,25 @@
         <button class="chip-btn" data-market-filter="buy" onclick="setMarketplaceFilter('buy',this)">ဝယ်လိုသည်</button>
       </div>
       <div id="marketListContainer"></div>
+
+      <div class="card-box" id="marketEscrowOwnerCard" style="display:none;margin-top:12px;border:1px solid #d6b66a;">
+        <strong>🛡️ Owner — Marketplace ကြားခံငွေလက်ခံအကောင့်</strong>
+        <div class="muted" style="margin:6px 0;">ဤအကောင့်ကို Marketplace အော်ဒါငွေများအတွက် သီးသန့်အသုံးပြုပါ။ လက်ရှိစနစ်သည် ငွေလွှဲ Screenshot ကို Finance က စစ်ဆေးသည့် Manual Workflow ဖြစ်သည်။</div>
+        <select id="marketEscrowProvider" class="form-select"><option value="KBZPay">KBZPay</option><option value="WavePay">WavePay</option><option value="AYAPay">AYA Pay</option><option value="CBPay">CB Pay</option><option value="BankTransfer">ဘဏ်ငွေလွှဲ</option><option value="Other">အခြား</option></select>
+        <input id="marketEscrowDisplayName" class="form-input" style="margin-top:7px;" placeholder="ပြသမည့်အမည် (ဥပမာ KBZPay - Marketplace)" />
+        <input id="marketEscrowAccountName" class="form-input" style="margin-top:7px;" placeholder="အကောင့်ပိုင်ရှင်အမည်" />
+        <input id="marketEscrowAccountNumber" class="form-input" style="margin-top:7px;" placeholder="ငွေလက်ခံအကောင့် / ဖုန်းနံပါတ်" />
+        <textarea id="marketEscrowInstructions" class="form-textarea" rows="2" style="margin-top:7px;" placeholder="ငွေလွှဲညွှန်ကြားချက်"></textarea>
+        <label style="display:flex;gap:8px;align-items:center;margin:8px 0;"><input id="marketEscrowEnabled" type="checkbox" /> အသုံးပြုသူများအတွက် ဖွင့်မည်</label>
+        <button class="btn btn-primary" style="width:100%;" onclick="saveMarketplaceEscrowAccount()">ကြားခံငွေလက်ခံအကောင့် သိမ်းမည်</button>
+        <div id="marketEscrowOwnerList" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card-box" style="margin-top:12px;">
+        <div class="row-between"><strong>🛡️ Marketplace အာမခံအော်ဒါများ</strong><button class="btn btn-outline btn-sm" onclick="loadMyMarketplaceTrades()">ပြန်ဖတ်မည်</button></div>
+        <div id="marketEscrowAccounts" class="muted" style="margin:8px 0;">ကြားခံငွေလက်ခံအကောင့် ဖတ်နေသည်...</div>
+        <div id="marketplaceTradeOrders" style="margin-top:8px;">အော်ဒါမှတ်တမ်း ဖတ်နေသည်...</div>
+      </div>
     </div>
 
     <!-- 6. COMMUNITY -->
@@ -3933,9 +3952,9 @@
       if (sbClient && canManage()) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.9.12";
-    const APP_DISPLAY_VERSION = "5.9.12";
-    const APP_BUILD = "2026.12.24-manual-payment-account-management";
+    const APP_VERSION = "5.9.13";
+    const APP_DISPLAY_VERSION = "5.9.13";
+    const APP_BUILD = "2026.12.24-marketplace-escrow-workflow";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -4525,6 +4544,7 @@
         category:m.category || "other", listingType:m.listing_type || "sell", condition:m.condition || "မသတ်မှတ်",
         catalogItemId:m.catalog_item_id || "", createdAt:m.created_at || "", sellerVerified:!!m.seller_verified
       }));
+      await Promise.all([loadMarketplaceEscrowAccounts(),loadMyMarketplaceTrades()]);
     }
 
     async function loadBeekeepingDataFromSupabase() {
@@ -5408,10 +5428,136 @@
               <div class="muted">${isBuy ? 'ဝယ်ယူလိုသူ / ဒေသ: ' : 'ရောင်းချသူ / ဒေသ: '}${escapeHtml(m.seller || "-")}</div>
               <p class="muted" style="margin:5px 0 8px;white-space:pre-line;">${escapeHtml(m.stock || "-")}</p>
               <button class="btn btn-primary btn-sm" style="width:100%;" onclick="alert('ဆက်သွယ်ရန် ဖုန်းနံပါတ်: ${escapeHtml(m.phone || "-")}')">📞 ${isBuy ? 'ဝယ်လိုသူ' : 'ရောင်းချသူ'}နှင့် ဆက်သွယ်ရန် (${escapeHtml(m.phone || "-")})</button>
+              ${!isBuy && m.sellerVerified && m.ownerId !== state.currentUser?.id ? '<button class="btn btn-gold btn-sm" style="width:100%;margin-top:7px;" onclick="createMarketplaceTradeOrder(\''+m.id+'\')">🛡️ ကြားခံငွေထိန်းစနစ်ဖြင့် ဝယ်ယူမည်</button>' : ''}
               ${canEdit ? '<div class="btn-grid" style="margin-top:7px;"><button class="btn btn-outline btn-sm" onclick="editMarketItem(\''+m.id+'\')">ပြင်မယ်</button><button class="btn btn-outline btn-sm" onclick="updateMarketStatus(\''+m.id+'\',\''+(m.status==='sold'?'active':'sold')+'\')">'+(m.status==='sold'?'ပြန်ဖွင့်မယ်':'ပြီးစီး/ရောင်းပြီး')+'</button><button class="btn btn-danger btn-sm" onclick="deleteMarketItem(\''+m.id+'\')">ဖျက်မယ်</button></div>' : '<button class="btn btn-outline btn-sm" style="margin-top:7px;" onclick="reportMarketplaceItem(\''+m.id+'\')">စာရင်းတိုင်ကြားမယ်</button>'}
             </div>
           </div>`;
       }).join("") : '<p class="muted">ဤအမျိုးအစားတွင် ဝယ်/ရောင်းစာရင်း မရှိသေးပါ။</p>';
+    }
+
+    async function loadMarketplaceEscrowAccounts() {
+      const publicBox=document.getElementById("marketEscrowAccounts");
+      const ownerCard=document.getElementById("marketEscrowOwnerCard");
+      const ownerList=document.getElementById("marketEscrowOwnerList");
+      if(ownerCard) ownerCard.style.display=isOwner()?"block":"none";
+      if(!sbClient||!state.currentUser?.id||state.currentUser.id==="guest"){if(publicBox)publicBox.textContent="Login ဝင်ပြီးမှ ကြည့်နိုင်ပါသည်။";return;}
+      try{
+        const {data:enabled,error}=await sbClient.from("marketplace_escrow_accounts").select("provider,display_name,account_name,account_number,instructions").eq("enabled",true).order("display_name");
+        if(error)throw error;
+        if(publicBox){
+          publicBox.replaceChildren();
+          if(!enabled?.length)publicBox.textContent="Marketplace ကြားခံငွေလက်ခံအကောင့် မဖွင့်ရသေးပါ။ Owner က သီးသန့်အကောင့် သတ်မှတ်ပြီးမှ ဝယ်ယူမှု စတင်နိုင်ပါမည်။";
+          (enabled||[]).forEach(x=>{
+            const row=document.createElement("div");row.style.cssText="padding:8px 0;border-top:1px solid var(--border);";
+            const title=document.createElement("strong");title.textContent=x.display_name;
+            const name=document.createElement("div");name.textContent="အကောင့်အမည်: "+x.account_name;
+            const number=document.createElement("div");number.textContent="အကောင့်နံပါတ်: "+x.account_number;
+            const note=document.createElement("div");note.className="muted";note.textContent=x.instructions||"";
+            row.append(title,name,number);if(note.textContent)row.append(note);publicBox.append(row);
+          });
+        }
+        if(isOwner()&&ownerList){
+          const {data:all,error:allError}=await sbClient.from("marketplace_escrow_accounts").select("provider,enabled,display_name,account_name,account_number").order("provider");
+          if(allError)throw allError;
+          ownerList.textContent=(all||[]).map(x=>x.provider+" • "+x.display_name+" • "+(x.enabled?"ဖွင့်ထား":"ပိတ်ထား")).join(" | ")||"အကောင့် မသတ်မှတ်ရသေးပါ။";
+        }
+      }catch(e){if(publicBox)publicBox.textContent="ကြားခံအကောင့်ဖတ်မရပါ: "+(e?.message||"အမှား");}
+    }
+
+    async function saveMarketplaceEscrowAccount() {
+      if(!isOwner())return alert("Owner သာ ကြားခံငွေလက်ခံအကောင့် စီမံနိုင်ပါသည်။");
+      const body={
+        provider:document.getElementById("marketEscrowProvider")?.value||"",
+        display_name:document.getElementById("marketEscrowDisplayName")?.value.trim()||"",
+        account_name:document.getElementById("marketEscrowAccountName")?.value.trim()||"",
+        account_number:document.getElementById("marketEscrowAccountNumber")?.value.trim()||"",
+        instructions:document.getElementById("marketEscrowInstructions")?.value.trim()||"",
+        enabled:!!document.getElementById("marketEscrowEnabled")?.checked
+      };
+      try{
+        const {data,error}=await sbClient.functions.invoke("save-marketplace-escrow-account",{body});
+        if(error)throw error;if(!data?.success)throw new Error(data?.error||"သိမ်းမရပါ။");
+        alert("Marketplace ကြားခံငွေလက်ခံအကောင့် သိမ်းဆည်းပြီးပါပြီ။");
+        await loadMarketplaceEscrowAccounts();
+      }catch(e){alert("အကောင့်သိမ်းမရပါ: "+(e?.message||"အမှား"));}
+    }
+
+    async function createMarketplaceTradeOrder(listingId) {
+      if(!sbClient||!state.currentUser?.id||state.currentUser.id==="guest")return alert("ဝယ်ယူရန် Login ဝင်ပါ။");
+      const {data:accounts,error:accountError}=await sbClient.from("marketplace_escrow_accounts").select("provider").eq("enabled",true).limit(1);
+      if(accountError)return alert("ကြားခံငွေလက်ခံအကောင့် စစ်မရပါ: "+accountError.message);
+      if(!accounts?.length)return alert("Marketplace ကြားခံငွေလက်ခံအကောင့် မဖွင့်ရသေးပါ။ Owner သတ်မှတ်ပြီးမှ ဝယ်ယူနိုင်ပါမည်။");
+      const quantity=Number(prompt("ဝယ်ယူမည့် အရေအတွက် / ပမာဏ", "1"));
+      if(!Number.isFinite(quantity)||quantity<=0)return;
+      const deliveryAddress=prompt("ပစ္စည်းပို့ရမည့် လိပ်စာ / ဒေသ","");
+      if(!deliveryAddress?.trim())return;
+      const deliveryPhone=prompt("ဆက်သွယ်ရန် ဖုန်းနံပါတ်","");
+      if(!deliveryPhone?.trim())return;
+      const deliveryFee=Number(normalizeDigits(prompt("ပို့ဆောင်ခ (မသိသေးပါက 0)", "0")||"0").replaceAll(",",""));
+      if(!Number.isSafeInteger(deliveryFee)||deliveryFee<0)return alert("ပို့ဆောင်ခ မှန်ကန်စွာ ထည့်ပါ။");
+      const buyerNote=prompt("ရောင်းသူသိစေလိုသည့် မှတ်ချက် (မရှိပါက ဗလာထားပါ)","")||"";
+      if(!confirm("ဤအော်ဒါကို ကြားခံငွေထိန်းစနစ်ဖြင့် ဖန်တီးမည်။ ငွေလွှဲကို Finance က စစ်ဆေးပြီးမှ ရောင်းသူက ပို့ဆောင်နိုင်မည်။ ဆက်လုပ်မလား?"))return;
+      try{
+        const {data,error}=await sbClient.functions.invoke("create-marketplace-trade",{body:{listing_id:listingId,quantity,delivery_address:deliveryAddress,delivery_phone:deliveryPhone,delivery_fee:deliveryFee,buyer_note:buyerNote}});
+        if(error)throw error;if(!data?.success)throw new Error(data?.error||"အော်ဒါဖန်တီးမရပါ။");
+        await loadMyPaymentOrders();
+        const proofSelect=document.getElementById("paymentProofOrder");
+        if(proofSelect&&data.payment_order_id)proofSelect.value=data.payment_order_id;
+        await loadMyMarketplaceTrades();
+        const center=document.getElementById("paymentCenter");if(center)center.scrollIntoView({behavior:"smooth",block:"start"});
+        alert("အော်ဒါ "+data.trade_order.order_no+" ဖန်တီးပြီးပါပြီ။ Marketplace ကြားခံအကောင့်သို့သာ ငွေလွှဲပြီး Payment Center မှ Screenshot တင်ပါ။");
+      }catch(e){alert("အော်ဒါဖန်တီးမရပါ: "+(e?.message||"အမှား"));}
+    }
+
+    async function loadMyMarketplaceTrades() {
+      const box=document.getElementById("marketplaceTradeOrders");if(!box)return;
+      if(!sbClient||!state.currentUser?.id||state.currentUser.id==="guest"){box.textContent="Login ဝင်ပြီးမှ ကြည့်နိုင်ပါသည်။";return;}
+      box.textContent="အော်ဒါဖတ်နေသည်...";
+      try{
+        const {data,error}=await sbClient.from("marketplace_trade_orders").select("id,order_no,listing_id,buyer_id,seller_id,quantity,unit_price,item_total,delivery_fee,total_amount,status,delivery_address,delivery_phone,seller_tracking_ref,created_at").order("created_at",{ascending:false}).limit(50);
+        if(error)throw error;
+        box.replaceChildren();
+        if(!data?.length){box.textContent="Marketplace အော်ဒါ မရှိသေးပါ။";return;}
+        const labels={awaiting_payment:"ငွေပေးချေရန်",payment_submitted:"ငွေလွှဲစစ်ဆေးနေ",funds_secured:"ငွေလက်ခံအတည်ပြုပြီး",shipped:"ပို့ဆောင်ပြီး",delivered:"ပစ္စည်းလက်ခံပြီး • ငွေရှင်းရန်",disputed:"အငြင်းပွားမှု စစ်ဆေးရန်",refund_pending:"Refund စောင့်ဆိုင်း",refunded:"ငွေပြန်အမ်းပြီး",released:"ရောင်းသူထံ ငွေရှင်းပြီး",cancelled:"ပယ်ဖျက်ပြီး"};
+        data.forEach(o=>{
+          const row=document.createElement("div");row.style.cssText="padding:10px 0;border-top:1px solid var(--border);font-size:.84rem;";
+          const title=document.createElement("strong");title.textContent=o.order_no+" • "+Number(o.total_amount).toLocaleString()+" MMK";
+          const detail=document.createElement("div");detail.textContent=(o.buyer_id===state.currentUser.id?"ဝယ်သူ":"ရောင်းသူ")+" • "+(labels[o.status]||o.status)+" • "+new Date(o.created_at).toLocaleString();
+          const item=document.createElement("div");item.className="muted";item.textContent="အရေအတွက်: "+o.quantity+" • ပစ္စည်းဖိုး: "+Number(o.item_total).toLocaleString()+" • ပို့ဆောင်ခ: "+Number(o.delivery_fee).toLocaleString()+(o.seller_tracking_ref?" • Tracking: "+o.seller_tracking_ref:"");
+          row.append(title,detail,item);
+          const addAction=(label,action,style="btn-outline")=>{const b=document.createElement("button");b.className="btn "+style+" btn-sm";b.style.margin="5px 5px 0 0";b.textContent=label;b.onclick=()=>marketplaceTradeAction(o.id,action);row.append(b);};
+          if(o.seller_id===state.currentUser.id&&o.status==="funds_secured")addAction("ပစ္စည်းပို့ပြီးကြောင်း တင်မည်","mark_shipped","btn-primary");
+          if(o.buyer_id===state.currentUser.id&&o.status==="shipped")addAction("ပစ္စည်းလက်ခံရရှိပြီ","confirm_received","btn-primary");
+          if([o.buyer_id,o.seller_id].includes(state.currentUser.id)&&["funds_secured","shipped","delivered"].includes(o.status))addAction("အငြင်းပွားမှု တင်မည်","open_dispute");
+          if((isOwner()||canManage())&&o.status==="delivered")addAction("ရောင်းသူထံ ငွေလွှဲပြီး မှတ်တမ်းတင်မည်","record_payout","btn-gold");
+          box.append(row);
+        });
+      }catch(e){box.textContent="Marketplace အော်ဒါဖတ်မရပါ: "+(e?.message||"အမှား");}
+    }
+
+    async function marketplaceTradeAction(orderId,action) {
+      const body={order_id:orderId,action};
+      if(action==="mark_shipped"){
+        body.tracking_ref=prompt("ပို့ဆောင်မှု Tracking နံပါတ်","");
+        if(!body.tracking_ref?.trim())return;
+      }else if(action==="open_dispute"){
+        body.note=prompt("ပြဿနာအကြောင်းရင်း","");
+        if(!body.note?.trim())return;
+      }else if(action==="record_payout"){
+        if(!confirm("ရောင်းသူထံ အမှန်တကယ်ငွေလွှဲပြီးကြောင်း စစ်ဆေးပြီးမှ ဆက်လုပ်ပါ။"))return;
+        body.payout_method=prompt("ငွေလွှဲနည်းလမ်း (KBZPay/Bank Transfer စသည်)","");
+        body.payout_reference=prompt("အမှန်တကယ်ငွေလွှဲပြီးသော Transaction Reference","");
+        body.note=prompt("မှတ်ချက် (မဖြစ်မနေမဟုတ်)","")||"";
+        if(!body.payout_method?.trim()||!body.payout_reference?.trim())return;
+      }else if(action==="confirm_received"){
+        if(!confirm("ပစ္စည်းကို အမှန်တကယ် လက်ခံရရှိပြီး၊ အခြေအနေစစ်ဆေးပြီးပြီလား? အတည်ပြုပြီးနောက် Finance က ရောင်းသူထံ ငွေရှင်းနိုင်ပါမည်။"))return;
+      }
+      try{
+        const {data,error}=await sbClient.functions.invoke("marketplace-trade-action",{body});
+        if(error)throw error;if(!data?.success)throw new Error(data?.error||"လုပ်ဆောင်မရပါ။");
+        await loadMyMarketplaceTrades();
+        alert("အော်ဒါအခြေအနေ ပြောင်းလဲပြီးပါပြီ။");
+      }catch(e){alert("အော်ဒါလုပ်ဆောင်မှု မအောင်မြင်ပါ: "+(e?.message||"အမှား"));}
     }
 
     async function addMarketItem() {

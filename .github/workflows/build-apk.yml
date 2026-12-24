@@ -466,7 +466,7 @@ jobs:
           if [ -n "${ANDROID_KEYSTORE_PATH:-}" ]; then
             APK_PATH="app-src/build/outputs/apk/release/app-src-release.apk"
             if [ ! -f "$APK_PATH" ]; then APK_PATH="$(find app-src/build/outputs/apk/release -type f -name '*.apk' -print -quit)"; fi
-            apksigner verify --verbose "$APK_PATH"
+            "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$APK_PATH"
             echo "build_type=release-signed" >> "$GITHUB_OUTPUT"
           else
             APK_PATH="$(find app-src/build/outputs/apk/debug -type f -name '*.apk' -print -quit)"

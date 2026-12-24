@@ -1,6 +1,6 @@
 {
-  "version": "5.9.11",
-  "displayVersion": "5.9.11",
-  "build": "2026.12.24-manual-payment-proof-review",
-  "notes": "Manual Payment Screenshot တင်သွင်းခြင်း၊ Owner/Finance Admin စစ်ဆေးအတည်ပြုခြင်း၊ Reject အကြောင်းပြချက်နှင့် Receipt မှတ်တမ်း။"
+  "version": "5.9.12",
+  "displayVersion": "5.9.12",
+  "build": "2026.12.24-manual-payment-account-management",
+  "notes": "Owner ငွေလက်ခံအကောင့် ထည့်/ပြင်/ဖွင့်/ပိတ်ခြင်း၊ အသုံးပြုသူအတွက် လက်ခံအကောင့်ပြသခြင်း၊ Manual Screenshot အတည်ပြုမှု။"
 }

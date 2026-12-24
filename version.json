@@ -1,6 +1,6 @@
 {
-  "version": "5.9.12",
+  "version": "5.9.13",
   "displayVersion": "5.9.12",
-  "build": "2026.12.24-manual-payment-account-management",
-  "notes": "Owner ငွေလက်ခံအကောင့် ထည့်/ပြင်/ဖွင့်/ပိတ်ခြင်း၊ အသုံးပြုသူအတွက် လက်ခံအကောင့်ပြသခြင်း၊ Manual Screenshot အတည်ပြုမှု။"
+  "build": "2026.12.24-marketplace-escrow-workflow",
+  "notes": "Marketplace အော်ဒါ၊ ကြားခံငွေထိန်းအဆင့်များ၊ ဝယ်သူ/ရောင်းသူ အတည်ပြုမှု၊ အငြင်းပွားမှုနှင့် Finance ငွေရှင်းမှတ်တမ်း။"
 }

@@ -5213,7 +5213,7 @@
       const latestAnnouncement=(state.cloudAnnouncements||[])[0];
       if (latestAnnouncement) {
         annBox.style.display = "flex";
-        document.getElementById("announcementText").textContent = latestAnnouncement.title + " — " + latestAnnouncement.body;
+        document.getElementById("announcementText").textContent = stripWebsiteAddresses(latestAnnouncement.title + " — " + latestAnnouncement.body);
         annBox.onclick = () => openAnnouncementModal(latestAnnouncement.id);
       } else {
         annBox.style.display = "none";

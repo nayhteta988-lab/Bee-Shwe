@@ -88,6 +88,7 @@ jobs:
                   android:icon="@drawable/honey_app_icon"
                   android:roundIcon="@drawable/honey_app_icon"
                   android:label="မြန်မာ့ပျား"
+                  android:allowBackup="false"
                   android:usesCleartextTraffic="false"
                   android:theme="@android:style/Theme.Material.Light.NoActionBar">
                   <activity
@@ -272,6 +273,18 @@ jobs:
                   webView.addJavascriptInterface(new UpdateBridge(), "AndroidUpdateBridge");
                   webView.addJavascriptInterface(new DeviceBridge(), "AndroidDeviceBridge");
                   webView.setWebViewClient(new WebViewClientCompat() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                          Uri target = request.getUrl();
+                          return !"https".equalsIgnoreCase(target.getScheme())
+                              || !"appassets.androidplatform.net".equalsIgnoreCase(target.getHost());
+                      }
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                          Uri target = Uri.parse(url);
+                          return !"https".equalsIgnoreCase(target.getScheme())
+                              || !"appassets.androidplatform.net".equalsIgnoreCase(target.getHost());
+                      }
                       @Override
                       public WebResourceResponse shouldInterceptRequest(WebView view, android.webkit.WebResourceRequest request) {
                           return assetLoader.shouldInterceptRequest(request.getUrl());

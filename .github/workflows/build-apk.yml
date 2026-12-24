@@ -394,9 +394,22 @@ jobs:
                   versionName "5.9.10"
               }
 
+              signingConfigs {
+                  release {
+                      def signingPath = System.getenv("ANDROID_KEYSTORE_PATH")
+                      if (signingPath != null && !signingPath.isEmpty()) {
+                          storeFile file(signingPath)
+                          storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                          keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                          keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                      }
+                  }
+              }
+
               buildTypes {
                   release {
                       minifyEnabled false
+                      signingConfig signingConfigs.release
                   }
               }
           }
@@ -416,7 +429,31 @@ jobs:
           PY
           node --check /tmp/myanmar-bee-inline.js
 
-      - name: Build debug APK
+      - name: Prepare stable signing key
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/myanmar-bee-release.jks"
+          test -s "$RUNNER_TEMP/myanmar-bee-release.jks"
+          chmod 600 "$RUNNER_TEMP/myanmar-bee-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/myanmar-bee-release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/myanmar-bee-release.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Build signed release APK
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+        run: gradle -p app-src assembleRelease --no-daemon
+
+      - name: Build debug APK (until signing secrets are added)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' || secrets.ANDROID_KEYSTORE_PASSWORD == '' || secrets.ANDROID_KEY_ALIAS == '' || secrets.ANDROID_KEY_PASSWORD == '' }}
         run: gradle -p app-src assembleDebug --no-daemon
 
       - name: Locate and verify APK
@@ -424,7 +461,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK_PATH="$(find app-src/build/outputs/apk -type f -name '*.apk' -print -quit)"
+          if [ -n "${ANDROID_KEYSTORE_PATH:-}" ]; then
+            APK_PATH="app-src/build/outputs/apk/release/app-src-release.apk"
+            if [ ! -f "$APK_PATH" ]; then APK_PATH="$(find app-src/build/outputs/apk/release -type f -name '*.apk' -print -quit)"; fi
+            apksigner verify --verbose "$APK_PATH"
+            echo "build_type=release-signed" >> "$GITHUB_OUTPUT"
+          else
+            APK_PATH="$(find app-src/build/outputs/apk/debug -type f -name '*.apk' -print -quit)"
+            echo "build_type=debug-unsigned-or-debug-signed" >> "$GITHUB_OUTPUT"
+          fi
           test -n "$APK_PATH"
           test -s "$APK_PATH"
           echo "path=$APK_PATH" >> "$GITHUB_OUTPUT"

@@ -4711,6 +4711,7 @@
           renderAll();
           return;
         }
+        await recordSuccessfulLogin(data.session.user);
         await loadAuthenticatedUser(data.session.user);
         setAuthGate(false);
       } catch (e) {

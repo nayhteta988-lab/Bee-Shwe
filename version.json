@@ -1,6 +1,6 @@
 {
-  "version": "5.9.8",
-  "displayVersion": "5.9.8",
-  "build": "2026.12.23-kyc-customer-support",
-  "notes": "KYC identity verification for marketplace sellers, private ID document storage, verified seller badges, admin review queue, customer support tickets and replies."
+  "version": "5.9.9",
+  "displayVersion": "5.9.9",
+  "build": "2026.12.24-kyc-image-viewer",
+  "notes": "Full-screen KYC document viewer for Owner/Admin with secure private previews, next/previous navigation, PDF preview and quick close."
 }

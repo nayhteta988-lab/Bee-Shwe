@@ -1,6 +1,6 @@
 {
-  "version": "5.9.9",
-  "displayVersion": "5.9.9",
-  "build": "2026.12.24-kyc-image-viewer",
-  "notes": "KYC full-screen document viewer for Owner/Admin with secure private previews, photo-by-photo navigation, PDF preview, keyboard arrows and quick close."
+  "version": "5.9.10",
+  "displayVersion": "5.9.10",
+  "build": "2026.12.24-login-audit-device-access",
+  "notes": "Login တိုင်း အချိန်၊ စက်နှင့် GPS တည်နေရာမှတ်တမ်း၊ စက်တစ်လုံးအကောင့်တစ်ခုစည်းမျဉ်း၊ Owner က Admin ခွင့်ပြုချက်အမျိုးအစားကို ထိန်းချုပ်နိုင်ခြင်း၊ KYC အတည်ပြုမှသာ ဈေးကွက်အသုံးပြုနိုင်ခြင်း။"
 }

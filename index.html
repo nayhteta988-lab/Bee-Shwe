@@ -1266,6 +1266,11 @@
         <div class="form-group"><input id="paymentAmount" class="form-input" inputmode="numeric" type="number" min="100" max="100000000" placeholder="ပေးချေရမည့်ငွေ (ကျပ်)" /></div>
         <button class="btn btn-primary" style="width:100%;" onclick="createPaymentOrder()">အော်ဒါနှင့် ငွေပေးချေမှုမှတ်တမ်း ဖန်တီးမည်</button>
         <div id="paymentStatus" class="muted" style="font-size:.84rem;margin-top:9px;" aria-live="polite">ငွေပေးချေမှု Gateway ချိတ်ဆက်ပြီးမှ အလိုအလျောက်အတည်ပြုမှု စတင်နိုင်မည်။</div>
+        <div id="manualPaymentMethods" class="card-box" style="margin:10px 0;background:var(--surface);">
+          <strong>🏦 ငွေလက်ခံအကောင့်များ</strong>
+          <div class="muted" style="margin-top:5px;">Owner ထည့်သွင်းထားသော လက်ခံအကောင့်သို့သာ ငွေလွှဲပါ။ ငွေမလွှဲမီ အကောင့်အမည်နှင့် နံပါတ်ကို ပြန်စစ်ပါ။</div>
+          <div id="manualPaymentMethodsList" style="margin-top:8px;">ငွေလက်ခံအကောင့်စာရင်း ဖတ်နေသည်...</div>
+        </div>
         <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px;font-weight:700;">📤 ငွေလွှဲ Screenshot တင်ရန်</div>
         <div class="muted" style="margin:5px 0 8px;">ငွေလွှဲပြီးနောက် အော်ဒါရွေး၊ ငွေပေးချေမှုနည်းလမ်းနှင့် Transaction ID ဖြည့်ပြီး Screenshot တင်ပါ။ Owner/Finance Admin စစ်ဆေးပြီးမှ Paid ဖြစ်ပါမည်။</div>
         <div class="form-group"><select id="paymentProofOrder" class="form-select"><option value="">စောင့်ဆိုင်းနေသော အော်ဒါကို ရွေးပါ</option></select></div>
@@ -1547,6 +1552,18 @@
         <div id="paymentFinanceRefunds"></div>
       </div>
 
+      <div class="card-box" id="ownerPaymentMethodsCard" style="display:none;">
+        <div class="row-between"><strong>🏦 ငွေလက်ခံအကောင့် စီမံခန့်ခွဲမှု</strong><button class="btn btn-outline btn-sm" onclick="loadManualPaymentMethods()">ပြန်စစ်မယ်</button></div>
+        <div class="muted">Owner သာ အကောင့်အချက်အလက် ထည့်/ပြင်နိုင်သည်။ အသုံးပြုသူများက ဖွင့်ထားသော အကောင့်များကိုသာ မြင်ရမည်။</div>
+        <div class="form-group"><label class="form-label">ငွေပေးချေမှုအမျိုးအစား</label><select id="ownerPaymentProvider" class="form-select"><option value="kbzpay">KBZPay</option><option value="wavepay">WavePay</option><option value="aya_pay">AYA Pay</option><option value="cb_pay">CB Pay</option><option value="bank_transfer">Bank Transfer</option><option value="other">အခြား</option></select></div>
+        <div class="form-group"><input id="ownerPaymentDisplayName" class="form-input" maxlength="80" placeholder="ပြသမည့်အမည် (ဥပမာ KBZPay)" /></div>
+        <div class="form-group"><input id="ownerPaymentAccountName" class="form-input" maxlength="100" placeholder="အကောင့်ပိုင်ရှင်အမည်" /></div>
+        <div class="form-group"><input id="ownerPaymentAccountNumber" class="form-input" maxlength="100" placeholder="ဖုန်းနံပါတ် / ဘဏ်အကောင့်နံပါတ်" /></div>
+        <div class="form-group"><input id="ownerPaymentInstructions" class="form-input" maxlength="300" placeholder="ငွေလွှဲညွှန်ကြားချက် (ရွေးချယ်နိုင်)" /></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="saveManualPaymentMethod()">ငွေလက်ခံအကောင့် သိမ်းမည်</button>
+        <div id="ownerPaymentMethodStatus" class="muted" style="margin-top:8px;" aria-live="polite"></div>
+        <div id="ownerPaymentMethodList" style="margin-top:10px;"></div>
+      </div>
       <div class="card-box" id="ownerAdminAccessCard" style="display:none;">
         <div class="row-between"><strong>🔐 Admin ကြည့်ရှုခွင့် စီမံခြင်း</strong><button class="btn btn-outline btn-sm" onclick="refreshOwnerAdminAccess()">ပြန်စစ်မယ်</button></div>
         <div class="muted">Owner က ခွင့်ပြုထားသော အချက်အလက်အမျိုးအစားများကိုသာ Admin ကြည့်နိုင်ပါမည်။ Owner က အချိန်မရွေး ပြန်ပိတ်နိုင်သည်။</div>
@@ -4027,6 +4044,7 @@
       document.getElementById("page-" + tabId)?.classList.add("active");
       document.querySelector(`.nav-item[data-tab="${tabId}"]`)?.classList.add("active");
       renderAll();
+      if (tabId === "market") { loadMyPaymentOrders(); loadManualPaymentMethods(); }
       if (tabId === "market") loadMyPaymentOrders();
       if (tabId === "admin" && canManage()) refreshPaymentFinance();
       if (tabId === "admin" && canManage()) {
@@ -4038,6 +4056,61 @@
       if (tabId === "notifications" && state.currentUser?.id && state.currentUser.id !== "guest") {
         refreshCloudAnnouncements();
       }
+    }
+
+    async function loadManualPaymentMethods() {
+      const publicBox=document.getElementById("manualPaymentMethodsList");
+      const ownerBox=document.getElementById("ownerPaymentMethodList");
+      const ownerCard=document.getElementById("ownerPaymentMethodsCard");
+      if(ownerCard) ownerCard.style.display=isOwner()?"block":"none";
+      try{
+        const {data,error}=await sbClient.from("payment_provider_settings").select("provider,enabled,display_name,public_config,updated_at").eq("enabled",true).order("display_name");
+        if(error) throw error;
+        const rows=data||[];
+        if(publicBox){
+          publicBox.replaceChildren();
+          if(!rows.length){publicBox.textContent="လက်ရှိ ငွေလက်ခံအကောင့် မသတ်မှတ်ရသေးပါ။ Owner ထည့်သွင်းပြီးမှ ငွေလွှဲပါ။";}
+          rows.forEach(x=>{
+            const card=document.createElement("div");card.style.cssText="padding:8px 0;border-top:1px solid var(--border);";
+            const title=document.createElement("strong");title.textContent=x.display_name;
+            const name=document.createElement("div");name.textContent="အမည်: "+(x.public_config?.account_name||"");
+            const number=document.createElement("div");number.textContent="အကောင့်/ဖုန်း: "+(x.public_config?.account_number||"");
+            const note=document.createElement("div");note.className="muted";note.textContent=x.public_config?.instructions||"";
+            card.append(title,name,number);if(note.textContent)card.append(note);publicBox.append(card);
+          });
+        }
+        if(ownerBox){
+          ownerBox.replaceChildren();
+          if(!isOwner())return;
+          const {data:all,error:allError}=await sbClient.from("payment_provider_settings").select("provider,enabled,display_name,public_config,updated_at").order("display_name");
+          if(allError)throw allError;
+          (all||[]).forEach(x=>{
+            const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border);";
+            const txt=document.createElement("div");txt.textContent=x.display_name+" • "+(x.enabled?"ဖွင့်ထား":"ပိတ်ထား")+" • "+(x.public_config?.account_number||"");
+            const edit=document.createElement("button");edit.className="btn btn-outline btn-sm";edit.textContent="ပြင်မည်";
+            edit.onclick=()=>{document.getElementById("ownerPaymentProvider").value=x.provider;document.getElementById("ownerPaymentDisplayName").value=x.display_name||"";document.getElementById("ownerPaymentAccountName").value=x.public_config?.account_name||"";document.getElementById("ownerPaymentAccountNumber").value=x.public_config?.account_number||"";document.getElementById("ownerPaymentInstructions").value=x.public_config?.instructions||"";};
+            row.append(txt,edit);ownerBox.append(row);
+          });
+        }
+      }catch(e){if(publicBox)publicBox.textContent="ငွေလက်ခံအကောင့်စာရင်း ဖတ်မရပါ။ "+(e?.message||"");}
+    }
+
+    async function saveManualPaymentMethod() {
+      if(!isOwner()){alert("Owner သာ ပြင်ဆင်နိုင်ပါသည်။");return;}
+      const status=document.getElementById("ownerPaymentMethodStatus");
+      const provider=document.getElementById("ownerPaymentProvider").value;
+      const display_name=document.getElementById("ownerPaymentDisplayName").value.trim();
+      const account_name=document.getElementById("ownerPaymentAccountName").value.trim();
+      const account_number=document.getElementById("ownerPaymentAccountNumber").value.trim();
+      const instructions=document.getElementById("ownerPaymentInstructions").value.trim();
+      if(!display_name||!account_name||!account_number){status.textContent="အမည်၊ အကောင့်ပိုင်ရှင်အမည်နှင့် အကောင့်နံပါတ် ဖြည့်ပါ။";return;}
+      status.textContent="သိမ်းဆည်းနေသည်...";
+      try{
+        const {data,error}=await sbClient.functions.invoke("save-manual-payment-method",{body:{provider,display_name,account_name,account_number,instructions,enabled:true}});
+        if(error)throw error;if(!data?.success)throw new Error(data?.error||"သိမ်းမရပါ။");
+        status.textContent="ငွေလက်ခံအကောင့် သိမ်းဆည်းပြီးပါပြီ။";
+        await loadManualPaymentMethods();
+      }catch(e){status.textContent="အမှား: "+(e?.message||"သိမ်းမရပါ။");}
     }
 
     async function refreshPaymentFinance() {

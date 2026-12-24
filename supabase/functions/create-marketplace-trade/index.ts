@@ -53,7 +53,15 @@ Deno.serve(async(req:Request)=>{
   if(paymentErr){await admin.from("marketplace_trade_orders").delete().eq("id",trade.id);throw paymentErr;}
   const {error:linkErr}=await admin.from("marketplace_trade_orders").update({payment_order_id:payment.id}).eq("id",trade.id);
   if(linkErr){await admin.from("payment_orders").delete().eq("id",payment.id);await admin.from("marketplace_trade_orders").delete().eq("id",trade.id);throw linkErr;}
-  await admin.from("marketplace_trade_events").insert({trade_order_id:trade.id,actor_id:buyerId,event_type:"order_created",from_status:null,to_status:"awaiting_payment",note:"Buyer created a marketplace order."});
+  // Reserve this listing for one active trade to prevent concurrent buyers from purchasing the same listing.
+  const {data:reserved,error:reserveErr}=await admin.from("marketplace").update({status:"reserved"}).eq("id",listingId).eq("status","active").select("id").maybeSingle();
+  if(reserveErr||!reserved){
+   await admin.from("payment_orders").delete().eq("id",payment.id);
+   await admin.from("marketplace_trade_orders").delete().eq("id",trade.id);
+   if(reserveErr)throw reserveErr;
+   return Response.json({error:"ဤပစ္စည်းကို အခြားဝယ်သူက အရင်မှာယူထားပါသည်။"},{status:409,headers:cors});
+  }
+  await admin.from("marketplace_trade_events").insert({trade_order_id:trade.id,actor_id:buyerId,event_type:"order_created",from_status:null,to_status:"awaiting_payment",note:"Buyer created a marketplace order; listing reserved for this trade."});
   return Response.json({success:true,trade_order:trade,payment_order_id:payment.id,message:"အော်ဒါဖန်တီးပြီးပါပြီ။ ငွေပေးချေမှုကို လက်ခံရရှိကြောင်း စစ်ဆေးအတည်ပြုပြီးမှ ပစ္စည်းပို့ဆောင်မှု စတင်နိုင်ပါမည်။"},{status:201,headers:cors});
  }catch(e){console.error("create-marketplace-trade",e);return Response.json({error:"Marketplace အော်ဒါဖန်တီးရာတွင် အမှားရှိပါသည်။"},{status:500,headers:cors});}
 });

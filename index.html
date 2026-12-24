@@ -1266,6 +1266,12 @@
         <div class="form-group"><input id="paymentAmount" class="form-input" inputmode="numeric" type="number" min="100" max="100000000" placeholder="ပေးချေရမည့်ငွေ (ကျပ်)" /></div>
         <button class="btn btn-primary" style="width:100%;" onclick="createPaymentOrder()">အော်ဒါနှင့် ငွေပေးချေမှုမှတ်တမ်း ဖန်တီးမည်</button>
         <div id="paymentStatus" class="muted" style="font-size:.84rem;margin-top:9px;" aria-live="polite">ငွေပေးချေမှု Gateway ချိတ်ဆက်ပြီးမှ အလိုအလျောက်အတည်ပြုမှု စတင်နိုင်မည်။</div>
+        <div style="font-weight:700;margin:14px 0 8px;">↩️ ငွေပြန်အမ်းရန် တောင်းဆိုခြင်း</div>
+        <div class="form-group"><select id="refundOrderId" class="form-select"><option value="">Paid အော်ဒါကို ရွေးပါ</option></select></div>
+        <div class="form-group"><input id="refundAmount" class="form-input" type="number" min="1" step="1" placeholder="ပြန်အမ်းလိုသည့်ငွေ (ကျပ်)" /></div>
+        <div class="form-group"><textarea id="refundReason" class="form-textarea" rows="2" maxlength="500" placeholder="ပြန်အမ်းလိုသည့် အကြောင်းရင်း"></textarea></div>
+        <button class="btn btn-outline" style="width:100%;" onclick="requestPaymentRefund()">Refund တောင်းဆိုမည်</button>
+        <div id="refundStatus" class="muted" style="font-size:.84rem;margin-top:8px;" aria-live="polite"></div>
         <div style="font-weight:700;margin:14px 0 8px;">🧾 ကျွန်ုပ်၏ အော်ဒါမှတ်တမ်း</div>
         <button class="btn btn-outline btn-sm" onclick="loadMyPaymentOrders()">မှတ်တမ်း ပြန်ဖတ်မည်</button>
         <div id="myPaymentOrders" style="margin-top:8px;"></div>
@@ -4033,22 +4039,48 @@
       }
     }
 
+    async function requestPaymentRefund() {
+      const status = document.getElementById("refundStatus");
+      const orderId = document.getElementById("refundOrderId")?.value || "";
+      const amount = Number(document.getElementById("refundAmount")?.value);
+      const reason = String(document.getElementById("refundReason")?.value || "").trim();
+      if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") { status.textContent = "အရင် Login ဝင်ပါ။"; return; }
+      if (!orderId || !Number.isSafeInteger(amount) || amount <= 0 || !reason) { status.textContent = "Paid အော်ဒါ၊ ငွေပမာဏနှင့် အကြောင်းရင်း ဖြည့်ပါ။"; return; }
+      status.textContent = "Refund တောင်းဆိုမှု ပို့နေသည်...";
+      try {
+        const { data, error } = await sbClient.functions.invoke("request-payment-refund", { body: { order_id: orderId, amount, reason } });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || "Refund တောင်းဆိုမရပါ။");
+        status.textContent = "Refund တောင်းဆိုမှု မှတ်တမ်းတင်ပြီးပါပြီ။ အတည်ပြုခြင်း/ငွေပြန်အမ်းခြင်း မပြီးသေးပါ။";
+        document.getElementById("refundAmount").value = "";
+        document.getElementById("refundReason").value = "";
+      } catch (e) { status.textContent = "အမှား: " + (e?.message || "Refund တောင်းဆိုမရပါ။"); }
+    }
+
     async function loadMyPaymentOrders() {
       const box = document.getElementById("myPaymentOrders");
       if (!box) return;
       if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") { box.textContent = "Login ဝင်ပြီးမှ ကြည့်နိုင်ပါသည်။"; return; }
       box.textContent = "မှတ်တမ်းဖတ်နေသည်...";
       try {
-        const { data, error } = await sbClient.from("payment_orders").select("order_no,purpose,description,amount,currency,status,created_at").order("created_at", { ascending: false }).limit(30);
+        const { data, error } = await sbClient.from("payment_orders").select("id,order_no,purpose,description,amount,currency,status,created_at").order("created_at", { ascending: false }).limit(30);
         if (error) throw error;
+        const refundSelect = document.getElementById("refundOrderId");
+        if (refundSelect) {
+          refundSelect.replaceChildren(new Option("Paid အော်ဒါကို ရွေးပါ", ""));
+          (data || []).filter(o => ["paid","partially_refunded"].includes(o.status)).forEach(o => {
+            refundSelect.add(new Option(o.order_no + " — " + Number(o.amount).toLocaleString() + " " + o.currency, o.id));
+          });
+        }
         if (!data?.length) { box.textContent = "အော်ဒါမှတ်တမ်း မရှိသေးပါ။"; return; }
-        box.innerHTML = data.map(o => {
+        box.replaceChildren();
+        data.forEach(o => {
           const row = document.createElement("div");
           row.style.cssText = "padding:9px 0;border-bottom:1px solid var(--border);font-size:.84rem";
           const title = document.createElement("strong"); title.textContent = o.description || o.purpose;
           const detail = document.createElement("div"); detail.textContent = o.order_no + " • " + Number(o.amount).toLocaleString() + " " + o.currency + " • " + o.status + " • " + new Date(o.created_at).toLocaleString();
-          row.append(title, detail); return row.outerHTML;
-        }).join("");
+          row.append(title, detail); box.append(row);
+        });
       } catch (e) { box.textContent = "မှတ်တမ်းဖတ်မရပါ: " + (e?.message || "အမှား"); }
     }
 

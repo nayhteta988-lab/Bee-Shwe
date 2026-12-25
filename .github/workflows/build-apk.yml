@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -27,6 +27,60 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+
+      - name: Sign OTA manifest with Ed25519
+        shell: bash
+        env:
+          OTA_UPDATE_PRIVATE_KEY: ${{ secrets.OTA_UPDATE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${OTA_UPDATE_PRIVATE_KEY:-}" ]; then
+            echo "OTA_UPDATE_PRIVATE_KEY secret is required." >&2
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$OTA_UPDATE_PRIVATE_KEY" > "$RUNNER_TEMP/ota_private.pem"
+          EXPECTED_PUBLIC="MCowBQYDK2VwAyEAZb4pY4B3YL6yWJZYW0GciS+o5DaCZFnbalGQ9pQHgn8="
+          ACTUAL_PUBLIC="$(openssl pkey -in "$RUNNER_TEMP/ota_private.pem" -pubout -outform DER | base64 -w0)"
+          if [ "$ACTUAL_PUBLIC" != "$EXPECTED_PUBLIC" ]; then
+            echo "OTA private key does not match the public key embedded in the Android app." >&2
+            exit 1
+          fi
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          meta = json.loads(Path("version.json").read_text(encoding="utf-8"))
+          html_hash = hashlib.sha256(Path("index.html").read_bytes()).hexdigest()
+          manifest = {
+              "version": meta["version"],
+              "displayVersion": meta.get("displayVersion", meta["version"]),
+              "build": meta.get("build", ""),
+              "notes": meta.get("notes", ""),
+              "sha256": html_hash
+          }
+          payload = (manifest["version"] + "\\n" + html_hash).encode("utf-8")
+          Path("$RUNNER_TEMP/ota_payload").write_bytes(payload)
+          Path("ota-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          PY
+          openssl pkeyutl -sign -rawin -inkey "$RUNNER_TEMP/ota_private.pem" -in "$RUNNER_TEMP/ota_payload" -out "$RUNNER_TEMP/ota_signature.bin"
+          OTA_SIGNATURE="$(base64 -w0 "$RUNNER_TEMP/ota_signature.bin")"
+          python3 - "$OTA_SIGNATURE" <<'PY'
+          import json, sys
+          from pathlib import Path
+          path = Path("ota-manifest.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          manifest["signature"] = sys.argv[1]
+          path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ota-manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: publish signed OTA manifest [skip ci]"
+            git push
+          fi
+          rm -f "$RUNNER_TEMP/ota_private.pem" "$RUNNER_TEMP/ota_signature.bin" "$RUNNER_TEMP/ota_payload"
 
       - name: Set up Java 17
         uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
@@ -120,6 +174,7 @@ jobs:
           import android.content.pm.PackageManager;
           import android.net.Uri;
           import android.os.Bundle;
+          import android.util.Base64;
           import android.os.Build;
           import android.provider.Settings;
           import android.webkit.JavascriptInterface;
@@ -138,8 +193,15 @@ jobs:
           import java.net.HttpURLConnection;
           import java.net.URL;
           import java.nio.charset.StandardCharsets;
+          import java.security.KeyFactory;
+          import java.security.MessageDigest;
+          import java.security.PublicKey;
+          import java.security.Security;
+          import java.security.Signature;
+          import java.security.spec.X509EncodedKeySpec;
           import java.io.ByteArrayOutputStream;
           import org.json.JSONObject;
+          import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
           public class MainActivity extends Activity {
               private static final int FILE_CHOOSER_RESULT_CODE = 1001;
@@ -163,7 +225,8 @@ jobs:
               }
 
               public class UpdateBridge {
-                  private static final String VERSION_URL = "https://raw.githubusercontent.com/nayhteta988-lab/Bee-Shwe/main/version.json";
+                  private static final String VERSION_URL = "https://raw.githubusercontent.com/nayhteta988-lab/Bee-Shwe/main/ota-manifest.json";
+                  private static final String PUBLIC_KEY_DER_B64 = "MCowBQYDK2VwAyEAZb4pY4B3YL6yWJZYW0GciS+o5DaCZFnbalGQ9pQHgn8=";
                   private static final String HTML_URL = "https://raw.githubusercontent.com/nayhteta988-lab/Bee-Shwe/main/index.html";
 
                   private String downloadText(String address, int maxBytes) throws Exception {
@@ -189,10 +252,40 @@ jobs:
                       }
                   }
 
+                  private boolean verifyManifest(JSONObject info) {
+                      try {
+                          String version = info.optString("version", "");
+                          String sha256 = info.optString("sha256", "").toLowerCase(java.util.Locale.ROOT);
+                          String signatureB64 = info.optString("signature", "");
+                          if (!version.matches("\\d+\\.\\d+\\.\\d+") ||
+                              !sha256.matches("[0-9a-f]{64}") || signatureB64.isEmpty()) return false;
+                          if (Security.getProvider("BC") == null) Security.addProvider(new BouncyCastleProvider());
+                          byte[] publicDer = Base64.decode(PUBLIC_KEY_DER_B64, Base64.DEFAULT);
+                          PublicKey publicKey = KeyFactory.getInstance("Ed25519", "BC")
+                              .generatePublic(new X509EncodedKeySpec(publicDer));
+                          Signature verifier = Signature.getInstance("Ed25519", "BC");
+                          verifier.initVerify(publicKey);
+                          verifier.update((version + "\\n" + sha256).getBytes(StandardCharsets.UTF_8));
+                          return verifier.verify(Base64.decode(signatureB64, Base64.DEFAULT));
+                      } catch (Exception e) {
+                          return false;
+                      }
+                  }
+
+                  private String sha256Hex(String value) throws Exception {
+                      byte[] digest = MessageDigest.getInstance("SHA-256")
+                          .digest(value.getBytes(StandardCharsets.UTF_8));
+                      StringBuilder hex = new StringBuilder(64);
+                      for (byte b : digest) hex.append(String.format(java.util.Locale.ROOT, "%02x", b & 0xff));
+                      return hex.toString();
+                  }
+
                   @JavascriptInterface
                   public String getLatestVersion() {
                       try {
-                          return downloadText(VERSION_URL, 50000);
+                          String raw = downloadText(VERSION_URL, 50000);
+                          JSONObject info = new JSONObject(raw);
+                          return verifyManifest(info) ? raw : "";
                       } catch (Exception e) {
                           return "";
                       }
@@ -202,6 +295,7 @@ jobs:
                   public boolean installLatestWebUpdate() {
                       try {
                           JSONObject info = new JSONObject(downloadText(VERSION_URL, 50000));
+                          if (!verifyManifest(info)) return false;
                           String version = info.optString("version", "");
                           if (!version.matches("\\d+\\.\\d+\\.\\d+")) return false;
                           String current = getSharedPreferences("myanmar_bee_updates", MODE_PRIVATE)
@@ -405,6 +499,7 @@ jobs:
 
           dependencies {
               implementation "androidx.webkit:webkit:1.10.0"
+              implementation "org.bouncycastle:bcprov-jdk18on:1.78.1"
           }
 
           android {
@@ -415,8 +510,8 @@ jobs:
                   applicationId "com.myanmarbee.app"
                   minSdk 21
                   targetSdk 34
-                  versionCode 21
-                  versionName "5.9.13"
+                  versionCode 22
+                  versionName "5.9.14"
               }
 
               signingConfigs {

@@ -264,7 +264,9 @@ jobs:
                        File apk = null;
                        try {
                            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-                               startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                               Intent permissionIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
+                               permissionIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                               startActivity(permissionIntent);
                                return false;
                            }
                            HttpURLConnection connection = (HttpURLConnection) new URL(APK_URL).openConnection();

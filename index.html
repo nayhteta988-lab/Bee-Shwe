@@ -3953,9 +3953,9 @@
       if (sbClient && canManage()) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.9.15";
-    const APP_DISPLAY_VERSION = "5.9.15";
-    const APP_BUILD = "2026.12.25-login-cloud-fix-url-cleanup";
+    const APP_VERSION = "5.9.16";
+    const APP_DISPLAY_VERSION = "5.9.16";
+    const APP_BUILD = "2026.12.25-full-apk-one-tap-update";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -4030,21 +4030,22 @@
 
     async function applyAppUpdate() {
       const bridge = window.AndroidUpdateBridge;
-      if (!bridge || typeof bridge.installLatestWebUpdate !== "function") {
-        alert("ဒီ App Version မှာ တစ်ချက်နှိပ် Update စနစ် မပါသေးပါ။ OTA Update ပါဝင်သော APK အသစ်ကို တစ်ကြိမ်တပ်ဆင်ရန် လိုအပ်ပါသည်။");
+      const button = document.getElementById("appUpdateApplyButton");
+      if (!bridge || typeof bridge.downloadAndInstallLatestApk !== "function") {
+        alert("တစ်ချက်နှိပ် APK Update စနစ်ကို အသုံးပြုရန် App အသစ်ကို တစ်ကြိမ် Install လုပ်ရန် လိုအပ်ပါသည်။");
         return;
       }
-      const button = document.getElementById("appUpdateApplyButton");
-      if (button) { button.disabled = true; button.textContent = "ဒေါင်းလုဒ်လုပ်နေသည်..."; }
+      if (button) { button.disabled = true; button.textContent = "APK ဒေါင်းလုဒ်လုပ်နေသည်..."; }
       try {
         localStorage.setItem(DB_KEY, JSON.stringify(state));
-        const installed = bridge.installLatestWebUpdate();
-        if (!installed) throw new Error("Update unavailable, not newer, or invalid");
-        setUpdateStatus("Update အောင်မြင်ပါသည်။ App ကို ပြန်ဖွင့်နေပါသည်...");
-        window.location.reload();
+        setUpdateStatus("APK အပြည့်အစုံကို ဒေါင်းလုဒ်လုပ်ပြီး လုံခြုံရေးစစ်ဆေးနေပါသည်...");
+        const started = bridge.downloadAndInstallLatestApk();
+        if (!started) throw new Error("APK download or verification failed");
+        setUpdateStatus("APK အဆင်သင့်ဖြစ်ပါပြီ။ Android Install အတည်ပြုချက်ကို ဆက်လုပ်ပါ။");
+        if (button) button.textContent = "Install အတည်ပြုရန်";
       } catch (e) {
-        setUpdateStatus("Update မအောင်မြင်ပါ။ မူလ App Data ကို မဖျက်ထားပါ။ ထပ်ကြိုးစားနိုင်ပါသည်။");
-        alert("Update မအောင်မြင်ပါ။ အင်တာနက်ပြန်စစ်ပြီး ထပ်ကြိုးစားပါ။");
+        setUpdateStatus("APK Update မအောင်မြင်ပါ။ မူလ App Data မပျက်ပါ။ ထပ်ကြိုးစားနိုင်ပါသည်။");
+        alert("APK Update မအောင်မြင်ပါ။ အင်တာနက်နှင့် Install ခွင့်ပြုချက်ကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။");
         if (button) { button.disabled = false; button.textContent = "⬇️ Update လုပ်မယ်"; }
       }
     }

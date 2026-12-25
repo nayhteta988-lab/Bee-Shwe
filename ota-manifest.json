@@ -1,0 +1,8 @@
+{
+  "version": "5.9.14",
+  "displayVersion": "5.9.14",
+  "build": "2026.12.25-ota-signature-verification",
+  "notes": "OTA Update အတွက် Ed25519 လက်မှတ်စစ်ဆေးမှု ထည့်သွင်းထားသည်။ Marketplace အော်ဒါနှင့် လုံခြုံရေးပြင်ဆင်မှုများ။",
+  "sha256": "932466a857e1855f006bb6be8d23ac790b2d5d706984f12698a3ca56ad33c15e",
+  "signature": "qxJCZhVffWHZiTgIfInCuTP6xSGdLMDgU4wVT4xa/SClo/JM0q5YIXEL+WnZ2nLF+iedV1ZCzk9GZWhSi99yCQ=="
+}

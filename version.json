@@ -1,6 +1,6 @@
 {
-  "version": "5.9.14",
-  "displayVersion": "5.9.14",
-  "build": "2026.12.25-ota-signature-verification",
-  "notes": "OTA Update အတွက် Ed25519 လက်မှတ်စစ်ဆေးမှု ထည့်သွင်းထားသည်။ Marketplace အော်ဒါနှင့် လုံခြုံရေးပြင်ဆင်မှုများ။"
+  "version": "5.9.15",
+  "displayVersion": "5.9.15",
+  "build": "2026.12.25-login-cloud-fix-url-cleanup",
+  "notes": "Login Cloud ချိတ်ဆက်မှု ပြင်ဆင်ထားသည်။ အသိပေးစာများတွင် Web Link များ ဖယ်ရှားထားသည်။"
 }

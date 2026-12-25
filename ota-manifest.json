@@ -1,8 +1,8 @@
 {
-  "version": "5.9.15",
-  "displayVersion": "5.9.15",
-  "build": "2026.12.25-login-cloud-fix-url-cleanup",
-  "notes": "Login Cloud ချိတ်ဆက်မှု ပြင်ဆင်ထားသည်။ အသိပေးစာများတွင် Web Link များ ဖယ်ရှားထားသည်။",
-  "sha256": "5762d6d358adc3f258916c872d7766fe38e1167b2cd97202c0c94ed7cee34a95",
-  "signature": "6EfhiBn8MJlesJMfDEFuU96034pOGo/GAnpSaJAPFPgPjExSexSH5aQQbte85n2K87zuYaKfpgoYA01q7F1wCg=="
+  "version": "5.9.16",
+  "displayVersion": "5.9.16",
+  "build": "2026.12.25-full-apk-one-tap-update",
+  "notes": "Full APK Update စနစ်၊ လုံခြုံရေးစစ်ဆေးမှုနှင့် URL မပါသော အသိပေးစာများ။",
+  "sha256": "595f4c84b14b8b871fa8857b8f41dadc90c25b4da253e4589d52b4c1634e926a",
+  "signature": "XZ+Rk7ZaTxkFh+OtK/wO81lSWzs3Kjqiqi5xV3nDcF21zvCZS98N4ph2IuVnj2E1QKJOTMIi0m57SHYJEFZwDw=="
 }

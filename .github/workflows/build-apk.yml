@@ -300,7 +300,7 @@ jobs:
                            startActivity(install); return true;
                        } catch (Exception e) { if (apk != null && apk.exists()) apk.delete(); return false; }
                    }
-                   private static final String VERSION_URL
+                   private static final String VERSION_URL = "https://raw.githubusercontent.com/nayhteta988-lab/Bee-Shwe/main/ota-manifest.json";
                   private static final String PUBLIC_KEY_DER_B64 = "MCowBQYDK2VwAyEAZb4pY4B3YL6yWJZYW0GciS+o5DaCZFnbalGQ9pQHgn8=";
                   private static final String HTML_URL = "https://raw.githubusercontent.com/nayhteta988-lab/Bee-Shwe/main/index.html";
 
@@ -590,6 +590,7 @@ jobs:
 
           dependencies {
               implementation "androidx.webkit:webkit:1.10.0"
+              implementation "androidx.core:core:1.13.1"
               implementation "org.bouncycastle:bcprov-jdk18on:1.78.1"
           }
 

@@ -59,11 +59,11 @@ jobs:
               "notes": meta.get("notes", ""),
               "sha256": html_hash
           }
-          payload = (manifest["version"] + "\\n" + html_hash).encode("utf-8")
-          Path("$RUNNER_TEMP/ota_payload").write_bytes(payload)
-          Path("ota-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          payload = (manifest["version"] + "\n" + html_hash).encode("utf-8")
+          Path("/tmp/ota_payload").write_bytes(payload)
+          Path("ota-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
-          openssl pkeyutl -sign -rawin -inkey "$RUNNER_TEMP/ota_private.pem" -in "$RUNNER_TEMP/ota_payload" -out "$RUNNER_TEMP/ota_signature.bin"
+          openssl pkeyutl -sign -rawin -inkey "$RUNNER_TEMP/ota_private.pem" -in "/tmp/ota_payload" -out "$RUNNER_TEMP/ota_signature.bin"
           OTA_SIGNATURE="$(base64 -w0 "$RUNNER_TEMP/ota_signature.bin")"
           python3 - "$OTA_SIGNATURE" <<'PY'
           import json, sys
@@ -71,7 +71,7 @@ jobs:
           path = Path("ota-manifest.json")
           manifest = json.loads(path.read_text(encoding="utf-8"))
           manifest["signature"] = sys.argv[1]
-          path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -80,7 +80,7 @@ jobs:
             git commit -m "chore: publish signed OTA manifest [skip ci]"
             git push
           fi
-          rm -f "$RUNNER_TEMP/ota_private.pem" "$RUNNER_TEMP/ota_signature.bin" "$RUNNER_TEMP/ota_payload"
+          rm -f "$RUNNER_TEMP/ota_private.pem" "$RUNNER_TEMP/ota_signature.bin" "/tmp/ota_payload"
 
       - name: Set up Java 17
         uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
@@ -265,7 +265,7 @@ jobs:
                               .generatePublic(new X509EncodedKeySpec(publicDer));
                           Signature verifier = Signature.getInstance("Ed25519", "BC");
                           verifier.initVerify(publicKey);
-                          verifier.update((version + "\\n" + sha256).getBytes(StandardCharsets.UTF_8));
+                          verifier.update((version + "\n" + sha256).getBytes(StandardCharsets.UTF_8));
                           return verifier.verify(Base64.decode(signatureB64, Base64.DEFAULT));
                       } catch (Exception e) {
                           return false;
@@ -303,6 +303,10 @@ jobs:
                           if (!isNewerVersion(version, current)) return false;
 
                           String html = downloadText(HTML_URL, 2000000);
+                          String expectedHash = info.optString("sha256", "").toLowerCase(java.util.Locale.ROOT);
+                          if (!expectedHash.matches("[0-9a-f]{64}") ||
+                              !MessageDigest.isEqual(expectedHash.getBytes(StandardCharsets.US_ASCII),
+                                  sha256Hex(html).getBytes(StandardCharsets.US_ASCII))) return false;
                           if (html.length() < 10000 || !html.contains("<!DOCTYPE html")
                               || !html.contains("const APP_VERSION = \"" + version + "\";")) return false;
 

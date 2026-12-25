@@ -411,7 +411,7 @@ jobs:
                   webView.setWebChromeClient(new WebChromeClient() {
                       @Override
                       public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
-                          String cleanMessage = message == null ? "" : message.replaceAll("(?i)https?://\\\\S+|www\\\\.\\\\S+", "").trim();
+                          String cleanMessage = message == null ? "" : message.replaceAll("(?i)https?://\\S+|www\\.\\S+", "").trim();
                           new AlertDialog.Builder(MainActivity.this)
                               .setTitle("မြန်မာ့ပျား")
                               .setMessage(cleanMessage)

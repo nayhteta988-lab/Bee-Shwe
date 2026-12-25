@@ -3953,9 +3953,9 @@
       if (sbClient && canManage()) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.9.14";
-    const APP_DISPLAY_VERSION = "5.9.14";
-    const APP_BUILD = "2026.12.25-ota-signature-verification";
+    const APP_VERSION = "5.9.15";
+    const APP_DISPLAY_VERSION = "5.9.15";
+    const APP_BUILD = "2026.12.25-login-cloud-fix-url-cleanup";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -4333,6 +4333,12 @@
     function stripWebsiteAddresses(value) {
       return String(value || "").replace(/(?:https?:\/\/|www\.)[^\s<]+/gi, "").replace(/[ \t]{2,}/g, " ").trim();
     }
+
+    // Remove web addresses from every native/app alert, including server error messages.
+    const nativeAppAlert = window.alert.bind(window);
+    window.alert = function(message) {
+      return nativeAppAlert(stripWebsiteAddresses(String(message ?? "")));
+    };
 
     function openAnnouncementModal(id) {
       const item = (state.cloudAnnouncements || []).find(a => String(a.id) === String(id));

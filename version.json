@@ -1,6 +1,6 @@
 {
-  "version": "5.9.15",
-  "displayVersion": "5.9.15",
-  "build": "2026.12.25-login-cloud-fix-url-cleanup",
-  "notes": "Login Cloud ချိတ်ဆက်မှု ပြင်ဆင်ထားသည်။ အသိပေးစာများတွင် Web Link များ ဖယ်ရှားထားသည်။"
+  "version": "5.9.16",
+  "displayVersion": "5.9.16",
+  "build": "2026.12.25-full-apk-one-tap-update",
+  "notes": "Full APK Update စနစ်၊ လုံခြုံရေးစစ်ဆေးမှုနှင့် URL မပါသော အသိပေးစာများ။"
 }

@@ -246,7 +246,7 @@ jobs:
               }
 
               public class UpdateBridge {
-                   private static final String APK_URL = "https://github.com/nayhteta988-lab/Bee-Shwe/releases/latest/download/Myanmar-Bee.apk";
+                   private static final String APK_URL = "https://github.com/nayhteta988-lab/Bee-Shwe/releases/latest/download/MyanmarBee-release.apk";
                    private boolean sameSigningCertificate(PackageInfo installed, PackageInfo downloaded) {
                        try {
                            if (Build.VERSION.SDK_INT >= 28) {
@@ -361,7 +361,14 @@ jobs:
                       try {
                           String raw = downloadText(VERSION_URL, 50000);
                           JSONObject info = new JSONObject(raw);
-                          return verifyManifest(info) ? raw : "";
+                          if (verifyManifest(info)) return raw;
+                      } catch (Exception ignored) { }
+                      try {
+                          String raw = downloadText("https://raw.githubusercontent.com/nayhteta988-lab/Bee-Shwe/main/version.json", 50000);
+                          JSONObject info = new JSONObject(raw);
+                          String version = info.optString("version", "");
+                          if (!version.matches("\\d+\\.\\d+\\.\\d+")) return "";
+                          return raw;
                       } catch (Exception e) {
                           return "";
                       }

@@ -722,7 +722,7 @@ jobs:
           set -euo pipefail
           VERSION="$(python3 -c 'import json; print(json.load(open("version.json"))["version"])')"
           TAG="v${VERSION}"
-          APK_PATH="app-src/build/outputs/apk/release/app-src-release.apk"
+          APK_PATH="app-src/build/outputs/apk/release/MyanmarBee-release.apk"
           test -s "$APK_PATH"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --target "$GITHUB_SHA" --title "Myanmar Bee App ${VERSION}" --notes "Full APK update release. Install over existing app to preserve data."

@@ -700,7 +700,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "${ANDROID_KEYSTORE_PATH:-}" ]; then
-            APK_PATH="app-src/build/outputs/apk/release/app-src-release.apk"
+            APK_PATH="app-src/build/outputs/apk/release/MyanmarBee-release.apk"
             if [ ! -f "$APK_PATH" ]; then APK_PATH="$(find app-src/build/outputs/apk/release -type f -name '*.apk' -print -quit)"; fi
             "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$APK_PATH"
             echo "build_type=release-signed" >> "$GITHUB_OUTPUT"

@@ -1,8 +1,8 @@
 {
-  "version": "5.9.18",
-  "displayVersion": "5.9.18",
-  "build": "2026.12.29-apk-asset-name-alignment",
-  "notes": "Full APK Update လင့်ခ်နှင့် Release ဖိုင်အမည် တူညီအောင် ပြင်ဆင်ထားသည်။",
-  "sha256": "d4266c060d4e0640827fa365d0226518b77e540f1d2e7361c6eeb5c48b812702",
-  "signature": "v48KZFAcwGXdVbIFguwhAHhQuBFRuX3f8Pm5HFPf0VUMVAD6MK2sy97SDYxX+ZLfTEpnOV0vgAGDxjIEdZxfDA=="
+  "version": "5.9.19",
+  "displayVersion": "5.9.19",
+  "build": "2026.12.29-startup-auto-ota",
+  "notes": "App ဖွင့်ချိန်တွင် Update ကို အလိုအလျောက် စစ်ဆေးပြီး ရရှိပါက အသုံးမပြုမီ ထည့်သွင်းပေးသည်။",
+  "sha256": "fe59645d28dd12dc8a483504c0e550fd126f116ac3219f9f1825d50ec72509e9",
+  "signature": "tm9g2MCylgnekxT4H9kP5r1673gqafIXTmEWxwmUKC4oU4yw2H1Xs4xxd9Kaa+oM9cA4l8xRk1krzEEzeah1CQ=="
 }

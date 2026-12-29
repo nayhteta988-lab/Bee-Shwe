@@ -22,22 +22,19 @@ a.download:active{transform:scale(.99)}.note{font-size:13px;color:#887e6d}.foote
 <h1>Myanmar Bee</h1>
 <p>မြန်မာ့ပျား အသုံးပြုသူများအတွက်<br>တရားဝင် App ဒေါင်းလုဒ်စာမျက်နှာ</p>
 <div class="version" id="version">နောက်ဆုံးဗားရှင်း စစ်ဆေးနေသည်…</div>
-<a class="download" id="download" href="https://github.com/nayhteta988-lab/Bee-Shwe/releases/latest/download/MyanmarBee-release.apk">Android App ဒေါင်းလုဒ်လုပ်ရန်</a>
-<p class="note">အသစ်ထွက်သော App ဗားရှင်းကို အလိုအလျောက် ရယူနိုင်ရန် ဤလင့်ခ်ကို သိမ်းထားပါ။</p>
+<a class="download" id="download" href="/download">Android App ဒေါင်းလုဒ်လုပ်ရန်</a>
+<p class="note">ဤလင့်ခ်ကို သိမ်းထားပါ။ နောက်ဆုံးဗားရှင်းကို အလိုအလျောက် ရယူနိုင်ပါသည်။</p>
 <div class="footer">Myanmar Bee · Official App Download</div>
 </main>
 <script>
 (async()=>{
  const v=document.getElementById('version');
- const a=document.getElementById('download');
  try{
   const r=await fetch('https://api.github.com/repos/nayhteta988-lab/Bee-Shwe/releases/latest',{headers:{'Accept':'application/vnd.github+json'}});
   if(!r.ok) throw new Error('release unavailable');
   const d=await r.json();
-  const asset=(d.assets||[]).find(x=>x.name==='MyanmarBee-release.apk');
-  if(asset){a.href=asset.browser_download_url;v.textContent='နောက်ဆုံးဗားရှင်း: '+d.tag_name;}
-  else{v.textContent='နောက်ဆုံးဗားရှင်း: '+(d.tag_name||'အဆင်သင့်');}
- }catch(e){v.textContent='နောက်ဆုံးဗားရှင်းကို ဒေါင်းလုဒ်လင့်ခ်မှ ရယူနိုင်သည်';}
+  v.textContent='နောက်ဆုံးဗားရှင်း: '+(d.tag_name||'အသင့်ဖြစ်');
+ }catch(e){v.textContent='မြန်မာ့ပျား App ဒေါင်းလုဒ်စာမျက်နှာ';}
 })();
 </script>
 </body>

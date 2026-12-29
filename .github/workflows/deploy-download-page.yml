@@ -28,10 +28,10 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
+        uses: actions/configure-pages@v5
 
       - name: Upload download page
-        uses: actions/upload-pages-artifact@56afc609e74202645d8a3f6e1d8f8e6e2c3f5b2b
+        uses: actions/upload-pages-artifact@v3
         with:
           path: download-site
 

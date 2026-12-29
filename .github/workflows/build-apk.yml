@@ -610,8 +610,8 @@ jobs:
                   applicationId "com.myanmarbee.app"
                   minSdk 21
                   targetSdk 34
-                  versionCode 26
-                  versionName "5.9.18"
+                  versionCode 27
+                  versionName "5.9.19"
               }
 
               signingConfigs {

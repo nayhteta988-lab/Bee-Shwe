@@ -952,6 +952,13 @@
     .password-visibility-btn{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:40px;height:36px;border:0;border-radius:8px;background:transparent;color:#76551d;font-size:1.18rem;display:grid;place-items:center;cursor:pointer;z-index:2}
     .password-visibility-btn:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
 
+
+    #startupUpdateGate{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#123b2b,#245c40);color:#fff;text-align:center}
+    #startupUpdateGate[hidden]{display:none}
+    #startupUpdateGate .startup-update-card{width:min(100%,390px);padding:26px 20px;border-radius:20px;background:#fff;color:#24372c;box-shadow:0 18px 60px rgba(0,0,0,.28)}
+    #startupUpdateGate .startup-update-mark{font-size:2.5rem;margin-bottom:8px}
+    #startupUpdateGate .startup-update-status{font-size:.9rem;line-height:1.6;margin:12px 0 18px;color:#52645a}
+
     /* Authentication gate: no account data is exposed in the UI before login. */
     body.auth-required { overflow:hidden !important; }
     body.auth-required #accountModal { display:flex !important; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,.96); }
@@ -999,6 +1006,7 @@
   </style>
 </head>
 <body>
+  <div id="startupUpdateGate" role="status" aria-live="polite"><div class="startup-update-card"><div class="startup-update-mark">🐝</div><h2 style="margin:0;color:#174b2a;">မြန်မာ့ပျား</h2><div style="font-weight:700;margin-top:6px;">နောက်ဆုံးဗားရှင်း စစ်ဆေးနေပါသည်</div><div id="startupUpdateStatus" class="startup-update-status">App ကို စတင်အသုံးပြုရန် Update ရှိမရှိ စစ်ဆေးနေပါသည်။</div><button id="startupUpdateRetry" class="btn btn-primary" style="width:100%;display:none;" onclick="startAppWithAutoUpdate()">ထပ်စစ်မယ်</button><button id="startupContinueOld" class="btn btn-outline" style="width:100%;display:none;margin-top:8px;" onclick="continueWithCurrentVersion()">လက်ရှိဗားရှင်းဖြင့် ဆက်သုံးမယ်</button></div></div>
 
   <header>
     <div class="header-left">
@@ -3965,7 +3973,7 @@
       if (sbClient && canManage()) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.9.18";
+    const APP_VERSION = "5.9.19";
     const APP_DISPLAY_VERSION = "5.9.18";
     const APP_BUILD = "2026.12.29-apk-asset-name-alignment";
 
@@ -6090,14 +6098,68 @@
     }
     setupPasswordVisibility();
 
-    if (initSupabaseClient()) {
-      updateDbBadge(true);
+
+    function initializeBeeApp() {
+      if (initSupabaseClient()) updateDbBadge(true);
+      if (isGuestUser()) { clearGuestData(); setAuthGate(true); }
+      renderAll();
+      renderEquipmentCatalog();
+      restoreAuthSession();
+      checkForAppUpdate(false);
     }
-    if (isGuestUser()) { clearGuestData(); setAuthGate(true); }
-    renderAll();
-    renderEquipmentCatalog();
-    restoreAuthSession();
-    checkForAppUpdate(false);
+    function continueWithCurrentVersion() {
+      const gate = document.getElementById("startupUpdateGate");
+      if (gate) gate.hidden = true;
+      initializeBeeApp();
+    }
+    async function startAppWithAutoUpdate() {
+      const gate = document.getElementById("startupUpdateGate");
+      const status = document.getElementById("startupUpdateStatus");
+      const retry = document.getElementById("startupUpdateRetry");
+      const continueButton = document.getElementById("startupContinueOld");
+      if (gate) gate.hidden = false;
+      if (status) status.textContent = "Update အသစ် ရှိမရှိ စစ်ဆေးနေပါသည်...";
+      if (retry) retry.style.display = "none";
+      if (continueButton) continueButton.style.display = "none";
+      const bridge = window.AndroidUpdateBridge;
+      if (!bridge || typeof bridge.getLatestVersion !== "function") {
+        if (status) status.textContent = "ဤ App ဗားရှင်းတွင် Auto Update စနစ် မပါဝင်သေးပါ။";
+        if (continueButton) continueButton.style.display = "block";
+        return;
+      }
+      try {
+        const raw = bridge.getLatestVersion();
+        if (!raw) throw new Error("Update server unavailable");
+        const info = JSON.parse(raw);
+        if (!info || !/^\d+\.\d+\.\d+$/.test(String(info.version || ""))) throw new Error("Invalid update version");
+        const current = APP_VERSION.split(".").map(Number);
+        const remote = info.version.split(".").map(Number);
+        let newer = false;
+        for (let i = 0; i < Math.max(current.length, remote.length); i++) {
+          const a = remote[i] || 0, b = current[i] || 0;
+          if (a > b) { newer = true; break; }
+          if (a < b) break;
+        }
+        if (newer && typeof bridge.installLatestWebUpdate === "function") {
+          if (status) status.textContent = "Update အသစ် v" + info.version + " ကို အလိုအလျောက် ထည့်သွင်းနေပါသည်။";
+          if (bridge.installLatestWebUpdate()) {
+            if (status) status.textContent = "Update အောင်မြင်ပါပြီ။ App ကို ပြန်စတင်နေပါသည်...";
+            window.location.reload();
+            return;
+          }
+          throw new Error("Update install or verification failed");
+        }
+        if (status) status.textContent = "နောက်ဆုံးဗားရှင်း ဖြစ်ပါသည်။ App ကို ဖွင့်နေပါသည်...";
+        if (gate) gate.hidden = true;
+        initializeBeeApp();
+      } catch (error) {
+        if (status) status.textContent = "Update မရသေးပါ။ အင်တာနက်စစ်ပြီး ထပ်ကြိုးစားပါ။ မအောင်မြင်လျှင် လက်ရှိဗားရှင်းကို ဆက်သုံးနိုင်ပါသည်။";
+        if (retry) retry.style.display = "block";
+        if (continueButton) continueButton.style.display = "block";
+      }
+    }
+
+    startAppWithAutoUpdate();
   </script>
   <div id="kycImageViewerModal" hidden onclick="if(event.target===this)closeKycImageViewer()" role="dialog" aria-modal="true" aria-label="KYC အထောက်အထားဓာတ်ပုံကြည့်ရန်">
     <div class="kyc-image-viewer" onclick="event.stopPropagation()">

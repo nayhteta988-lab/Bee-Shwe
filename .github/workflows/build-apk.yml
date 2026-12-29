@@ -246,7 +246,7 @@ jobs:
               }
 
               public class UpdateBridge {
-                   private static final String APK_URL = "https://github.com/nayhteta988-lab/Bee-Shwe/releases/latest/download/MyanmarBee-release.apk";
+                   private static final String APK_URL = "https://github.com/nayhteta988-lab/Bee-Shwe/releases/latest/download/Myanmar-Bee.apk";
                    private boolean sameSigningCertificate(PackageInfo installed, PackageInfo downloaded) {
                        try {
                            if (Build.VERSION.SDK_INT >= 28) {
@@ -610,8 +610,8 @@ jobs:
                   applicationId "com.myanmarbee.app"
                   minSdk 21
                   targetSdk 34
-                  versionCode 24
-                  versionName "5.9.16"
+                  versionCode 25
+                  versionName "5.9.17"
               }
 
               signingConfigs {

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4a900">
+<title>Myanmar Bee — App Download</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(150deg,#fff8e7,#fff 55%,#f8edcf);color:#2d2618;display:grid;place-items:center;padding:22px}
+main{width:min(100%,480px);background:#fff;border:1px solid #f0dfb4;border-radius:24px;padding:30px 24px;text-align:center;box-shadow:0 14px 45px #6c4b1514}
+.logo{width:82px;height:82px;border-radius:22px;background:#fff1c7;display:grid;place-items:center;margin:0 auto 16px;font-size:42px}
+h1{font-size:28px;margin:0 0 8px}p{line-height:1.8;color:#665b49;margin:8px 0}
+.version{display:inline-block;margin:14px 0;padding:6px 13px;border-radius:99px;background:#fff4d8;color:#805600;font-size:14px}
+a.download{display:block;margin:18px 0 12px;background:#e9a400;color:#201700;text-decoration:none;font-weight:700;padding:15px 18px;border-radius:14px;font-size:18px}
+a.download:active{transform:scale(.99)}.note{font-size:13px;color:#887e6d}.footer{margin-top:22px;font-size:12px;color:#988e7d}
+</style>
+</head>
+<body>
+<main>
+<div class="logo" aria-hidden="true">🐝</div>
+<h1>Myanmar Bee</h1>
+<p>မြန်မာ့ပျား အသုံးပြုသူများအတွက်<br>တရားဝင် App ဒေါင်းလုဒ်စာမျက်နှာ</p>
+<div class="version" id="version">နောက်ဆုံးဗားရှင်း စစ်ဆေးနေသည်…</div>
+<a class="download" id="download" href="https://github.com/nayhteta988-lab/Bee-Shwe/releases/latest/download/MyanmarBee-release.apk">Android App ဒေါင်းလုဒ်လုပ်ရန်</a>
+<p class="note">အသစ်ထွက်သော App ဗားရှင်းကို အလိုအလျောက် ရယူနိုင်ရန် ဤလင့်ခ်ကို သိမ်းထားပါ။</p>
+<div class="footer">Myanmar Bee · Official App Download</div>
+</main>
+<script>
+(async()=>{
+ const v=document.getElementById('version');
+ const a=document.getElementById('download');
+ try{
+  const r=await fetch('https://api.github.com/repos/nayhteta988-lab/Bee-Shwe/releases/latest',{headers:{'Accept':'application/vnd.github+json'}});
+  if(!r.ok) throw new Error('release unavailable');
+  const d=await r.json();
+  const asset=(d.assets||[]).find(x=>x.name==='MyanmarBee-release.apk');
+  if(asset){a.href=asset.browser_download_url;v.textContent='နောက်ဆုံးဗားရှင်း: '+d.tag_name;}
+  else{v.textContent='နောက်ဆုံးဗားရှင်း: '+(d.tag_name||'အဆင်သင့်');}
+ }catch(e){v.textContent='နောက်ဆုံးဗားရှင်းကို ဒေါင်းလုဒ်လင့်ခ်မှ ရယူနိုင်သည်';}
+})();
+</script>
+</body>
+</html>

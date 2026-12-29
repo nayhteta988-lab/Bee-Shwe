@@ -1,6 +1,6 @@
 {
-  "version": "5.9.16",
-  "displayVersion": "5.9.16",
-  "build": "2026.12.25-full-apk-one-tap-update",
-  "notes": "Full APK Update စနစ်၊ လုံခြုံရေးစစ်ဆေးမှုနှင့် URL မပါသော အသိပေးစာများ။"
+  "version": "5.9.17",
+  "displayVersion": "5.9.17",
+  "build": "2026.12.29-full-apk-update-fix",
+  "notes": "Full APK တစ်ချက်နှိပ် Update၊ Version စစ်ဆေးမှုနှင့် APK လုံခြုံရေးစစ်ဆေးမှု ပြင်ဆင်ထားသည်။"
 }

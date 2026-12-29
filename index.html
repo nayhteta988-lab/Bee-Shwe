@@ -945,6 +945,13 @@
     @media(prefers-reduced-motion:reduce){.page{animation:none}}
 
 
+
+    /* Password visibility controls for account forms */
+    .password-field-wrap{position:relative;width:100%}
+    .password-field-wrap>.form-input{padding-right:54px}
+    .password-visibility-btn{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:40px;height:36px;border:0;border-radius:8px;background:transparent;color:#76551d;font-size:1.18rem;display:grid;place-items:center;cursor:pointer;z-index:2}
+    .password-visibility-btn:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+
     /* Authentication gate: no account data is exposed in the UI before login. */
     body.auth-required { overflow:hidden !important; }
     body.auth-required #accountModal { display:flex !important; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,.96); }
@@ -6051,6 +6058,37 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+
+    // Add accessible show/hide controls to account password fields.
+    function setupPasswordVisibility() {
+      ["authPasswordInput", "currentPasswordInput", "newPasswordInput", "confirmNewPasswordInput"].forEach((id) => {
+        const input = document.getElementById(id);
+        if (!input || input.dataset.visibilityReady === "true") return;
+        input.dataset.visibilityReady = "true";
+        const wrap = document.createElement("div");
+        wrap.className = "password-field-wrap";
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "password-visibility-btn";
+        toggle.textContent = "👁";
+        toggle.setAttribute("aria-label", "Password ကို ပြရန်");
+        toggle.setAttribute("aria-pressed", "false");
+        toggle.title = "Password ပြရန် / ဖုံးရန်";
+        toggle.addEventListener("click", () => {
+          const show = input.type === "password";
+          input.type = show ? "text" : "password";
+          toggle.textContent = show ? "🙈" : "👁";
+          toggle.setAttribute("aria-label", show ? "Password ကို ဖုံးရန်" : "Password ကို ပြရန်");
+          toggle.setAttribute("aria-pressed", show ? "true" : "false");
+          input.focus();
+        });
+        wrap.appendChild(toggle);
+      });
+    }
+    setupPasswordVisibility();
 
     if (initSupabaseClient()) {
       updateDbBadge(true);

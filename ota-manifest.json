@@ -1,8 +1,8 @@
 {
-  "version": "5.9.17",
-  "displayVersion": "5.9.17",
-  "build": "2026.12.29-full-apk-update-fix",
-  "notes": "Full APK တစ်ချက်နှိပ် Update၊ Version စစ်ဆေးမှုနှင့် APK လုံခြုံရေးစစ်ဆေးမှု ပြင်ဆင်ထားသည်။",
-  "sha256": "45afd5d4d90f2a4248261bab6f92fb83ab70804891eddd42273fba2cf9238d0a",
-  "signature": "0AlV/+6HMXSEmJiQ9hJ9p/LZMAznnkf/i0ou44wjWTzpTceVP4NasNNxA8He2OPfj2WxffRtyKfm0IP66Z+GDw=="
+  "version": "5.9.18",
+  "displayVersion": "5.9.18",
+  "build": "2026.12.29-apk-asset-name-alignment",
+  "notes": "Full APK Update လင့်ခ်နှင့် Release ဖိုင်အမည် တူညီအောင် ပြင်ဆင်ထားသည်။",
+  "sha256": "c251162308aa1453962f268b642155968639463e7a15906dd9a4d66646758de8",
+  "signature": "f0DlX7GY8wYnIir/xY1vrXAhjaOONhntE3Y4a6TAyb9bf7LWdDo77ZvvcaLIwwyFJkZmbUYPZU7bFTPGkCY6Bg=="
 }

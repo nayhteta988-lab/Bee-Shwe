@@ -246,7 +246,7 @@ jobs:
               }
 
               public class UpdateBridge {
-                   private static final String APK_URL = "https://github.com/nayhteta988-lab/Bee-Shwe/releases/latest/download/Myanmar-Bee.apk";
+                   private static final String APK_URL = "https://github.com/nayhteta988-lab/Bee-Shwe/releases/latest/download/MyanmarBee-release.apk";
                    private boolean sameSigningCertificate(PackageInfo installed, PackageInfo downloaded) {
                        try {
                            if (Build.VERSION.SDK_INT >= 28) {
@@ -610,8 +610,8 @@ jobs:
                   applicationId "com.myanmarbee.app"
                   minSdk 21
                   targetSdk 34
-                  versionCode 25
-                  versionName "5.9.17"
+                  versionCode 26
+                  versionName "5.9.18"
               }
 
               signingConfigs {
@@ -734,7 +734,7 @@ jobs:
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --target "$GITHUB_SHA" --title "Myanmar Bee App ${VERSION}" --notes "Full APK update release. Install over existing app to preserve data."
           fi
-          gh release upload "$TAG" "$APK_PATH#Myanmar-Bee.apk" --clobber
+          gh release upload "$TAG" "$APK_PATH#MyanmarBee-release.apk" --clobber
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

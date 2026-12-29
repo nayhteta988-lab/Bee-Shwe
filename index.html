@@ -1254,7 +1254,12 @@
       </div>
       <div class="card-box" id="paymentCenter" style="margin:14px 0;border:1px solid #e6c77b;">
         <div class="section-title" style="margin-top:0;">💳 ငွေပေးချေမှုနှင့် အော်ဒါစင်တာ</div>
-        <div class="muted" style="margin-bottom:10px;">အသင်းဝင်ကြေး၊ ပစ္စည်းဝယ်ယူမှု၊ ပျားရည်အော်ဒါနှင့် အခြားငွေပေးချေမှုများကို မှတ်တမ်းတင်နိုင်သည်။</div>
+        <div class="muted" style="margin-bottom:10px;">Membership အသင်းဝင်ကြေးနှင့် Marketplace ဝယ်ယူမှု နှစ်မျိုးလုံးကို ဤ Payment စင်တာတစ်ခုတည်းမှ စီမံနိုင်သည်။ Marketplace အော်ဒါများကို ဤနေရာတွင် အလိုအလျောက်မှတ်တမ်းတင်ပေးမည်။</div>
+        <div class="card-box" style="padding:10px;margin:8px 0;background:var(--surface);">
+          <strong>အသုံးပြုပုံ အဆင့် ၃ ဆင့်</strong>
+          <div class="muted" style="margin-top:5px;">၁။ Membership ကြေးဆို အသင်းဝင်အစီအစဉ်မှ အော်ဒါဖန်တီးပါ။ Marketplace ဆို ပစ္စည်းစာမျက်နှာမှ ဝယ်ယူပါ။<br>၂။ Owner ပြထားသော KBZPay / WavePay / AYA Pay / CB Pay အကောင့်သို့သာ ငွေလွှဲပါ။<br>၃။ အော်ဒါရွေးပြီး Transaction ID နှင့် Screenshot တင်ပါ။ Finance စစ်ဆေးပြီးမှ Paid ဖြစ်ပါမည်။</div>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">လက်ရှိ အလိုအလျောက် Gateway ငွေကောက်ခံမှု မဖွင့်ရသေးပါ။ Manual စစ်ဆေးမှုဖြင့်သာ ငွေလက်ခံအတည်ပြုနေသည်။</div>
         <div class="form-group"><label class="form-label">ငွေပေးချေမှုအမျိုးအစား</label>
           <select id="paymentPurpose" class="form-select">
             <option value="membership_fee">အသင်းဝင်ကြေး</option>
@@ -4324,8 +4329,9 @@
         data.forEach(o => {
           const row = document.createElement("div");
           row.style.cssText = "padding:9px 0;border-bottom:1px solid var(--border);font-size:.84rem";
-          const title = document.createElement("strong"); title.textContent = o.description || o.purpose;
-          const detail = document.createElement("div"); detail.textContent = o.order_no + " • " + Number(o.amount).toLocaleString() + " " + o.currency + " • " + o.status + " • " + new Date(o.created_at).toLocaleString() + (o.transfer_reference ? " • Txn: "+o.transfer_reference : "") + (o.review_note ? " • မှတ်ချက်: "+o.review_note : "") + (o.paid_at ? " • Receipt: RCPT-"+o.order_no : "");
+          const title = document.createElement("strong"); title.textContent = o.description || ({membership_fee:"အသင်းဝင်ကြေး",equipment_purchase:"ပစ္စည်းဝယ်ယူမှု",honey_sale:"ပျားရည်အော်ဒါ",other:"အခြားဝန်ဆောင်မှု"}[o.purpose] || o.purpose);
+          const statusNames = {pending:"ငွေပေးချေရန်",awaiting_review:"စစ်ဆေးဆဲ",paid:"ငွေလက်ခံအတည်ပြုပြီး",rejected:"ပြန်လည်တင်ရန်",partially_refunded:"တစ်စိတ်တစ်ပိုင်းပြန်အမ်း",refunded:"ပြန်အမ်းပြီး",cancelled:"ပယ်ဖျက်ပြီး"};
+          const detail = document.createElement("div"); detail.textContent = o.order_no + " • " + Number(o.amount).toLocaleString() + " " + o.currency + " • " + (statusNames[o.status]||o.status) + " • " + new Date(o.created_at).toLocaleString() + (o.transfer_reference ? " • Txn: "+o.transfer_reference : "") + (o.review_note ? " • မှတ်ချက်: "+o.review_note : "") + (o.paid_at ? " • ပြေစာ: RCPT-"+o.order_no : "");
           row.append(title, detail); box.append(row);
         });
       } catch (e) { box.textContent = "မှတ်တမ်းဖတ်မရပါ: " + (e?.message || "အမှား"); }

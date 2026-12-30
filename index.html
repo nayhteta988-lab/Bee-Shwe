@@ -4781,7 +4781,8 @@
             location_permission: "granted",
             geo_lat: position.coords.latitude,
             geo_lng: position.coords.longitude,
-            geo_accuracy_m: position.coords.accuracy
+            geo_accuracy_m: position.coords.accuracy,
+            geo_timestamp: new Date(position.timestamp).toISOString()
           }),
           error => resolve({ location_permission: error.code === 1 ? "denied" : "unavailable" }),
           { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }

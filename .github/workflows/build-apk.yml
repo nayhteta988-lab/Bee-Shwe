@@ -230,6 +230,8 @@ jobs:
               private ValueCallback<Uri[]> filePathCallback;
               private GeolocationPermissions.Callback geolocationCallback;
               private String geolocationOrigin;
+              private WebView appWebView;
+              private boolean pendingApkInstallAfterPermission = false;
 
               private boolean isNewerVersion(String candidate, String current) {
                   try {
@@ -260,13 +262,24 @@ jobs:
                        } catch (Exception e) { return false; }
                    }
                    @JavascriptInterface
+                   public boolean canInstallApkNow() {
+                       return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
+                   }
+                   @JavascriptInterface
+                   public boolean requestInstallPermission() {
+                       if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls()) return false;
+                       pendingApkInstallAfterPermission = true;
+                       Intent permissionIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
+                       permissionIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                       runOnUiThread(() -> startActivity(permissionIntent));
+                       return true;
+                   }
+                   @JavascriptInterface
                    public boolean downloadAndInstallLatestApk() {
                        File apk = null;
                        try {
                            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-                               Intent permissionIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
-                               permissionIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                               startActivity(permissionIntent);
+                               requestInstallPermission();
                                return false;
                            }
                            HttpURLConnection connection = (HttpURLConnection) new URL(APK_URL).openConnection();
@@ -429,6 +442,7 @@ jobs:
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   WebView webView = new WebView(this);
+                  appWebView = webView;
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
@@ -537,6 +551,20 @@ jobs:
                   });
                   webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
                   setContentView(webView);
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  if (!pendingApkInstallAfterPermission) return;
+                  pendingApkInstallAfterPermission = false;
+                  boolean allowed = Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
+                  if (appWebView != null) {
+                      String js = allowed
+                          ? "window.resumePendingApkUpdate && window.resumePendingApkUpdate();"
+                          : "window.apkInstallPermissionDenied && window.apkInstallPermissionDenied();";
+                      appWebView.postDelayed(() -> appWebView.evaluateJavascript(js, null), 450);
+                  }
               }
 
               @Override

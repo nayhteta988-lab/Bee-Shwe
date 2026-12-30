@@ -1,8 +1,8 @@
 {
-  "version": "5.9.19",
-  "displayVersion": "5.9.19",
-  "build": "2026.12.29-startup-auto-ota",
-  "notes": "App ဖွင့်ချိန်တွင် Update ကို အလိုအလျောက် စစ်ဆေးပြီး ရရှိပါက အသုံးမပြုမီ ထည့်သွင်းပေးသည်။",
-  "sha256": "1017bd57d17e8f137c9241b74c73ebaef628ee42ac1935197d5b212a84c32a19",
-  "signature": "McDsC08KjvYHZOXJkeXAS64m1Ues9u7PnczZqznCSJ92b+ZRPt+6ZgBRtQ2N8IFRtyxwyilwtK2faGH2EtdaCg=="
+  "version": "5.9.20",
+  "displayVersion": "5.9.20",
+  "build": "2026.12.30-security-hardening",
+  "notes": "Payment၊ Marketplace ငွေရှင်းမှုနှင့် Device/GPS Audit လုံခြုံရေး မြှင့်တင်မှု။",
+  "sha256": "3b34b1fda6647e8a234dc2dd0367af872eae460ebbd1460f3f12095d0b702b64",
+  "signature": "RR+2QuWMuuHn3LT2G/bEU1zjMJZeEkScJN0Pd/rr307aKTesA/zC6IRbN/Tc21GY9IsEy75SaFYbvFC7lus6Dg=="
 }

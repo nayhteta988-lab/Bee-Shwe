@@ -1,6 +1,6 @@
 {
-  "version": "5.9.21",
-  "displayVersion": "5.9.21",
-  "build": "2026.12.30-seller-membership-gate",
-  "notes": "ရောင်းသူများအတွက် Membership လိုအပ်ချက်၊ ဝယ်ယူသူများအတွက် အခမဲ့အသုံးပြုခွင့်နှင့် Server-side စစ်ဆေးမှု။"
+  "version": "5.9.22",
+  "displayVersion": "5.9.22",
+  "build": "2026.12.30-login-update-repair",
+  "notes": "Login permission policy ပြင်ဆင်မှု၊ APK Install ခွင့်ပြုချက်ကို ကိုင်တွယ်မှုနှင့် Update ပြန်လည်စမ်းသပ်မှု။"
 }

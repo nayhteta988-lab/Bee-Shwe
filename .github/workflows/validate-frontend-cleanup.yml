@@ -1,0 +1,48 @@
+name: Validate Myanmar Bee frontend cleanup
+
+on:
+  push:
+    branches:
+      - maintenance/code-cleanup-2026-12-30
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "20"
+      - name: Check inline JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.IGNORECASE | re.DOTALL)
+          if not scripts:
+              raise SystemExit("No inline JavaScript found")
+          Path("/tmp/myanmar-bee-inline.js").write_text(chr(10).join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/myanmar-bee-inline.js
+      - name: Confirm critical integrations remain
+        shell: bash
+        run: |
+          set -euo pipefail
+          for item in "create-payment-order" "submit-payment-proof" "review-manual-payment" "owner-set-admin-role" "record-login" "delete-account" "create-marketplace-trade" "marketplace-trade-action" "request-payment-refund" "save-marketplace-escrow-account"; do
+            grep -Fq "$item" index.html || { echo "Missing integration: $item" >&2; exit 1; }
+          done
+          if grep -Eq 'function (hashPasswordSimple|clearNotifications)[(]' index.html; then
+            echo "Confirmed-unused helper still present" >&2
+            exit 1
+          fi

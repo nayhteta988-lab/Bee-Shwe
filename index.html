@@ -3977,15 +3977,6 @@
     const APP_DISPLAY_VERSION = "5.9.22";
     const APP_BUILD = "2026.12.30-login-update-repair";
 
-    function hashPasswordSimple(pw) {
-      const s = String(pw || "");
-      let h = 2166136261;
-      for (let i = 0; i < s.length; i++) {
-        h ^= s.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return "h_" + (h >>> 0).toString(16);
-    }
 
     function isAdminUser(userObj = state.currentUser) {
       return !!userObj && userObj.active !== false && String(userObj.role || "").toLowerCase() === "admin";
@@ -5823,10 +5814,6 @@
       renderAll();
     }
 
-    function clearNotifications() {
-      state.notifications = [];
-      saveState();
-    }
 
     function copySql() {
       const sql = document.getElementById("sqlCodeBlock").textContent;

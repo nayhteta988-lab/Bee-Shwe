@@ -24,18 +24,31 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const purpose = String(body.purpose || "");
     const allowed = ["membership_fee", "equipment_purchase", "honey_sale", "other"];
-    const amount = Number(body.amount);
+    let amount = Number(body.amount);
     const description = String(body.description || "").trim().slice(0, 180);
-    const currency = String(body.currency || "MMK");
+    let currency = String(body.currency || "MMK");
+    const planId = String(body.plan_id || "").trim();
     if (!allowed.includes(purpose)) return Response.json({ error: "အော်ဒါအမျိုးအစား မမှန်ပါ။" }, { status: 400, headers: cors });
     if (!Number.isSafeInteger(amount) || amount < 100 || amount > 100000000) return Response.json({ error: "ငွေပမာဏ မမှန်ပါ။" }, { status: 400, headers: cors });
+    if (planId && purpose !== "membership_fee") return Response.json({ error: "Membership Plan ကို Membership အော်ဒါတွင်သာ အသုံးပြုနိုင်ပါသည်။" }, { status: 400, headers: cors });
     if (!description || !["MMK", "USD"].includes(currency)) return Response.json({ error: "အော်ဒါအချက်အလက် မပြည့်စုံပါ။" }, { status: 400, headers: cors });
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+    if (planId) {
+      if (!/^[0-9a-f-]{36}$/i.test(planId)) return Response.json({ error: "Membership Plan မမှန်ကန်ပါ။" }, { status: 400, headers: cors });
+      const { data: plan, error: planError } = await admin.from("membership_plans").select("id,name,amount,currency,active").eq("id", planId).eq("active", true).maybeSingle();
+      if (planError) throw planError;
+      if (!plan) return Response.json({ error: "အသုံးပြုနိုင်သော Membership Plan မတွေ့ပါ။" }, { status: 404, headers: cors });
+      amount = Number(plan.amount); currency = plan.currency;
+      if (!Number.isSafeInteger(amount) || amount < 100) return Response.json({ error: "Membership Plan ငွေပမာဏ မမှန်ပါ။" }, { status: 400, headers: cors });
+    }
+    const { data: allowed, error: rateError } = await admin.rpc("consume_edge_rate_limit", { p_scope: "payment_order", p_subject: authData.user.id, p_limit: 10, p_window_seconds: 900 });
+    if (rateError) throw rateError;
+    if (!allowed) return Response.json({ error: "ငွေပေးချေမှုအော်ဒါ ဖန်တီးမှုများလွန်းနေပါသည်။ ခဏစောင့်ပြီး ထပ်လုပ်ပါ။" }, { status: 429, headers: cors });
     const orderNo = "BS-" + new Date().toISOString().slice(0,10).replaceAll("-","") + "-" + crypto.randomUUID().slice(0,8).toUpperCase();
     const { data: order, error } = await admin.from("payment_orders").insert({
       order_no: orderNo, buyer_id: authData.user.id, purpose, description,
       amount, currency, status: "pending",
-      metadata: { created_via: "app", payment_gateway_status: "not_configured" }
+      metadata: { created_via: "app", payment_gateway_status: "not_configured", ...(planId ? { plan_id: planId } : {}) }
     }).select("id,order_no,purpose,description,amount,currency,status,created_at").single();
     if (error) throw error;
     return Response.json({

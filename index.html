@@ -3973,9 +3973,9 @@
       if (sbClient && canManage()) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.9.20";
-    const APP_DISPLAY_VERSION = "5.9.20";
-    const APP_BUILD = "2026.12.30-security-hardening";
+    const APP_VERSION = "5.9.21";
+    const APP_DISPLAY_VERSION = "5.9.21";
+    const APP_BUILD = "2026.12.30-seller-membership-gate";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -5617,6 +5617,38 @@
       if (!sbClient || !state.currentUser?.id || state.currentUser.id === "guest") return alert("ဝယ်/ရောင်းစာရင်းတင်ရန် အရင် Login ဝင်ပါ။");
       if (currentKycSubmission?.status !== "approved") return alert("ပစ္စည်းဝယ်ယူရန်နှင့် ရောင်းချရန် KYC အတည်ပြုချက် လိုအပ်ပါသည်။ အကောင့် > KYC မှ အထောက်အထားတင်ပြီး Owner/Admin အတည်ပြုချက် ရယူပါ။");
       if (imageUrl && !/^https?:\/\//i.test(imageUrl)) return alert("ဓာတ်ပုံ URL သည် http သို့မဟုတ် https ဖြင့် စရပါမည်။");
+      // Buyer request listings are free. Only actual sell listings require an active seller plan.
+      if (listingType === "sell") {
+        try {
+          const {data:activePlans,error:planReadError}=await sbClient.from("membership_subscriptions")
+            .select("id,ends_at").eq("user_id",state.currentUser.id).eq("status","active")
+            .or("ends_at.is.null,ends_at.gt."+new Date().toISOString()).limit(1);
+          if(planReadError)throw planReadError;
+          if(!activePlans?.length) {
+            const {data:plans,error:plansError}=await sbClient.from("membership_plans")
+              .select("id,name,amount,currency,billing_period").eq("active",true).order("amount");
+            if(plansError)throw plansError;
+            if(!plans?.length)throw new Error("အသုံးပြုနိုင်သော Seller Plan မရှိသေးပါ။ Owner ကို ဆက်သွယ်ပါ။");
+            const choices=plans.map((p,i)=>(i+1)+". "+p.name+" — "+Number(p.amount).toLocaleString("en-US")+" "+p.currency).join("\n");
+            const choice=Number(prompt("ပစ္စည်းရောင်းချရန် Seller Membership လိုအပ်ပါသည်။\nPlan တစ်ခုရွေးပါ။\n"+choices+"\nနံပါတ်ထည့်ပါ။","1"));
+            if(!Number.isInteger(choice)||choice<1||choice>plans.length)return;
+            const plan=plans[choice-1];
+            const {data:orderData,error:orderError}=await sbClient.functions.invoke("create-payment-order",{body:{
+              purpose:"membership_fee",plan_id:plan.id,amount:Number(plan.amount),currency:plan.currency,
+              description:plan.name
+            }});
+            if(orderError)throw orderError;
+            if(!orderData?.success)throw new Error(orderData?.error||"Membership အော်ဒါဖန်တီးမရပါ။");
+            await loadMyPaymentOrders();
+            const center=document.getElementById("paymentCenter");
+            if(center)center.scrollIntoView({behavior:"smooth",block:"start"});
+            alert("Seller Plan ငွေပေးချေမှုအော်ဒါ ဖန်တီးပြီးပါပြီ။ Payment Center မှ ငွေလွှဲ Screenshot တင်ပါ။ Finance အတည်ပြုပြီး Membership အသက်ဝင်မှ ပစ္စည်းရောင်းစာရင်း တင်နိုင်ပါမည်။");
+            return;
+          }
+        } catch(planError) {
+          return alert("Seller Membership စစ်ဆေး/ဝယ်ယူမှု မအောင်မြင်ပါ: "+(planError?.message||"အမှား"));
+        }
+      }
       try {
         const { error } = await sbClient.from("marketplace").insert({
           owner_id:state.currentUser.id, title,

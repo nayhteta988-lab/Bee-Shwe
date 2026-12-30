@@ -1,6 +1,6 @@
 {
-  "version": "5.9.20",
-  "displayVersion": "5.9.20",
-  "build": "2026.12.30-security-hardening",
-  "notes": "Payment၊ Marketplace ငွေရှင်းမှုနှင့် Device/GPS Audit လုံခြုံရေး မြှင့်တင်မှု။"
+  "version": "5.9.21",
+  "displayVersion": "5.9.21",
+  "build": "2026.12.30-seller-membership-gate",
+  "notes": "ရောင်းသူများအတွက် Membership လိုအပ်ချက်၊ ဝယ်ယူသူများအတွက် အခမဲ့အသုံးပြုခွင့်နှင့် Server-side စစ်ဆေးမှု။"
 }

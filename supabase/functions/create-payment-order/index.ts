@@ -25,11 +25,10 @@ Deno.serve(async (req: Request) => {
     const purpose = String(body.purpose || "");
     const allowed = ["membership_fee", "equipment_purchase", "honey_sale", "other"];
     let amount = Number(body.amount);
-    const description = String(body.description || "").trim().slice(0, 180);
+    let description = String(body.description || "").trim().slice(0, 180);
     let currency = String(body.currency || "MMK");
     const planId = String(body.plan_id || "").trim();
     if (!allowed.includes(purpose)) return Response.json({ error: "အော်ဒါအမျိုးအစား မမှန်ပါ။" }, { status: 400, headers: cors });
-    if (!Number.isSafeInteger(amount) || amount < 100 || amount > 100000000) return Response.json({ error: "ငွေပမာဏ မမှန်ပါ။" }, { status: 400, headers: cors });
     if (planId && purpose !== "membership_fee") return Response.json({ error: "Membership Plan ကို Membership အော်ဒါတွင်သာ အသုံးပြုနိုင်ပါသည်။" }, { status: 400, headers: cors });
     if (!description || !["MMK", "USD"].includes(currency)) return Response.json({ error: "အော်ဒါအချက်အလက် မပြည့်စုံပါ။" }, { status: 400, headers: cors });
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -39,8 +38,11 @@ Deno.serve(async (req: Request) => {
       if (planError) throw planError;
       if (!plan) return Response.json({ error: "အသုံးပြုနိုင်သော Membership Plan မတွေ့ပါ။" }, { status: 404, headers: cors });
       amount = Number(plan.amount); currency = plan.currency;
+      if (!description) description = String(plan.name || "Membership").slice(0,180);
       if (!Number.isSafeInteger(amount) || amount < 100) return Response.json({ error: "Membership Plan ငွေပမာဏ မမှန်ပါ။" }, { status: 400, headers: cors });
     }
+    if (!Number.isSafeInteger(amount) || amount < 100 || amount > 100000000) return Response.json({ error: "ငွေပမာဏ မမှန်ပါ။" }, { status: 400, headers: cors });
+    if (!description || !["MMK", "USD"].includes(currency)) return Response.json({ error: "အော်ဒါအချက်အလက် မပြည့်စုံပါ။" }, { status: 400, headers: cors });
     const { data: allowed, error: rateError } = await admin.rpc("consume_edge_rate_limit", { p_scope: "payment_order", p_subject: authData.user.id, p_limit: 10, p_window_seconds: 900 });
     if (rateError) throw rateError;
     if (!allowed) return Response.json({ error: "ငွေပေးချေမှုအော်ဒါ ဖန်တီးမှုများလွန်းနေပါသည်။ ခဏစောင့်ပြီး ထပ်လုပ်ပါ။" }, { status: 429, headers: cors });

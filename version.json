@@ -1,6 +1,6 @@
 {
-  "version": "5.9.19",
-  "displayVersion": "5.9.19",
-  "build": "2026.12.29-startup-auto-ota",
-  "notes": "App ဖွင့်ချိန်တွင် Update ကို အလိုအလျောက် စစ်ဆေးပြီး ရရှိပါက အသုံးမပြုမီ ထည့်သွင်းပေးသည်။"
+  "version": "5.9.20",
+  "displayVersion": "5.9.20",
+  "build": "2026.12.30-security-hardening",
+  "notes": "Payment၊ Marketplace ငွေရှင်းမှုနှင့် Device/GPS Audit လုံခြုံရေး မြှင့်တင်မှု။"
 }

@@ -1,8 +1,8 @@
 {
-  "version": "5.9.20",
-  "displayVersion": "5.9.20",
-  "build": "2026.12.30-security-hardening",
-  "notes": "Payment၊ Marketplace ငွေရှင်းမှုနှင့် Device/GPS Audit လုံခြုံရေး မြှင့်တင်မှု။",
-  "sha256": "3b34b1fda6647e8a234dc2dd0367af872eae460ebbd1460f3f12095d0b702b64",
-  "signature": "RR+2QuWMuuHn3LT2G/bEU1zjMJZeEkScJN0Pd/rr307aKTesA/zC6IRbN/Tc21GY9IsEy75SaFYbvFC7lus6Dg=="
+  "version": "5.9.21",
+  "displayVersion": "5.9.21",
+  "build": "2026.12.30-seller-membership-gate",
+  "notes": "ရောင်းသူများအတွက် Membership လိုအပ်ချက်၊ ဝယ်ယူသူများအတွက် အခမဲ့အသုံးပြုခွင့်နှင့် Server-side စစ်ဆေးမှု။",
+  "sha256": "83a589376ec2ee4ffb1e772cffc79815097e8d376d7a608a51346fe1884ca678",
+  "signature": "BFxOWyzb8IisTvmrTLIX5Cs7PqY0GQabROAtxsdIpXOWaVBimIHNFFOiwKiRmHvmgKPA78LEAsKa3bxFdFhiAw=="
 }

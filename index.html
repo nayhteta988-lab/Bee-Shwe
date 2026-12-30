@@ -3973,9 +3973,9 @@
       if (sbClient && canManage()) await pushAllToSupabase(true);
     }
 
-    const APP_VERSION = "5.9.19";
-    const APP_DISPLAY_VERSION = "5.9.18";
-    const APP_BUILD = "2026.12.29-apk-asset-name-alignment";
+    const APP_VERSION = "5.9.20";
+    const APP_DISPLAY_VERSION = "5.9.20";
+    const APP_BUILD = "2026.12.30-security-hardening";
 
     function hashPasswordSimple(pw) {
       const s = String(pw || "");
@@ -4981,6 +4981,7 @@
       login_audit: "Login မှတ်တမ်းများ",
       devices: "စက်အချက်အလက်များ",
       accounts: "အသုံးပြုသူအကောင့်များ",
+      finance: "ငွေကြေး၊ Payment နှင့် Marketplace ငွေရှင်းမှုများ",
       marketplace: "ဈေးကွက်စာရင်းများ",
       support: "Customer Support",
       reports: "တိုင်ကြားချက်များ",
@@ -5041,22 +5042,24 @@
       const el=document.getElementById("loginAuditContainer");
       if(!el||!sbClient||isGuestUser()) return;
       el.innerHTML='<span class="muted">မှတ်တမ်းများ ရယူနေသည်...</span>';
-      const {data,error}=await sbClient.from("login_audit").select("user_id,device_label,platform,ip_address,geo_lat,geo_lng,location_source,created_at").order("created_at",{ascending:false}).limit(50);
+      const {data,error}=await sbClient.from("login_audit").select("user_id,device_label,device_id_source,platform,ip_address,geo_lat,geo_lng,geo_accuracy_m,geo_timestamp,geo_attestation,location_source,created_at").order("created_at",{ascending:false}).limit(50);
       if(error){el.innerHTML='<span class="muted">ဒီမှတ်တမ်းကို ကြည့်ရှုခွင့် မရှိသေးပါ။ Owner က Login မှတ်တမ်းကြည့်ခွင့် ပေးထားရန် လိုအပ်နိုင်သည်။</span>';return;}
       if(!data?.length){el.innerHTML='<span class="muted">Login မှတ်တမ်း မရှိသေးပါ။</span>';return;}
       el.innerHTML=data.map(row=>{
         const gps=row.geo_lat!=null&&row.geo_lng!=null?Number(row.geo_lat).toFixed(5)+", "+Number(row.geo_lng).toFixed(5):(row.location_source==="gps_denied_ip_only"?"GPS ခွင့်မပြုထားပါ":"GPS မရရှိပါ");
-        return '<div class="price-item"><strong>'+escapeHtml(row.device_label||row.platform||"စက်မသိ")+'</strong><div class="muted">'+escapeHtml(new Date(row.created_at).toLocaleString())+'</div><div>IP: '+escapeHtml(row.ip_address||"မရရှိပါ")+'</div><div>တည်နေရာ: '+escapeHtml(gps)+'</div><div class="muted">အကောင့်: '+escapeHtml(row.user_id)+'</div></div>';
+        const gpsTrust=row.geo_attestation==="play_integrity_verified"?"အတည်ပြုထားသော GPS":"Client GPS (အတည်ပြုမထား)";
+        const deviceTrust=row.device_id_source==="android_id"?"Android ID":"Browser ID";
+        return '<div class="price-item"><strong>'+escapeHtml(row.device_label||row.platform||"စက်မသိ")+'</strong><div class="muted">'+escapeHtml(new Date(row.created_at).toLocaleString())+'</div><div>စက်အထောက်အထား: '+escapeHtml(deviceTrust)+'</div><div>IP: '+escapeHtml(row.ip_address||"မရရှိပါ")+'</div><div>တည်နေရာ: '+escapeHtml(gps)+'</div><div>GPS အထောက်အထား: '+escapeHtml(row.geo_lat!=null?gpsTrust:"IP ခန့်မှန်းတည်နေရာ")+'</div><div>GPS တိကျမှု: '+escapeHtml(row.geo_accuracy_m!=null?Math.round(Number(row.geo_accuracy_m))+" m":"မရရှိပါ")+'</div><div class="muted">အကောင့်: '+escapeHtml(row.user_id)+'</div></div>';
       }).join("");
     }
 
     async function refreshDeviceAudit() {
       const el=document.getElementById("deviceAuditContainer");
       if(!el||!sbClient||isGuestUser()) return;
-      const {data,error}=await sbClient.from("account_devices").select("user_id,device_label,first_seen_at,last_seen_at").order("last_seen_at",{ascending:false}).limit(100);
+      const {data,error}=await sbClient.from("account_devices").select("user_id,device_label,device_id_source,attestation_status,last_ip,last_user_agent,first_seen_at,last_seen_at").order("last_seen_at",{ascending:false}).limit(100);
       if(error){el.innerHTML='<span class="muted">စက်စာရင်းကို ကြည့်ရှုခွင့် မရှိသေးပါ။</span>';return;}
       if(!data?.length){el.innerHTML='<span class="muted">ချိတ်ဆက်ထားသော စက် မရှိသေးပါ။</span>';return;}
-      el.innerHTML=data.map(row=>'<div class="price-item"><strong>'+escapeHtml(row.device_label||"စက်မသိ")+'</strong><div class="muted">အကောင့်: '+escapeHtml(row.user_id)+'</div><div>နောက်ဆုံးဝင်ချိန်: '+escapeHtml(new Date(row.last_seen_at).toLocaleString())+'</div></div>').join("");
+      el.innerHTML=data.map(row=>'<div class="price-item"><strong>'+escapeHtml(row.device_label||"စက်မသိ")+'</strong><div class="muted">အကောင့်: '+escapeHtml(row.user_id)+'</div><div>Device Source: '+escapeHtml(row.device_id_source==="android_id"?"Android ID":"Browser Storage")+'</div><div>Attestation: '+escapeHtml(row.attestation_status||"not_configured")+'</div><div>နောက်ဆုံး IP: '+escapeHtml(row.last_ip||"မရရှိပါ")+'</div><div>နောက်ဆုံးဝင်ချိန်: '+escapeHtml(new Date(row.last_seen_at).toLocaleString())+'</div></div>').join("");
     }
 
     async function refreshAdminUsers() {

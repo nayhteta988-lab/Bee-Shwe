@@ -13,10 +13,17 @@ Deno.serve(async (req: Request) => {
     if(ue||!u.user) return Response.json({error:"Login သက်တမ်းကုန်နေပါသည်။"},{status:401,headers:cors});
     const body=await req.json();
     const orderId=String(body.order_id||""), method=String(body.payment_method||"").trim().slice(0,40);
-    const reference=String(body.transfer_reference||"").trim().slice(0,120), path=String(body.proof_path||"");
+    const reference=String(body.transfer_reference||"").trim().slice(0,120);
+    const path=String(body.proof_path||"");
     if(!/^[0-9a-f-]{36}$/i.test(orderId)||!method||!reference||!path) return Response.json({error:"ငွေလွှဲအချက်အလက် မပြည့်စုံပါ။"},{status:400,headers:cors});
     if(!path.startsWith(u.user.id+"/"+orderId+"/")||path.includes("..")) return Response.json({error:"Screenshot ဖိုင်လမ်းကြောင်း မမှန်ပါ။"},{status:400,headers:cors});
     const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {data:allowed,error:rateError}=await admin.rpc("consume_edge_rate_limit",{p_scope:"payment_proof",p_subject:u.user.id,p_limit:10,p_window_seconds:900});
+    if(rateError)throw rateError;
+    if(!allowed)return Response.json({error:"ငွေလွှဲအထောက်အထား တင်သွင်းမှုများလွန်းနေပါသည်။ ခဏစောင့်ပါ။"},{status:429,headers:cors});
+    const {data:duplicate,error:duplicateError}=await admin.from("payment_transactions").select("id").eq("provider",method).ilike("provider_transaction_id",reference).limit(1).maybeSingle();
+    if(duplicateError) throw duplicateError;
+    if(duplicate) return Response.json({error:"ဤ Transaction ID ကို ယခင်အော်ဒါတစ်ခုတွင် အသုံးပြုပြီးဖြစ်ပါသည်။ မှန်ကန်သော Transaction ID ကိုစစ်ဆေးပါ။"},{status:409,headers:cors});
     const {data:order,error:oe}=await admin.from("payment_orders").select("id,buyer_id,status").eq("id",orderId).maybeSingle();
     if(oe) throw oe;
     if(!order||order.buyer_id!==u.user.id) return Response.json({error:"ဤအော်ဒါကို တင်သွင်းခွင့်မရှိပါ။"},{status:404,headers:cors});

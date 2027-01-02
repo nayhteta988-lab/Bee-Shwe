@@ -1,6 +1,6 @@
 {
-  "version": "5.9.22",
-  "displayVersion": "5.9.22",
-  "build": "2026.12.30-login-update-repair",
-  "notes": "Login permission policy ပြင်ဆင်မှု၊ APK Install ခွင့်ပြုချက်ကို ကိုင်တွယ်မှုနှင့် Update ပြန်လည်စမ်းသပ်မှု။"
+  "version": "5.9.23",
+  "displayVersion": "5.9.23",
+  "build": "2027.01.02-security-backend-sync",
+  "notes": "Server-side GPS anomaly validation နှင့် Payment Transaction Reference ထပ်တူအသုံးပြုမှု ကာကွယ်ရေး ပြင်ဆင်ချက်များ။"
 }

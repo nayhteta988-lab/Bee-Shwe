@@ -29,8 +29,33 @@ Deno.serve(async (req: Request) => {
     const { data: { user }, error: authError } = await authClient.auth.getUser(token);
     if (authError || !user) return new Response(JSON.stringify({ error: "Session is invalid or expired. Please sign in again." }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
+    // Require a recent authenticated session before irreversible deletion.
+    const tokenPayload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    const authTime = Number(tokenPayload.auth_time || 0);
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    if (!authTime || authTime > nowSeconds + 60 || nowSeconds - authTime > 600) {
+      return new Response(JSON.stringify({ error: "အကောင့်ဖျက်ရန် လုံခြုံရေးအတွက် ၁၀ မိနစ်အတွင်း ပြန်လည် Login ဝင်ပြီးမှ ထပ်လုပ်ပါ။" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const userId = user.id;
+
+    // Preserve financial and administrative audit references; block deletion rather than partially deleting data.
+    const restrictedRefs = [
+      ["payment_orders", "buyer_id"], ["payment_orders", "seller_id"],
+      ["payment_refunds", "requested_by"], ["membership_subscriptions", "user_id"],
+      ["marketplace_trade_orders", "buyer_id"], ["marketplace_trade_orders", "seller_id"],
+      ["marketplace_escrow_payouts", "recorded_by"], ["marketplace_escrow_payouts", "seller_id"],
+      ["audit_logs", "admin_id"], ["announcements", "created_by"],
+      ["admin_data_permissions", "granted_by"]
+    ];
+    for (const [table, column] of restrictedRefs) {
+      const { count, error } = await admin.from(table).select("*", { count: "exact", head: true }).eq(column, userId);
+      if (error) throw new Error(table + " deletion preflight failed: " + error.message);
+      if ((count || 0) > 0) {
+        return new Response(JSON.stringify({ error: "ငွေကြေး/စီမံခန့်ခွဲမှု မှတ်တမ်းများနှင့် ချိတ်ဆက်နေသောကြောင့် အကောင့်ကို အလိုအလျောက်ဖျက်၍ မရပါ။ Owner/Support ထံ ဆက်သွယ်ပါ။" }), { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+    }
 
     const removeStorageFolder = async (bucket: string, folder: string): Promise<void> => {
       const { data, error } = await admin.storage.from(bucket).list(folder, { limit: 1000 });
@@ -51,6 +76,7 @@ Deno.serve(async (req: Request) => {
     };
 
     await removeStorageFolder("bee-media", userId);
+    await removeStorageFolder("kyc-documents", userId);
 
     const removeRows = async (table: string, column: string) => {
       const { error } = await admin.from(table).delete().eq(column, userId);
@@ -68,13 +94,16 @@ Deno.serve(async (req: Request) => {
     await removeRows("honey_prices", "recorded_by");
     await removeRows("announcement_reads", "user_id");
     await removeRows("announcements", "created_by");
-    await removeRows("audit_logs", "admin_id");
     await removeRows("app_user_roles", "user_id");
 
     const { error: reportedError } = await admin.from("reports").delete().eq("reported_user_id", userId);
     if (reportedError) throw new Error("reports cleanup failed: " + reportedError.message);
     const { error: reporterError } = await admin.from("reports").delete().eq("reporter_id", userId);
     if (reporterError) throw new Error("reports cleanup failed: " + reporterError.message);
+
+    // Revoke all active sessions before deleting the identity.
+    const { error: revokeError } = await admin.auth.admin.signOut(token, "global");
+    if (revokeError) throw new Error("Session revocation failed: " + revokeError.message);
 
     const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
     if (deleteError) throw new Error("Auth account deletion failed: " + deleteError.message);

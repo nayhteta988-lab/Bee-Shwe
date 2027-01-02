@@ -60,11 +60,46 @@ Deno.serve(async (req: Request) => {
     const accuracy = Number(body.geo_accuracy_m);
     const gpsTime = Date.parse(String(body.geo_timestamp || ""));
     const gpsAgeMs = Date.now() - gpsTime;
-    const validGps = body.location_permission === "granted"
+    let validGps = body.location_permission === "granted"
       && Number.isFinite(lat) && lat >= -90 && lat <= 90
       && Number.isFinite(lng) && lng >= -180 && lng <= 180
       && Number.isFinite(accuracy) && accuracy >= 1 && accuracy <= 1000
       && Number.isFinite(gpsTime) && gpsAgeMs >= -60000 && gpsAgeMs <= 120000;
+
+    // Treat client GPS as untrusted. Reject obvious impossible travel against the
+    // user's most recent recorded GPS fix; this is anomaly detection, not attestation.
+    let gpsAnomaly = false;
+    if (validGps) {
+      const { data: previousFix, error: previousError } = await admin
+        .from("login_audit")
+        .select("geo_lat,geo_lng,geo_timestamp")
+        .eq("user_id", userId)
+        .not("geo_lat", "is", null)
+        .not("geo_lng", "is", null)
+        .not("geo_timestamp", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (previousError) throw previousError;
+      if (previousFix) {
+        const previousTime = Date.parse(String(previousFix.geo_timestamp));
+        const elapsedHours = (gpsTime - previousTime) / 3600000;
+        if (Number.isFinite(previousTime) && elapsedHours > 0 && elapsedHours <= 24) {
+          const toRadians = (value: number) => value * Math.PI / 180;
+          const dLat = toRadians(lat - Number(previousFix.geo_lat));
+          const dLng = toRadians(lng - Number(previousFix.geo_lng));
+          const a = Math.sin(dLat / 2) ** 2
+            + Math.cos(toRadians(Number(previousFix.geo_lat)))
+            * Math.cos(toRadians(lat)) * Math.sin(dLng / 2) ** 2;
+          const distanceKm = 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(a)));
+          const speedKmh = distanceKm / elapsedHours;
+          if (Number.isFinite(speedKmh) && speedKmh > 1200) {
+            validGps = false;
+            gpsAnomaly = true;
+          }
+        }
+      }
+    }
     const { error: auditError } = await admin.from("login_audit").insert({
       user_id: userId,
       device_id: deviceId,
@@ -78,11 +113,11 @@ Deno.serve(async (req: Request) => {
       geo_accuracy_m: validGps ? accuracy : null,
       geo_timestamp: validGps ? new Date(gpsTime).toISOString() : null,
       geo_attestation: validGps ? "client_unverified" : "not_provided",
-      location_source: validGps ? "gps_client_unverified" : (body.location_permission === "denied" ? "gps_denied_ip_only" : "ip_only"),
+      location_source: validGps ? "gps_client_unverified" : (gpsAnomaly ? "gps_anomaly_ip_only" : (body.location_permission === "denied" ? "gps_denied_ip_only" : "ip_only")),
     });
     if (auditError) throw auditError;
 
-    return Response.json({ ok: true, location_recorded: validGps, location_source: validGps ? "gps_client_unverified" : "ip_only", device_id_source: deviceSource, device_attestation: "not_configured" }, { status: 200, headers: corsHeaders });
+    return Response.json({ ok: true, location_recorded: validGps, location_source: validGps ? "gps_client_unverified" : (gpsAnomaly ? "gps_anomaly_ip_only" : "ip_only"), device_id_source: deviceSource, device_attestation: "not_configured" }, { status: 200, headers: corsHeaders });
   } catch (error) {
     console.error("record-login error", error);
     return Response.json({ error: "Login မှတ်တမ်းသိမ်းရာတွင် အမှားရှိပါသည်။" }, { status: 500, headers: corsHeaders });

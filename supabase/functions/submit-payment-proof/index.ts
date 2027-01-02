@@ -21,7 +21,7 @@ Deno.serve(async (req: Request) => {
     const {data:allowed,error:rateError}=await admin.rpc("consume_edge_rate_limit",{p_scope:"payment_proof",p_subject:u.user.id,p_limit:10,p_window_seconds:900});
     if(rateError)throw rateError;
     if(!allowed)return Response.json({error:"ငွေလွှဲအထောက်အထား တင်သွင်းမှုများလွန်းနေပါသည်။ ခဏစောင့်ပါ။"},{status:429,headers:cors});
-    const {data:duplicate,error:duplicateError}=await admin.from("payment_transactions").select("id").eq("provider",method).ilike("provider_transaction_id",reference).limit(1).maybeSingle();
+    const {data:duplicate,error:duplicateError}=await admin.from("payment_transactions").select("id").eq("provider","manual").ilike("provider_transaction_id",reference).limit(1).maybeSingle();
     if(duplicateError) throw duplicateError;
     if(duplicate) return Response.json({error:"ဤ Transaction ID ကို ယခင်အော်ဒါတစ်ခုတွင် အသုံးပြုပြီးဖြစ်ပါသည်။ မှန်ကန်သော Transaction ID ကိုစစ်ဆေးပါ။"},{status:409,headers:cors});
     const {data:order,error:oe}=await admin.from("payment_orders").select("id,buyer_id,status").eq("id",orderId).maybeSingle();
